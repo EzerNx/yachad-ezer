@@ -1,0 +1,14 @@
+{
+  "name": "yachad-ezer-video",
+  "private": true,
+  "description": "Génère la vidéo de présentation de Yachad Ezer (TikTok, statuts)",
+  "type": "module",
+  "scripts": {
+    "video": "node generer.mjs",
+    "apercu": "node generer.mjs --apercu",
+    "toutes": "node generer.mjs --langue toutes"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

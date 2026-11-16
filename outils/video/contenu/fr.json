@@ -1,0 +1,63 @@
+{
+  "langue": "fr",
+  "accroche": {
+    "ligne1": "Tu n’as pas à porter ça",
+    "ligne2": "seul.",
+    "verset": "« Portez les fardeaux les uns des autres »",
+    "reference": "Galates 6.2"
+  },
+  "marque": {
+    "devise": "Ensemble · Secours",
+    "phrase": "Une équipe d’intercesseurs qui prie {pour toi}."
+  },
+  "requete": {
+    "etape": "Envoie ta requête",
+    "champ": "Ton sujet de prière",
+    "texte": "Priez pour ma mère qui commence un traitement, et pour que je garde la paix.",
+    "choix1": "Qu’on prie pour moi",
+    "choix2": "Un suivi",
+    "choix3": "Un conseil",
+    "anonyme": "Anonyme : sans mon nom",
+    "bouton": "Envoyer ma demande",
+    "merci": "Ta demande est entre de bonnes mains.",
+    "atout1": "Anonyme si tu veux",
+    "atout2": "10 langues"
+  },
+  "suivi": {
+    "etape": "Garde ton lien de suivi",
+    "titre": "Un lien {privé}, rien que pour toi",
+    "copier": "Copier le lien",
+    "compteur": "personnes ont prié pour toi"
+  },
+  "temoignage": {
+    "etape": "Dieu a répondu ?",
+    "titre": "{Témoigne} avec le même lien",
+    "champ": "Ton témoignage",
+    "texte": "« Ma mère va beaucoup mieux. Merci d’avoir prié, gloire à Dieu ! »",
+    "bouton": "Envoyer mon témoignage"
+  },
+  "intercesseur": {
+    "etape": "Tu as un cœur pour prier ?",
+    "titre": "Deviens {intercesseur}",
+    "point1": "Pose ta candidature",
+    "point2": "Choisis tes langues",
+    "point3": "Indique quand tu peux prier",
+    "point4": "Signe l’engagement de confidentialité",
+    "valide": "Validé par l’administrateur"
+  },
+  "reception": {
+    "etape": "Ton espace d’intercesseur",
+    "titre": "Un {code}, jamais un nom",
+    "nom": "Marie L.",
+    "traduire": "Traduire",
+    "prie": "J’ai prié ✓",
+    "observation": "Dieu dit : « Ma paix, je te la donne. »",
+    "transmise": "Transmise par l’administrateur"
+  },
+  "fin": {
+    "titre": "Ensemble, portons {les fardeaux}.",
+    "lien": "ezernx.github.io/yachad-ezer",
+    "ligne1": "Envoie ta requête · Deviens intercesseur",
+    "ligne2": "Gratuit · Confidentiel · 10 langues"
+  }
+}

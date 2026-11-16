@@ -1,0 +1,63 @@
+{
+  "langue": "en",
+  "accroche": {
+    "ligne1": "You don’t have to carry this",
+    "ligne2": "alone.",
+    "verset": "“Bear ye one another’s burdens”",
+    "reference": "Galatians 6:2"
+  },
+  "marque": {
+    "devise": "Together · Help",
+    "phrase": "A team of intercessors who pray {for you}."
+  },
+  "requete": {
+    "etape": "Send your request",
+    "champ": "Your prayer request",
+    "texte": "Please pray for my mother, who starts treatment next week, and that I keep my peace.",
+    "choix1": "Pray for me",
+    "choix2": "Follow-up",
+    "choix3": "Advice",
+    "anonyme": "Anonymous: without my name",
+    "bouton": "Send my request",
+    "merci": "Your request is in good hands.",
+    "atout1": "Anonymous if you wish",
+    "atout2": "10 languages"
+  },
+  "suivi": {
+    "etape": "Keep your follow-up link",
+    "titre": "A {private} link, just for you",
+    "copier": "Copy the link",
+    "compteur": "people prayed for you"
+  },
+  "temoignage": {
+    "etape": "Did God answer?",
+    "titre": "{Share} with the same link",
+    "champ": "Your testimony",
+    "texte": "“My mother is doing much better. Thank you for praying, glory to God!”",
+    "bouton": "Send my testimony"
+  },
+  "intercesseur": {
+    "etape": "Do you have a heart for prayer?",
+    "titre": "Become an {intercessor}",
+    "point1": "Apply to join",
+    "point2": "Choose your languages",
+    "point3": "Say when you can pray",
+    "point4": "Sign the confidentiality pledge",
+    "valide": "Approved by the administrator"
+  },
+  "reception": {
+    "etape": "Your intercessor space",
+    "titre": "A {code}, never a name",
+    "nom": "Mary L.",
+    "traduire": "Translate",
+    "prie": "I prayed ✓",
+    "observation": "God says: “My peace I give unto you.”",
+    "transmise": "Passed on by the administrator"
+  },
+  "fin": {
+    "titre": "Together, let’s carry {the burdens}.",
+    "lien": "ezernx.github.io/yachad-ezer",
+    "ligne1": "Send your request · Become an intercessor",
+    "ligne2": "Free · Confidential · 10 languages"
+  }
+}

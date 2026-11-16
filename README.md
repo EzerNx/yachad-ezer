@@ -81,6 +81,7 @@ supabase/schema.sql            la base (première installation)
 supabase/migrations/           les changements suivants, dans l'ordre
 supabase/functions/            courriels (notifications, réponses)
 tests/                         tests de sécurité
+outils/video/                  programme qui fabrique la vidéo de présentation (voir son README)
 docs/                          courriels, Loi 25, registre des incidents
 ```
 
