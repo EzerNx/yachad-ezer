@@ -486,3 +486,9 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100
 /* Coréen et chinois : ne pas couper un mot au milieu ; ligne un peu plus aérée */
 :lang(ko) body, :lang(ko) h1, :lang(ko) h2, :lang(ko) p { word-break: keep-all; }
 :lang(zh-Hans) body { line-height: 1.75; }
+
+/* Admin · Messages : l'adresse se lit et se sélectionne facilement */
+.email { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .9rem; user-select: all; overflow-wrap: anywhere; }
+/* Page Nous contacter */
+.count-hint { align-self: flex-end; font-variant-numeric: tabular-nums; }
+#c-tech-value { font-size: .85rem; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }

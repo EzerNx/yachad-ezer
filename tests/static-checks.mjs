@@ -84,7 +84,7 @@ console.log("== Autres langues (js/lang/*.js) ==");
 // Les clés des pages publiques (et des réponses envoyées aux personnes) doivent
 // exister dans chaque langue. Les portails restent en français / anglais.
 const PUBLIC = { "index.html": "accueil", "suivi.html": "suivi", "devenir-intercesseur.html": "candidature",
-                 "connexion.html": "connexion", "mot-de-passe.html": "mot-de-passe" };
+                 "connexion.html": "connexion", "mot-de-passe.html": "mot-de-passe", "contact.html": "contact" };
 const publicKeys = new Set();
 const addFrom = (src) => {
   const s = stripComments(src);

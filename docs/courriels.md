@@ -103,7 +103,7 @@ Brevo → ton profil → **Security → Authorized IPs** : désactive le blocage
 - Les détails sont aussi dans Supabase → **Edge Functions → send-reply → Logs**.
 
 ### Brancher les notifications (Database Webhooks)
-Supabase → **Integrations → Database Webhooks → Create a new hook**, cinq fois :
+Supabase → **Integrations → Database Webhooks → Create a new hook**, six fois :
 
 | Nom | Table | Événement |
 |---|---|---|
@@ -112,9 +112,13 @@ Supabase → **Integrations → Database Webhooks → Create a new hook**, cinq 
 | notif-observation | observations | Insert |
 | notif-candidature | profiles | Insert |
 | notif-temoignage | testimonies | Insert |
+| notif-contact | contact_messages | Insert |
 
 Pour chacun : **Type = Supabase Edge Functions**, fonction **notify**, méthode **POST**,
 et ajoute l'en-tête **x-webhook-secret** = la même valeur que `WEBHOOK_SECRET`.
+
+Le 6e (`notif-contact`) n'existe qu'après la migration 005. Après l'avoir créé,
+redéploie la fonction : `supabase functions deploy notify --no-verify-jwt`.
 
 ### Activer l'envoi depuis l'admin
 Dans `js/config.js`, mets `EMAIL_REPLIES_ENABLED = true`, puis envoie sur GitHub.

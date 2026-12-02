@@ -5,11 +5,12 @@
 | Page | Pour qui | Ce qu'on y fait |
 |---|---|---|
 | `index.html` | Le public | Confier une demande (anonyme ou non), lire les témoignages |
+| `contact.html` | Tout le monde | Signaler un problème, proposer une idée, poser une question |
 | `suivi.html` | La personne qui a demandé | Lien privé : combien ont prié, témoigner, effacer sa demande |
 | `devenir-intercesseur.html` | Futurs intercesseurs | Poser sa candidature |
 | `connexion.html` · `mot-de-passe.html` | L'équipe | Se connecter, récupérer son mot de passe |
 | `membre.html` | Intercesseurs | Demandes confiées (code seulement), bouton Traduire, observations, Mon compte (profil, langues, disponibilités, courriel, mot de passe, mes données) |
-| `admin.html` | Toi | Demandes, répartition, observations, intercesseurs (langues, pays, couverture 7 × 24 h), témoignages, réglages |
+| `admin.html` | Toi | Demandes, répartition, observations, intercesseurs (langues, pays, couverture 7 × 24 h), témoignages, messages « Nous contacter », réglages |
 
 Le site existe en 10 langues : tout le site en français et en anglais ; les pages publiques aussi en espagnol, portugais, swahili, créole haïtien, allemand, russe, chinois et coréen. Il a un mode clair et sombre, et s'installe sur un téléphone comme une application.
 
@@ -31,8 +32,8 @@ Navigateur ──► GitHub Pages (les fichiers : la vitrine, aucune donnée)
 ## Mettre à jour un projet existant (ta situation)
 
 1. **Supabase → SQL Editor** : exécute, dans l'ordre, `supabase/migrations/002_ameliorations.sql`,
-   `003_service_role.sql`, puis `004_multilingue_profil.sql`. Elles peuvent être relancées sans danger.
-   **Exécute la 004 AVANT de fusionner la branche** `multilingue-v3`.
+   `003_service_role.sql`, `004_multilingue_profil.sql`, puis `005_contact.sql`. Elles peuvent être relancées sans danger.
+   **Exécute la 005 AVANT de fusionner la branche** `contact`.
 2. **Integrations → Cron** doit être activé (c'est le cas si `schema.sql` a fonctionné).
 3. **Fusionner la branche** `ameliorations-v2` sur GitHub (voir plus bas).
 4. **Courriels** : suis `docs/courriels.md`. Au minimum, le niveau 1 (5 minutes).
@@ -55,7 +56,7 @@ Navigateur ──► GitHub Pages (les fichiers : la vitrine, aucune donnée)
 
 | Test | Quand | Ce qu'il vérifie |
 |---|---|---|
-| `tests/run.sh` (131 tests) | À chaque envoi sur GitHub | Les règles de la base : visiteur, candidat, intercesseur, intercesseur en pause, admin |
+| `tests/run.sh` (150 tests) | À chaque envoi sur GitHub | Les règles de la base : visiteur, candidat, intercesseur, intercesseur en pause, admin |
 | `tests/static-checks.mjs` | À chaque envoi | CSP sur chaque page, aucun script en ligne, aucune clé secrète, pas d'injection HTML, traductions complètes dans les 10 langues |
 | `deno check` | À chaque envoi | Les fonctions de courriel |
 | `tests/live-security.mjs` | Chaque dimanche + à la main | Le **vrai** site et le **vrai** Supabase, vus par un visiteur anonyme (lecture seule) |

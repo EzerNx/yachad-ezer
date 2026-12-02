@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://kklvokzhptyogutwakol.supabase.co wss://kklvokzhptyogutwakol.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="js/boot.js?v=9"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title data-i18n="ct.title">Nous contacter · Yachad Ezer</title>
+<meta name="theme-color" content="#0D1430">
+<link rel="stylesheet" href="css/fonts.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=9">
+</head>
+<body>
+<div class="auth">
+  <div class="auth-side">
+    <div class="auth-top">
+      <a class="brand" href="./"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1E2A57"/><path d="M32 7c7 11 16 19 15 33-1 10-7 17-15 17s-15-7-15-17c0-9 7-14 10-24 2 5 4 7 5 9 1-6 1-12 0-18z" fill="#E7B85A"/><path d="M32 30c4 6 8 10 7 16-1 5-4 8-7 8s-7-3-7-8c0-5 4-8 7-16z" fill="#FBF1DC"/></svg><b>Yachad Ezer</b></a>
+      <div data-prefs></div>
+    </div>
+    <div>
+      <blockquote data-i18n="v.gal">« Portez les fardeaux les uns des autres, et vous accomplirez ainsi la loi de Christ. »</blockquote>
+      <cite data-i18n="v.gal.ref">Galates 6.2 · Louis Segond 1910</cite>
+    </div>
+    <span class="side-note" data-i18n="ct.side">Nous lisons chaque message</span>
+  </div>
+
+  <main class="auth-main">
+    <div id="formSection">
+      <div class="stack" style="gap:8px">
+        <span class="eyebrow" data-i18n="ct.eyebrow">Nous contacter</span>
+        <h1 style="font-size:2.3rem" data-i18n="ct.h1">Une remarque ? Écrivez-nous.</h1>
+        <p class="muted" data-i18n="ct.p">Un problème sur le site, une idée pour l’améliorer, une question : nous lisons chaque message.</p>
+        <p class="notice" data-i18n-html="ct.prayer">Pour une demande de prière, utilisez plutôt le formulaire de demande.</p>
+      </div>
+      <form id="contactForm" novalidate>
+        <!-- Piège à robots : invisible pour les humains, rempli par les robots -->
+        <div class="trap" aria-hidden="true"><label for="c-site" data-i18n="f.trap">Ne pas remplir</label><input type="text" id="c-site" tabindex="-1" autocomplete="off"></div>
+
+        <fieldset>
+          <span class="legend" data-i18n="ct.kind">C’est à propos de…</span>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="c-kind" value="bug" checked><span data-i18n="ct.k.bug">Un problème</span></label>
+            <label class="chip"><input type="radio" name="c-kind" value="idee"><span data-i18n="ct.k.idee">Une idée</span></label>
+            <label class="chip"><input type="radio" name="c-kind" value="question"><span data-i18n="ct.k.question">Une question</span></label>
+            <label class="chip"><input type="radio" name="c-kind" value="autre"><span data-i18n="ct.k.autre">Autre chose</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="c-msg" data-i18n="ct.msg">Votre message</label>
+          <span class="hint" id="c-msg-hint" data-i18n="ct.msg.hint">Pour un problème : ce que vous faisiez, ce qui s’est passé, ce que vous attendiez. N’écrivez jamais de mot de passe.</span>
+          <textarea id="c-msg" rows="6" maxlength="2000" required data-i18n-attr="placeholder:ct.msg.ph"></textarea>
+          <span class="hint count-hint" id="c-count" aria-live="polite"></span>
+        </div>
+
+        <div class="field">
+          <label for="c-page" data-i18n-html="ct.page">Page concernée <span class="hint">· facultatif</span></label>
+          <input type="text" id="c-page" maxlength="200" data-i18n-attr="placeholder:ct.page.ph">
+        </div>
+
+        <label class="check" for="c-tech" id="c-tech-row">
+          <input type="checkbox" id="c-tech" checked>
+          <span><span data-i18n="ct.tech">Joindre les informations techniques (navigateur et appareil) :</span> <code id="c-tech-value"></code></span>
+        </label>
+
+        <div class="field">
+          <label for="c-email" data-i18n-html="ct.email">Votre courriel <span class="hint">· seulement si vous voulez une réponse</span></label>
+          <input type="email" id="c-email" maxlength="120" autocomplete="email" data-i18n-attr="placeholder:f.email.ph">
+        </div>
+
+        <p class="hint" data-i18n="ct.privacy">Votre message et votre courriel servent seulement à vous répondre et à améliorer le site. Ils sont effacés automatiquement après 6 mois.</p>
+        <span class="err" id="c-err" role="alert" hidden></span>
+        <button class="btn btn-primary" type="submit" id="c-btn" data-i18n="ct.send">Envoyer le message</button>
+      </form>
+    </div>
+
+    <div id="doneSection" hidden>
+      <div class="stack" style="gap:8px">
+        <h1 style="font-size:2.3rem" data-i18n="ct.done.h">Merci, votre message est bien arrivé.</h1>
+        <p class="muted" id="c-done-p" data-i18n="ct.done.p">Nous le lisons. Si vous avez laissé votre courriel, nous vous répondrons.</p>
+      </div>
+      <div class="people">
+        <button class="btn btn-secondary" type="button" id="c-again" data-i18n="ct.again">Écrire un autre message</button>
+        <a class="btn btn-ghost" href="./" data-i18n="join.home">Retour à l’accueil</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/i18n.js?v=9"></script>
+<script src="js/vendor/supabase-2.117.3.js"></script>
+<script type="module" src="js/pages/contact.js?v=9"></script>
+</body>
+</html>

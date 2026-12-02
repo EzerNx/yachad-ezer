@@ -509,6 +509,59 @@
     "a.cov.lang": ["Langue", "Language"],
     "a.cov.req": ["Demandes ouvertes", "Open requests"],
     "a.cov.ppl": ["Intercesseurs qui la parlent", "Intercessors who speak it"],
+    // ---------- Nous contacter ----------
+    "nav.contact": ["Nous contacter", "Contact us"],
+    "ct.title": ["Nous contacter · Yachad Ezer", "Contact us · Yachad Ezer"],
+    "ct.side": ["Nous lisons chaque message", "We read every message"],
+    "ct.eyebrow": ["Nous contacter", "Contact us"],
+    "ct.h1": ["Une remarque ? Écrivez-nous.", "Something to tell us? Write to us."],
+    "ct.p": ["Un problème sur le site, une idée pour l’améliorer, une question : nous lisons chaque message.", "A problem on the site, an idea to improve it, a question: we read every message."],
+    "ct.prayer": ["Pour une demande de prière, utilisez plutôt <a href=\"./#demande\">le formulaire de demande</a> : il est confidentiel et confié aux intercesseurs.", "For a prayer request, please use <a href=\"./#demande\">the request form</a> instead: it is confidential and goes to the intercessors."],
+    "ct.kind": ["C’est à propos de…", "This is about…"],
+    "ct.k.bug": ["Un problème", "A problem"],
+    "ct.k.idee": ["Une idée", "An idea"],
+    "ct.k.question": ["Une question", "A question"],
+    "ct.k.autre": ["Autre chose", "Something else"],
+    "ct.msg": ["Votre message", "Your message"],
+    "ct.msg.hint": ["Pour un problème : ce que vous faisiez, ce qui s’est passé, ce que vous attendiez. N’écrivez jamais de mot de passe.", "For a problem: what you were doing, what happened, what you expected. Never write a password."],
+    "ct.msg.ph": ["Ex. : Sur mon téléphone, le bouton « Envoyer ma demande » ne réagit pas.", "E.g.: On my phone, the “Send my request” button does nothing."],
+    "ct.msg.err": ["Écrivez au moins quelques mots (10 caractères).", "Write at least a few words (10 characters)."],
+    "ct.page": ["Page concernée <span class=\"hint\">· facultatif</span>", "Page concerned <span class=\"hint\">· optional</span>"],
+    "ct.page.ph": ["Ex. : la page d’accueil, Mon compte", "E.g.: the home page, My account"],
+    "ct.tech": ["Joindre les informations techniques (navigateur et appareil) :", "Attach technical details (browser and device):"],
+    "ct.email": ["Votre courriel <span class=\"hint\">· seulement si vous voulez une réponse</span>", "Your email <span class=\"hint\">· only if you want a reply</span>"],
+    "ct.privacy": ["Votre message et votre courriel servent seulement à vous répondre et à améliorer le site. Ils sont effacés automatiquement après 6 mois.", "Your message and email are used only to reply to you and to improve the site. They are deleted automatically after 6 months."],
+    "ct.send": ["Envoyer le message", "Send the message"],
+    "ct.done.h": ["Merci, votre message est bien arrivé.", "Thank you, your message has arrived."],
+    "ct.done.p": ["Nous le lisons. Comme vous avez laissé votre courriel, nous vous répondrons.", "We are reading it. Since you left your email, we will reply to you."],
+    "ct.done.noreply": ["Nous le lisons. Sans courriel, nous ne pourrons pas vous répondre, mais votre message compte.", "We are reading it. Without an email we can’t reply, but your message matters."],
+    "ct.again": ["Écrire un autre message", "Write another message"],
+    "m.contact": ["Signaler un problème", "Report a problem"],
+    "a.nav.contact": ["Messages", "Messages"],
+    "a.ct.title": ["Messages reçus", "Messages received"],
+    "a.ct.sub": ["Problèmes, idées et questions envoyés depuis « Nous contacter ». Effacés automatiquement après 6 mois.", "Problems, ideas and questions sent from “Contact us”. Deleted automatically after 6 months."],
+    "a.ct.open": ["À traiter", "To handle"],
+    "a.ct.all": ["Tous", "All"],
+    "a.ct.empty": ["Aucun message à traiter.", "No messages to handle."],
+    "a.ct.st.nouveau": ["Nouveau", "New"],
+    "a.ct.st.en_cours": ["En cours", "In progress"],
+    "a.ct.st.traite": ["Traité", "Handled"],
+    "a.ct.progress": ["Je m’en occupe", "I’m on it"],
+    "a.ct.done": ["Marquer traité", "Mark as handled"],
+    "a.ct.reopen": ["Rouvrir", "Reopen"],
+    "a.ct.del": ["Supprimer", "Delete"],
+    "a.ct.del.q": ["Supprimer ce message ?", "Delete this message?"],
+    "a.ct.del.yes": ["Oui, supprimer", "Yes, delete"],
+    "a.ct.page": ["Page", "Page"],
+    "a.ct.tech": ["Appareil", "Device"],
+    "a.ct.reply": ["Répondre à", "Reply to"],
+    "a.ct.noemail": ["Pas de courriel : réponse impossible", "No email: no reply possible"],
+    "a.ct.member": ["Écrit par l’intercesseur {name}", "Written by intercessor {name}"],
+    "a.ct.copy": ["Copier le courriel", "Copy the email"],
+    "a.ct.copied": ["Courriel copié.", "Email copied."],
+    "a.ct.saved": ["Statut mis à jour.", "Status updated."],
+    "a.ct.deleted": ["Message supprimé.", "Message deleted."],
+    "a.ct.migration": ["Exécutez la migration 005 dans Supabase pour recevoir les messages.", "Run migration 005 in Supabase to receive messages."],
     "privacy.officer.missing": ["À compléter par l’administrateur", "To be completed by the administrator"]
   };
 
@@ -528,7 +581,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "8";
+  var VERSION = "9";
 
   function pick(code) {
     if (code && LANGS[code]) return code;
