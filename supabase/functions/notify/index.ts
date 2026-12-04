@@ -6,6 +6,7 @@
 //    · observations     → l'admin : nouvelle observation
 //    · profiles         → l'admin : nouvelle candidature
 //    · testimonies      → l'admin : nouveau témoignage à relire
+//    · contact_messages → l'admin : nouveau message « Nous contacter »
 //
 //  Loi 25 : les courriels ne contiennent JAMAIS le texte des demandes,
 //  ni de nom : seulement un code et un lien vers le portail (connexion requise).
@@ -72,6 +73,14 @@ Deno.serve(async (req) => {
         await toAdmins("Nouveau témoignage à relire",
           `Un témoignage attend votre relecture avant publication.\n\n${SITE_URL}admin.html`);
         break;
+
+      case "contact_messages": {
+        // Le texte du message n'est pas dans le courriel : on le lit dans le portail (connexion requise)
+        const label: Record<string, string> = { bug: "un problème", idee: "une idée", question: "une question", autre: "un message" };
+        await toAdmins(`Nous contacter : ${label[String(r.kind)] ?? "un message"}`,
+          `Quelqu'un vous a écrit (${label[String(r.kind)] ?? "message"}).\n\nÀ lire ici : ${SITE_URL}admin.html (onglet Messages)`);
+        break;
+      }
 
       case "assignments": {
         const { data: prof } = await admin.from("profiles").select("active, notify").eq("id", r.member_id).maybeSingle();

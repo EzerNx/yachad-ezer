@@ -1,8 +1,8 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=8";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=8";
-import { translateButton } from "../traduire.js?v=8";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=9";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=9";
+import { translateButton } from "../traduire.js?v=9";
 
 const me = await requireRole(["admin"]);
 
@@ -10,9 +10,10 @@ let tab = "requests";
 let requestFilter = "ouvertes";
 let obsFilter = "a-traiter";
 let tstFilter = "en_attente";
+let contactFilter = "open";
 let loaded = false;
 let loadFailed = false;
-const state = { requests: [], members: [], observations: [], testimonies: [], settings: null, availability: [] };
+const state = { requests: [], members: [], observations: [], testimonies: [], settings: null, availability: [], contact: [], contactMissing: false };
 const replyDrafts = {};   // réponses modifiées à la main, gardées si la page se redessine
 const replyLang = {};     // langue choisie pour chaque réponse
 
@@ -36,7 +37,7 @@ if (me) {
 
 async function loadAll() {
   const PROFILE_COLS = "id, display_name, church, motivation, role, active, created_at, approved_at, engagement_at";
-  const [r, m0, o, s, tst, av] = await Promise.all([
+  const [r, m0, o, s, tst, av, ct] = await Promise.all([
     sb.from("prayer_requests")
       .select("id, code, body, needs, wants_contact, status, created_at, expires_at, lang, private:request_private(first_name, contact_method, contact_value), assignments(id, member_id, prayed_at)")
       .order("created_at", { ascending: false }),
@@ -49,6 +50,7 @@ async function loadAll() {
       .select("id, body, display_name, lang, status, created_at, published_at")
       .order("created_at", { ascending: false }),
     sb.from("availability").select("member_id, weekday, start_min, end_min").order("weekday").order("start_min"),
+    sb.from("contact_messages").select("id, kind, body, email, page, tech, lang, member_id, status, created_at").order("created_at", { ascending: false }),
   ]);
   // Avant la migration 004, les colonnes langues/pays/fuseau n'existent pas : on relit sans elles
   const m = m0.error ? await sb.from("profiles").select(PROFILE_COLS).order("created_at") : m0;
@@ -60,6 +62,8 @@ async function loadAll() {
   state.settings = s.data;
   state.testimonies = tst.error ? [] : tst.data;   // table absente avant la migration 002
   state.availability = av.error ? [] : av.data;      // table absente avant la migration 004
+  state.contact = ct.error ? [] : ct.data;            // table absente avant la migration 005
+  state.contactMissing = !!ct.error;
   loaded = true;
   loadFailed = false;
   render();
@@ -112,7 +116,8 @@ function render() {
   setCount("c-observations", state.observations.filter((o) => o.status === "nouvelle").length, true);
   setCount("c-members", state.members.filter((m) => m.role === "candidat").length, true);
   setCount("c-testimonies", state.testimonies.filter((x) => x.status === "en_attente").length, true);
-  const view = { requests: viewRequests, observations: viewObservations, members: viewMembers, testimonies: viewTestimonies, settings: viewSettings }[tab];
+  setCount("c-contact", state.contact.filter((x) => x.status === "nouveau").length, true);
+  const view = { requests: viewRequests, observations: viewObservations, members: viewMembers, testimonies: viewTestimonies, contact: viewContact, settings: viewSettings }[tab];
   panel.replaceChildren(view());
 }
 
@@ -458,6 +463,54 @@ function viewTestimonies() {
       segmented(t("a.nav.tst"), [["en_attente", t("a.tst.f.pending")], ["publie", t("a.tst.f.published")], ["refuse", t("a.tst.f.refused")]],
         tstFilter, (v) => { tstFilter = v; render(); })),
     h("div", { class: "list" }, list.length ? list.map(card) : h("p", { class: "empty" }, t("a.tst.empty"))));
+}
+
+/* ===================== MESSAGES (« Nous contacter ») ===================== */
+function viewContact() {
+  const list = state.contact.filter((x) => contactFilter === "all" || x.status !== "traite");
+  const setStatus = (x, status) => act(sb.from("contact_messages").update({ status }).eq("id", x.id), "a.ct.saved");
+  const card = (x) => {
+    const btn = (key, status, cls = "btn btn-secondary btn-sm") => {
+      const b = h("button", { class: cls, type: "button" }, t(key));
+      b.addEventListener("click", () => setStatus(x, status));
+      return b;
+    };
+    const del = confirmButton(t("a.ct.del"), t("a.ct.del.q"), t("a.ct.del.yes"),
+      () => act(sb.from("contact_messages").delete().eq("id", x.id), "a.ct.deleted"));
+    // Le courriel reste du texte : un clic le copie (pour répondre depuis ta messagerie)
+    let reply;
+    if (x.email) {
+      const copy = h("button", { class: "btn btn-ghost btn-sm", type: "button" }, t("a.ct.copy"));
+      copy.addEventListener("click", () => copyText(x.email, null, t("a.ct.copied"), t("a.copySel")));
+      reply = h("span", { class: "people" }, h("b", {}, t("a.ct.reply") + " : "), h("span", { class: "email" }, x.email), copy);
+    } else {
+      reply = h("span", { class: "muted" }, t("a.ct.noemail"));
+    }
+    const pillCls = { nouveau: "pill new", en_cours: "pill", traite: "pill ok" }[x.status] || "pill";
+    return h("article", { class: "item" },
+      h("div", { class: "item-head" },
+        h("span", { class: pillCls }, t("a.ct.st." + x.status)),
+        h("span", { class: "tag" }, t("ct.k." + x.kind)),
+        x.lang && x.lang !== lang() ? h("span", { class: "pill plain", lang: x.lang }, window.YE.langName(x.lang)) : null,
+        h("span", { class: "meta" }, relDate(x.created_at))),
+      h("p", { class: "body", lang: x.lang || null }, x.body),
+      x.lang && x.lang !== lang() ? translateButton(x.body, x.lang) : null,
+      h("div", { class: "identity facts" },
+        x.member_id ? h("span", {}, t("a.ct.member", { name: memberName(x.member_id) })) : null,
+        x.page ? h("span", {}, h("b", {}, t("a.ct.page")), x.page) : null,
+        x.tech ? h("span", {}, h("b", {}, t("a.ct.tech")), x.tech) : null),
+      h("div", {}, reply),
+      h("div", { class: "item-foot" },
+        x.status === "nouveau" ? btn("a.ct.progress", "en_cours") : null,
+        x.status !== "traite" ? btn("a.ct.done", "traite", "btn btn-primary btn-sm") : btn("a.ct.reopen", "en_cours"),
+        h("span", { class: "spacer" }), del));
+  };
+  return h("div", { class: "stack", style: "gap:24px" },
+    pageHead(t("a.ct.title"), t("a.ct.sub")),
+    state.contactMissing ? h("p", { class: "err" }, t("a.ct.migration")) : null,
+    h("div", { class: "toolbar" },
+      segmented(t("a.nav.contact"), [["open", t("a.ct.open")], ["all", t("a.ct.all")]], contactFilter, (v) => { contactFilter = v; render(); })),
+    h("div", { class: "list" }, list.length ? list.map(card) : h("p", { class: "empty" }, t("a.ct.empty"))));
 }
 
 /* ===================== RÉGLAGES ===================== */

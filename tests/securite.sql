@@ -457,6 +457,42 @@ select t.ok(t.w('insert into public.prayer_requests (body, age_confirmed, lang) 
 select t.as('postgres');
 
 \echo
+\echo '== Nous contacter (migration 005) =='
+select t.as('anon', '', '10.0.0.90');
+select t.ok((select public.send_contact('bug', 'Le bouton Envoyer ne marche pas sur mon iPhone.', 'Visiteur@Exemple.com', 'index.html', 'Safari 18, iOS', 'fr')),
+  'Un visiteur envoie un message (problème)');
+select t.ok(t.n('select * from public.contact_messages') <= 0, 'Le visiteur ne peut relire aucun message');
+select t.ok(t.fails('insert into public.contact_messages (kind, body) values (''idee'', ''Message direct sans contrôle'')'),
+  'Le visiteur ne peut pas écrire directement dans la table');
+select t.ok(t.fails('select public.send_contact(''bug'', ''court'')'), 'Un message trop court est refusé');
+select t.ok(t.fails('select public.send_contact(''pub'', ''Achetez mes produits miracles maintenant'')'), 'Un type inconnu est refusé');
+select t.ok(t.fails('select public.send_contact(''question'', ''Bonjour, une question sur le site'', ''pas-un-courriel'')'), 'Un courriel invalide est refusé');
+select public.send_contact('idee', 'Ajouter le lingala aux langues du site', null, null, null, 'en');
+select public.send_contact('question', 'Comment devenir intercesseur ?');
+select t.ok(t.fails('select public.send_contact(''autre'', ''Quatrième message de la même personne'')'),
+  'Anti-spam : pas plus de 3 messages par heure par personne');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000b1', '10.0.0.91');
+select t.ok((select public.send_contact('bug', 'Le compteur de prières ne bouge pas dans mon portail.')), 'Un intercesseur connecté envoie un message');
+select t.ok(t.n('select * from public.contact_messages') <= 0, 'Un intercesseur ne lit pas les messages (même le sien)');
+select t.ok(t.w('delete from public.contact_messages') <= 0, 'Un intercesseur ne supprime aucun message');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1');
+select t.ok(t.n('select * from public.contact_messages') = 4, 'L''admin lit tous les messages');
+select t.ok((select email = 'visiteur@exemple.com' from public.contact_messages where kind = 'bug' and member_id is null),
+  'Le courriel est enregistré en minuscules');
+select t.ok((select member_id = '00000000-0000-0000-0000-0000000000b1' from public.contact_messages where body like 'Le compteur%'),
+  'Le message d''un intercesseur connecté indique qui l''a écrit');
+select t.ok((select lang from public.contact_messages where kind = 'idee') = 'en', 'La langue du message est gardée');
+select t.ok(t.w('update public.contact_messages set status = ''traite'' where kind = ''question''') = 1, 'L''admin marque un message comme traité');
+select t.ok(t.fails('update public.contact_messages set body = ''texte modifié par l admin'' where kind = ''question'''),
+  'L''admin ne peut pas réécrire le message d''une personne');
+select t.ok(t.w('delete from public.contact_messages where kind = ''question''') = 1, 'L''admin supprime un message');
+select t.as('postgres');
+update public.contact_messages set expires_at = now() - interval '1 day' where kind = 'idee';
+select private.purge_loi25();
+select t.ok((select count(*) from public.contact_messages where kind = 'idee') = 0, 'Purge : un message de plus de 6 mois est effacé');
+select t.ok((select count(*) from public.contact_messages) = 2, 'Purge : les messages récents restent');
+
+\echo
 \echo '== Fonctions serveur (rôle de service) =='
 grant usage on schema t to service_role;
 grant execute on all functions in schema t to service_role;

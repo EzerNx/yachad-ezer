@@ -19,6 +19,7 @@ permises avec le **consentement explicite** de la personne. C'est la base légal
 | Témoignages | Mêmes personnes | Texte, prénom affiché | Consentement (art. 6.1.a, 9.2.a) | Tant que publié ; refusés : 30 jours | Supabase, Canada |
 | Équipe d'intercession | Candidats et intercesseurs | Nom, courriel, Église, motivation, langues, pays, fuseau, disponibilités, observations | Consentement + engagement de l'équipe (art. 9.2.d possible pour un organisme religieux à but non lucratif) | Tant que membre ; refusés : 30 jours | Supabase, Canada |
 | Réponses par courriel | Personnes qui l'ont demandé | Adresse, message | Consentement | Le temps de l'envoi (journal Brevo) | Brevo, France |
+| Messages « Nous contacter » | Visiteurs et intercesseurs | Type, texte, page, courriel (facultatif), navigateur et appareil (si la case est cochée) | Consentement (art. 6.1.a) | 6 mois, puis effacement automatique | Supabase, Canada |
 | Anti-spam | Visiteurs qui envoient | Empreinte salée de l'adresse IP | Intérêt légitime (art. 6.1.f) | 24 heures | Supabase, Canada |
 
 Sous-traitants : **Supabase** (base de données, Canada), **Brevo** (courriels, France),
