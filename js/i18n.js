@@ -486,7 +486,7 @@
     "m.acc.pass.weak": ["Évitez de mettre votre courriel dans le mot de passe.", "Avoid putting your email in the password."],
     "m.acc.pass.done": ["Mot de passe changé. Vos autres appareils ont été déconnectés.", "Password changed. Your other devices have been signed out."],
     "m.acc.data.h": ["Mes données", "My data"],
-    "m.acc.data.p": ["Téléchargez tout ce que Yachad Ezer garde sur vous : profil, disponibilités, codes des demandes reçues et vos observations.", "Download everything Yachad Ezer keeps about you: profile, availability, codes of the requests you received and your notes."],
+    "m.acc.data.p": ["Téléchargez tout ce que Yachad Ezer garde sur vous : profil, disponibilités, codes des demandes reçues, vos observations et vos messages « Nous contacter ».", "Download everything Yachad Ezer keeps about you: profile, availability, codes of the requests you received, your notes and your “Contact us” messages."],
     "m.acc.data.btn": ["Télécharger mes données (JSON)", "Download my data (JSON)"],
     "m.acc.migration": ["La base n’est pas à jour : l’administrateur doit exécuter la migration 004.", "The database is out of date: the administrator must run migration 004."],
     "tr.btn": ["Traduire ({from})", "Translate ({from})"],
