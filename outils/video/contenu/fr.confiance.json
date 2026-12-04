@@ -1,0 +1,96 @@
+{
+  "langue": "fr",
+  "accroche": {
+    "ligne1": "Dieu a répondu ?",
+    "ligne2": "Raconte-le.",
+    "sous": "Témoigner · ta vie privée · 10 langues · nous écrire"
+  },
+  "temoin": {
+    "etape": "Témoigne avec ton lien de suivi",
+    "champ": "Ton témoignage",
+    "texte": "« Ma mère va beaucoup mieux. Merci d’avoir prié, gloire à Dieu ! »",
+    "accord": "J’accepte que ce témoignage soit publié",
+    "bouton": "Envoyer mon témoignage",
+    "relu": "Relu par l’équipe avant publication"
+  },
+  "publie": {
+    "titre": "Ils {témoignent}",
+    "signature": "— Anonyme",
+    "atout1": "Sans ton nom si tu veux",
+    "atout2": "Retiré sur simple demande"
+  },
+  "prive": {
+    "etape": "Ta vie privée",
+    "titre": "Tes données t’{appartiennent}",
+    "telecharger": "Télécharger mes données",
+    "supprimer": "Supprimer ma demande",
+    "code": "Les intercesseurs voient un code, jamais ton nom",
+    "efface": "Effacée automatiquement après 6 mois"
+  },
+  "langues": {
+    "etape": "Dans ta langue",
+    "titre": "{10} langues",
+    "traduire": "Les intercesseurs peuvent traduire ta demande {sur leur appareil}, sans l’envoyer ailleurs."
+  },
+  "danger": {
+    "titre": "En {danger} ?",
+    "urgence": "Appelle tout de suite les urgences de ton pays.",
+    "ecoute": "Pour parler à quelqu’un maintenant, gratuitement :",
+    "canada": "Au Canada : appelle ou texte le 9-8-8.",
+    "note": "La prière accompagne, elle ne remplace pas l’aide d’urgence."
+  },
+  "contact": {
+    "etape": "Nous contacter",
+    "titre": "Une idée ? Un {problème} ?",
+    "choix1": "Un problème",
+    "choix2": "Une idée",
+    "choix3": "Une question",
+    "texte": "Le bouton Envoyer ne marche pas sur mon téléphone.",
+    "bouton": "Envoyer le message",
+    "merci": "Merci, ton message est bien arrivé."
+  },
+  "fin": {
+    "titre": "Ensemble, portons {les fardeaux}.",
+    "lien": "ezernx.github.io/yachad-ezer",
+    "ligne1": "Témoigne · Prie · Écris-nous",
+    "ligne2": "Gratuit · Confidentiel · 10 langues"
+  },
+  "voix": [
+    {
+      "t": 0.5,
+      "texte": "Dieu a répondu à ta prière ? Raconte-le."
+    },
+    {
+      "t": 5.6,
+      "texte": "Avec ton lien de suivi, écris ton témoignage. Tu choisis s'il est publié."
+    },
+    {
+      "t": 10.6,
+      "texte": "L'équipe le relit avant de le publier."
+    },
+    {
+      "t": 13.8,
+      "texte": "Il apparaît sur la page d'accueil, sans ton nom si tu préfères. Tu peux le faire retirer à tout moment."
+    },
+    {
+      "t": 20.4,
+      "texte": "Tes données t'appartiennent. Télécharge-les ou supprime ta demande quand tu veux. Elle s'efface toute seule après six mois."
+    },
+    {
+      "t": 27.8,
+      "texte": "Écris dans ta langue : le site parle dix langues, et les intercesseurs traduisent sur leur appareil."
+    },
+    {
+      "t": 34.3,
+      "texte": "Si ta vie est en danger, appelle d'abord les urgences. La prière accompagne, elle ne remplace pas l'aide."
+    },
+    {
+      "t": 40.4,
+      "texte": "Une idée, un problème ? Écris-nous : nous lisons chaque message."
+    },
+    {
+      "t": 46.4,
+      "texte": "Ensemble, portons les fardeaux. Yachad Ezer."
+    }
+  ]
+}

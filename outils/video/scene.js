@@ -7,9 +7,12 @@
 //  exactement l'image de la seconde 2,5. Le script generer.mjs appelle
 //  frame() 30 fois par seconde de vidéo et photographie la page à chaque fois.
 //  Résultat : une vidéo parfaitement fluide, même sur un ordinateur lent.
+//
+//  Le même moteur sert à toutes les vidéos : chaque scène dit sa durée
+//  (<body data-duree="53">) et ses moments d'aperçu (data-apercu="3.5 8.5 …").
 // =====================================================================
 
-const DUREE = 53;                  // durée totale, en secondes
+const DUREE = Number(document.body.dataset.duree) || 53;   // durée totale, en secondes
 window.DUREE = DUREE;
 document.documentElement.style.setProperty("--duree", DUREE);
 
@@ -112,6 +115,7 @@ window.frame = (t) => {
 
 // ---------- Démarrage ----------
 // generer.mjs attend window.pret avant de photographier quoi que ce soit.
+window.APERCU = (document.body.dataset.apercu || "").split(/\s+/).filter(Boolean).map(Number);
 window.pret = (async () => {
   remplir(window.CONTENU || {});
   dessiner();

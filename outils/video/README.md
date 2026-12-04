@@ -53,3 +53,29 @@ Fais toujours un `--apercu` après un changement : c'est 10 secondes au lieu de 
 4. ffmpeg ajoute le son.
 
 Les versets cités : Galates 6.2 (Louis Segond 1910, King James), domaine public.
+
+## Deux vidéos
+
+| Vidéo | Scène | Textes | Commande |
+| --- | --- | --- | --- |
+| Présentation (demander, devenir intercesseur) | `scene.html` | `contenu/<langue>.json` | `--video presentation` |
+| Confiance (témoignages, vie privée, aide, contact) | `scene-confiance.html` | `contenu/<langue>.confiance.json` | `--video confiance` |
+
+`--video toutes` fait les deux. `--web` ajoute une copie légère (720p) et une image d'affiche pour le site.
+
+## Ajouter la voix off
+
+Chaque fichier de textes a une liste `voix` : une phrase et le moment (en secondes) où elle commence.
+
+1. Enregistre **une phrase par fichier** (téléphone, pièce calme, 20 cm de la bouche).
+2. Range-les ainsi : `voix/presentation/fr/01.m4a`, `02.m4a`… et `voix/confiance/fr/01.m4a`…
+   (formats acceptés : m4a, mp3, wav, ogg, aac).
+3. `node generer.mjs --video toutes --langue fr --web`
+   Le programme place chaque phrase à son moment, baisse la musique dessous,
+   et t'avertit si une phrase est trop longue pour sa place.
+4. Copie `sortie/*-web.mp4`, `sortie/*-affiche.jpg` et `sortie/*.vtt` dans le dossier `videos/` du site.
+
+Pour vérifier le minutage **avant** d'enregistrer : `--voix-auto` lit les phrases avec une voix
+robotique de test (demande `espeak-ng`). Ne publie jamais cette version.
+
+Les sous-titres (`.srt` pour les réseaux sociaux, `.vtt` pour le site) sont écrits à partir de la même liste.

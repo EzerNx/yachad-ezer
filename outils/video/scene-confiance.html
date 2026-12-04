@@ -1,0 +1,121 @@
+<!doctype html>
+<!--
+  Vidéo 2 « La confiance » : témoigner, vie privée, 10 langues, en danger, nous contacter.
+  Même fonctionnement que scene.html : textes dans contenu/<langue>.confiance.json,
+  --s / --e = début et fin d'une scène (secondes), --d = retard d'un élément dans sa scène.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Yachad Ezer · vidéo 2</title>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="scene.css">
+</head>
+<body data-duree="52" data-apercu="3.5 10 17 25 31 38 44 50">
+<div class="sky"></div>
+<div class="dawn"></div>
+<div id="sparks"></div>
+<svg class="praise fade" style="--s:0; --d:0" viewBox="0 0 1080 520" preserveAspectRatio="xMidYMax meet" aria-hidden="true" id="praise"></svg>
+
+<!-- 1 · Accroche -->
+<section class="scene" style="--s:0; --e:5.5">
+  <h1 class="up" style="--d:.3" data-k="accroche.ligne1"></h1>
+  <h1 class="up" style="--d:1.1"><em data-k="accroche.ligne2"></em></h1>
+  <p class="ref up" style="--d:2.2" data-k="accroche.sous"></p>
+</section>
+
+<!-- 2 · Témoigner -->
+<section class="scene" style="--s:5; --e:14">
+  <div class="step up" style="--d:.1"><b>1</b><span data-k="temoin.etape"></span></div>
+  <div class="card up" style="--d:.5">
+    <div class="label" data-k="temoin.champ"></div>
+    <div class="field big" style="font-family:var(--serif); font-size:38px"><span class="type" data-t0="6.4" data-cps="24" data-k="temoin.texte"></span><span class="caret"></span></div>
+    <div class="row"><span class="tick" style="--d:4.6" data-check></span><span data-k="temoin.accord"></span></div>
+    <div class="btn press" style="--d:5.6" data-k="temoin.bouton"></div>
+    <div class="done up" style="--d:6.4"><i data-check></i><span data-k="temoin.relu"></span></div>
+  </div>
+</section>
+
+<!-- 3 · Publié sur la page d'accueil -->
+<section class="scene" style="--s:13.5; --e:20.5">
+  <h2 class="up" style="--d:.2" data-k="publie.titre"></h2>
+  <div class="card quote up" style="--d:.8">
+    <p class="quote-text" data-k="temoin.texte"></p>
+    <p class="quote-by" data-k="publie.signature"></p>
+  </div>
+  <div class="pills">
+    <span class="pill up" style="--d:2.2" data-k="publie.atout1"></span>
+    <span class="pill up" style="--d:2.6" data-k="publie.atout2"></span>
+  </div>
+</section>
+
+<!-- 4 · Vie privée -->
+<section class="scene" style="--s:20; --e:28">
+  <div class="step up" style="--d:.1"><b>2</b><span data-k="prive.etape"></span></div>
+  <h2 class="up" style="--d:.4" data-k="prive.titre"></h2>
+  <div class="card up" style="--d:1">
+    <div class="link">ezernx.github.io/yachad-ezer/suivi.html#t=••••••••</div>
+    <div class="row"><span class="tick" style="--d:2" data-check></span><span data-k="prive.telecharger"></span></div>
+    <div class="row"><span class="tick" style="--d:2.9" data-check></span><span data-k="prive.supprimer"></span></div>
+    <div class="row"><span class="tick" style="--d:3.8" data-check></span><span data-k="prive.code"></span></div>
+    <div class="done up" style="--d:4.8"><i data-check></i><span data-k="prive.efface"></span></div>
+  </div>
+</section>
+
+<!-- 5 · Dix langues -->
+<section class="scene" style="--s:27.5; --e:34.5">
+  <div class="step up" style="--d:.1"><b>3</b><span data-k="langues.etape"></span></div>
+  <h2 class="up" style="--d:.4" data-k="langues.titre"></h2>
+  <div class="langs">
+    <span class="lang pop" style="--d:1.0" lang="fr">Français</span>
+    <span class="lang pop" style="--d:1.2" lang="en">English</span>
+    <span class="lang pop" style="--d:1.4" lang="es">Español</span>
+    <span class="lang pop" style="--d:1.6" lang="pt">Português</span>
+    <span class="lang pop" style="--d:1.8" lang="sw">Kiswahili</span>
+    <span class="lang pop" style="--d:2.0" lang="ht">Kreyòl ayisyen</span>
+    <span class="lang pop" style="--d:2.2" lang="de">Deutsch</span>
+    <span class="lang pop" style="--d:2.4" lang="ru">Русский</span>
+    <span class="lang pop" style="--d:2.6" lang="zh">中文</span>
+    <span class="lang pop" style="--d:2.8" lang="ko">한국어</span>
+  </div>
+  <p class="lead up" style="--d:3.6" data-k="langues.traduire"></p>
+</section>
+
+<!-- 6 · En danger ? -->
+<section class="scene" style="--s:34; --e:40.5">
+  <h2 class="up" style="--d:.2" data-k="danger.titre"></h2>
+  <div class="card crisis-card up" style="--d:.8">
+    <p class="body" data-k="danger.urgence"></p>
+    <p class="body"><span data-k="danger.ecoute"></span><br><b>findahelpline.com</b></p>
+    <p class="body" data-k="danger.canada"></p>
+  </div>
+  <p class="small up" style="--d:2.6" data-k="danger.note"></p>
+</section>
+
+<!-- 7 · Nous contacter -->
+<section class="scene" style="--s:40; --e:46.5">
+  <div class="step up" style="--d:.1"><b>4</b><span data-k="contact.etape"></span></div>
+  <h2 class="up" style="--d:.4" data-k="contact.titre"></h2>
+  <div class="card up" style="--d:1">
+    <div class="chips">
+      <span class="chip on pop" style="--d:1.8">✓ <span data-k="contact.choix1"></span></span>
+      <span class="chip" data-k="contact.choix2"></span>
+      <span class="chip" data-k="contact.choix3"></span>
+    </div>
+    <div class="field" style="font-size:30px"><span class="type" data-t0="42.6" data-cps="30" data-k="contact.texte"></span></div>
+    <div class="btn press" style="--d:4.2" data-k="contact.bouton"></div>
+    <div class="done up" style="--d:4.8"><i data-check></i><span data-k="contact.merci"></span></div>
+  </div>
+</section>
+
+<!-- 8 · Appel -->
+<section class="scene last" style="--s:46; --e:52">
+  <svg class="logo pop" style="--d:.2; width:170px; height:170px" viewBox="0 0 64 64" data-logo></svg>
+  <h2 class="up" style="--d:.6; font-size:96px" data-k="fin.titre"></h2>
+  <div class="url pop" style="--d:1.6" data-k="fin.lien"></div>
+  <p class="small up" style="--d:2.4"><span data-k="fin.ligne1"></span><br><span data-k="fin.ligne2"></span></p>
+</section>
+
+<script src="scene.js"></script>
+</body>
+</html>
