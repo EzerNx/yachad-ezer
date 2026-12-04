@@ -39,7 +39,8 @@ async function rpc(fn, args = {}) {
 }
 
 console.log("== Données privées : rien ne doit être lisible par un visiteur ==");
-for (const tbl of ["prayer_requests", "request_private", "profiles", "assignments", "observations", "app_settings"]) {
+for (const tbl of ["prayer_requests", "request_private", "profiles", "assignments", "observations", "app_settings",
+                   "availability", "contact_messages"]) {
   const [st, rows] = await readTable(`${tbl}?select=*&limit=5`);
   ok(rows === 0, `${tbl} : aucune ligne visible (HTTP ${st})`, `${rows} ligne(s) reçue(s) !`);
 }
@@ -82,6 +83,22 @@ console.log("== Lien de suivi : un faux lien ne donne rien ==");
   ok(st3 === 200 && body3 === "ok", `keepalive répond (HTTP ${st3})`);
 }
 
+console.log("== Migrations 004 et 005 bien exécutées dans Supabase ==");
+{
+  // Un appel volontairement invalide : la base répond « invalid_token » / « invalid_kind »
+  // si la fonction existe, et 404 si la migration n'a pas été exécutée. Rien n'est écrit.
+  const [st, body] = await rpc("request_export", { p_token: "faux-jeton-de-test-" + Date.now() + "-xxxxxxxx" });
+  ok(st !== 404 && /invalid_token/.test(JSON.stringify(body)), `migration 004 : export par lien en place, faux lien refusé (HTTP ${st})`,
+     st === 404 ? "exécute supabase/migrations/004_multilingue_profil.sql" : "");
+  const [st2, body2] = await rpc("send_contact", { p_kind: "test-invalide", p_body: "verification automatique" });
+  ok(st2 !== 404 && /invalid_kind/.test(JSON.stringify(body2)), `migration 005 : « Nous contacter » en place (HTTP ${st2})`,
+     st2 === 404 ? "exécute supabase/migrations/005_contact.sql" : "");
+  const [st3] = await rpc("export_my_data");
+  ok(st3 >= 400, `« télécharger mes données » refusé à un visiteur non connecté (HTTP ${st3})`);
+  const [st4] = await rpc("set_my_availability", { p_slots: [] });
+  ok(st4 >= 400, `disponibilités : écriture refusée à un visiteur (HTTP ${st4})`);
+}
+
 console.log("== Inscription : impossible de se créer admin ==");
 {
   // On lit seulement la configuration publique d'authentification (aucun compte créé)
@@ -89,6 +106,8 @@ console.log("== Inscription : impossible de se créer admin ==");
   const s = await res.json().catch(() => ({}));
   ok(res.status === 200, "réglages d'authentification lisibles");
   ok(s.disable_signup !== true, "les inscriptions d'intercesseurs sont ouvertes");
+  ok(s.mailer_autoconfirm === false, "un nouveau compte doit confirmer son courriel avant de se connecter",
+     "Supabase → Authentication → Sign In / Providers → Email : active « Confirm email »");
 }
 
 console.log("== Site web ==");
@@ -101,6 +120,8 @@ console.log("== Site web ==");
   ok(!http || [301, 302, 307, 308].includes(http.status), `l'adresse http:// redirige vers https:// (HTTP ${http?.status ?? "—"})`);
   const cfgOnline = await (await fetch(SITE + "js/config.js")).text();
   ok(!/sb_secret_|service_role\s*[:=]/.test(cfgOnline.replace(/\/\/.*$/gm, "")), "aucune clé secrète dans la configuration publiée");
+  const contactPage = await fetch(SITE + "contact.html");
+  ok(contactPage.status === 200, `page « Nous contacter » en ligne (HTTP ${contactPage.status})`);
 }
 
 console.log(`\nRésultat : ${pass} réussis, ${fail} échoués`);

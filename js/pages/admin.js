@@ -11,6 +11,7 @@ let requestFilter = "ouvertes";
 let obsFilter = "a-traiter";
 let tstFilter = "en_attente";
 let contactFilter = "open";
+const loadingLangs = new Set();   // langues de réponse en cours de chargement
 let loaded = false;
 let loadFailed = false;
 const state = { requests: [], members: [], observations: [], testimonies: [], settings: null, availability: [], contact: [], contactMissing: false };
@@ -240,6 +241,12 @@ function obsCard(o) {
   if (canReply && o.status !== "transmise") {
     // Par défaut : la langue dans laquelle la personne a écrit sa demande
     const l = replyLang[o.id] || r.lang || lang();
+    // Le modèle de réponse est dans le fichier de cette langue : on le charge s'il manque,
+    // puis on redessine (sinon le modèle sortirait en anglais ou en français).
+    if (!window.YE.hasLang(l) && !loadingLangs.has(l)) {
+      loadingLangs.add(l);
+      window.YE.loadLang(l).then(() => { loadingLangs.delete(l); render(); });
+    }
     const ta = h("textarea", { id: "reply-" + o.id, maxlength: "4000" });
     ta.value = replyDrafts[o.id] ?? replyTemplate(o, p, l);
     ta.addEventListener("input", () => { replyDrafts[o.id] = ta.value; updateMail(); });

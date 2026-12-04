@@ -738,7 +738,11 @@
     langName: function (c) { return LANGS[c] ? LANGS[c].name : c; },
     setLang: setLang,
     apply: apply,
-    keys: function () { return Object.keys(D); }
+    keys: function () { return Object.keys(D); },
+    // Une langue est-elle prête (fr/en toujours, les autres une fois leur fichier chargé) ?
+    hasLang: function (c) { return c === "fr" || c === "en" || !!PACKS[c]; },
+    // Charge le fichier d'une langue sans changer la langue du site (ex. réponse de l'admin en créole)
+    loadLang: function (c) { return new Promise(function (ok) { if (!LANGS[c]) { ok(); return; } loadPack(c, ok); }); }
   };
 
   apply();
