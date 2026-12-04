@@ -1,8 +1,8 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=9";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=9";
-import { translateButton } from "../traduire.js?v=9";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=10";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=10";
+import { translateButton } from "../traduire.js?v=10";
 
 const me = await requireRole(["admin"]);
 

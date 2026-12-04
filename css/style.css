@@ -492,3 +492,11 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100
 /* Page Nous contacter */
 .count-hint { align-self: flex-end; font-variant-numeric: tabular-nums; }
 #c-tech-value { font-size: .85rem; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
+
+/* ---- Page « Comment ça marche » : vidéos ---- */
+.videos { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 28px; justify-items: center; }
+.video-card { max-width: 360px; width: 100%; }
+.video-card h2 { font-size: 1.25rem; margin: 14px 0 6px; }
+.video { width: 100%; aspect-ratio: 9 / 16; border-radius: 18px; background: #0D1430; display: block; box-shadow: 0 10px 30px rgba(13, 20, 48, .25); }
+.small { font-size: .9rem; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }

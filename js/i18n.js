@@ -511,6 +511,16 @@
     "a.cov.ppl": ["Intercesseurs qui la parlent", "Intercessors who speak it"],
     // ---------- Nous contacter ----------
     "nav.contact": ["Nous contacter", "Contact us"],
+    "nav.how": ["Comment ça marche", "How it works"],
+    "cm.title": ["Comment ça marche · Yachad Ezer", "How it works · Yachad Ezer"],
+    "cm.h1": ["Yachad Ezer en deux vidéos", "Yachad Ezer in two videos"],
+    "cm.p": ["Une minute pour comprendre comment confier un sujet de prière ou devenir intercesseur, puis comment nous protégeons votre confiance.", "One minute to see how to share a prayer request or become an intercessor, then how we protect your trust."],
+    "cm.v1.h": ["Demander la prière, devenir intercesseur", "Ask for prayer, become an intercessor"],
+    "cm.v1.p": ["Comment confier une demande en toute confidence, la suivre avec votre lien privé et rejoindre l’équipe qui prie.", "How to share a request in confidence, follow it with your private link and join the team that prays."],
+    "cm.v2.h": ["Témoignages, vie privée et aide", "Testimonies, privacy and help"],
+    "cm.v2.p": ["Comment partager un témoignage, ce que nous faisons de vos renseignements, où trouver de l’aide urgente et comment nous écrire.", "How to share a testimony, what we do with your information, where to find urgent help and how to write to us."],
+    "cm.see": ["Voir en vidéo →", "Watch the video →"],
+    "cm.note": ["Vidéos en français et en anglais pour le moment, avec sous-titres. Les autres langues arrivent bientôt.", "Videos in French and English for now, with subtitles. Other languages are coming soon."],
     "ct.title": ["Nous contacter · Yachad Ezer", "Contact us · Yachad Ezer"],
     "ct.side": ["Nous lisons chaque message", "We read every message"],
     "ct.eyebrow": ["Nous contacter", "Contact us"],
@@ -581,7 +591,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "9";
+  var VERSION = "10";
 
   function pick(code) {
     if (code && LANGS[code]) return code;

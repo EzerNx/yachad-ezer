@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://kklvokzhptyogutwakol.supabase.co wss://kklvokzhptyogutwakol.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; media-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Yachad Ezer en deux vidéos : confier un sujet de prière, devenir intercesseur, témoignages et vie privée.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="js/boot.js?v=10"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title data-i18n="cm.title">Comment ça marche · Yachad Ezer</title>
+<meta name="theme-color" content="#0D1430">
+<link rel="stylesheet" href="css/fonts.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=10">
+</head>
+<body class="public">
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="./"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1E2A57"/><path d="M32 7c7 11 16 19 15 33-1 10-7 17-15 17s-15-7-15-17c0-9 7-14 10-24 2 5 4 7 5 9 1-6 1-12 0-18z" fill="#E7B85A"/><path d="M32 30c4 6 8 10 7 16-1 5-4 8-7 8s-7-3-7-8c0-5 4-8 7-16z" fill="#FBF1DC"/></svg><b>Yachad Ezer</b></a>
+    <nav><div data-prefs></div></nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="section">
+    <div class="section-head">
+      <span class="eyebrow" data-i18n="steps.eyebrow">Comment ça marche</span>
+      <h1 style="font-size:clamp(2rem,5vw,2.8rem)" data-i18n="cm.h1">Yachad Ezer en deux vidéos</h1>
+      <p class="muted" data-i18n="cm.p">Une minute pour comprendre comment confier un sujet de prière ou devenir intercesseur, puis comment nous protégeons votre confiance.</p>
+    </div>
+
+    <div class="videos">
+      <article class="video-card">
+        <video id="v-presentation" class="video" controls playsinline preload="none" data-video="yachad-ezer"></video>
+        <h2 data-i18n="cm.v1.h">Demander la prière, devenir intercesseur</h2>
+        <p class="muted" data-i18n="cm.v1.p">Comment confier une demande en toute confidence, la suivre avec votre lien privé et rejoindre l’équipe qui prie.</p>
+      </article>
+      <article class="video-card">
+        <video id="v-confiance" class="video" controls playsinline preload="none" data-video="yachad-ezer-confiance"></video>
+        <h2 data-i18n="cm.v2.h">Témoignages, vie privée et aide</h2>
+        <p class="muted" data-i18n="cm.v2.p">Comment partager un témoignage, ce que nous faisons de vos renseignements, où trouver de l’aide urgente et comment nous écrire.</p>
+      </article>
+    </div>
+    <p class="muted small" id="cm-note" data-i18n="cm.note">Vidéos en français et en anglais pour le moment, avec sous-titres. Les autres langues arrivent bientôt.</p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="./#demande" data-i18n="hero.cta">Confier une demande</a>
+      <a class="btn btn-secondary" href="devenir-intercesseur.html" data-i18n="nav.join">Devenir intercesseur</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1E2A57"/><path d="M32 7c7 11 16 19 15 33-1 10-7 17-15 17s-15-7-15-17c0-9 7-14 10-24 2 5 4 7 5 9 1-6 1-12 0-18z" fill="#E7B85A"/><path d="M32 30c4 6 8 10 7 16-1 5-4 8-7 8s-7-3-7-8c0-5 4-8 7-16z" fill="#FBF1DC"/></svg><b>Yachad Ezer</b></span>
+    <nav><a href="./" data-i18n="join.home">Retour à l’accueil</a><a href="contact.html" data-i18n="nav.contact">Nous contacter</a></nav>
+  </div>
+</footer>
+
+<script src="js/i18n.js?v=10"></script>
+<script type="module" src="js/pages/comment.js?v=10"></script>
+</body>
+</html>
