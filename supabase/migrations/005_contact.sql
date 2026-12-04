@@ -98,3 +98,45 @@ begin
 end;
 $$;
 revoke execute on function private.purge_loi25() from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- « Télécharger mes données » (RGPD art. 15 et 20) : on ajoute les messages
+-- qu'un intercesseur connecté a envoyés. Le reste est identique à la 004.
+-- ---------------------------------------------------------------------
+create or replace function private.export_my_data()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_uid uuid := (select auth.uid());
+begin
+  if v_uid is null then
+    raise exception 'not_signed_in' using errcode = '42501';
+  end if;
+  return jsonb_build_object(
+    'generated_at', now(),
+    'account', (select jsonb_build_object('email', u.email, 'created_at', u.created_at)
+                from auth.users u where u.id = v_uid),
+    'profile', (select to_jsonb(p) - 'id' from public.profiles p where p.id = v_uid),
+    'availability', coalesce((select jsonb_agg(jsonb_build_object(
+                        'weekday', a.weekday, 'start_min', a.start_min, 'end_min', a.end_min)
+                        order by a.weekday, a.start_min)
+                      from public.availability a where a.member_id = v_uid), '[]'),
+    'assignments', coalesce((select jsonb_agg(jsonb_build_object(
+                        'code', r.code, 'assigned_at', s.assigned_at, 'prayed_at', s.prayed_at)
+                        order by s.assigned_at)
+                      from public.assignments s join public.prayer_requests r on r.id = s.request_id
+                      where s.member_id = v_uid), '[]'),
+    'observations', coalesce((select jsonb_agg(jsonb_build_object(
+                        'code', r.code, 'body', o.body, 'status', o.status, 'created_at', o.created_at)
+                        order by o.created_at)
+                      from public.observations o join public.prayer_requests r on r.id = o.request_id
+                      where o.member_id = v_uid), '[]'),
+    'contact_messages', coalesce((select jsonb_agg(jsonb_build_object(
+                        'kind', c.kind, 'body', c.body, 'email', c.email, 'page', c.page, 'tech', c.tech,
+                        'status', c.status, 'created_at', c.created_at, 'expires_at', c.expires_at)
+                        order by c.created_at)
+                      from public.contact_messages c where c.member_id = v_uid), '[]')
+  );
+end;
+$$;
+revoke execute on function private.export_my_data() from public, anon;
+grant execute on function private.export_my_data() to authenticated;

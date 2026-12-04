@@ -475,6 +475,11 @@ select t.as('authenticated', '00000000-0000-0000-0000-0000000000b1', '10.0.0.91'
 select t.ok((select public.send_contact('bug', 'Le compteur de prières ne bouge pas dans mon portail.')), 'Un intercesseur connecté envoie un message');
 select t.ok(t.n('select * from public.contact_messages') <= 0, 'Un intercesseur ne lit pas les messages (même le sien)');
 select t.ok(t.w('delete from public.contact_messages') <= 0, 'Un intercesseur ne supprime aucun message');
+select t.ok((select jsonb_array_length(public.export_my_data() -> 'contact_messages')) = 1
+            and (select public.export_my_data()::text like '%Le compteur de prières%'),
+  'Télécharger mes données inclut les messages « Nous contacter » de l''intercesseur');
+select t.ok((select public.export_my_data()::text not like '%visiteur@exemple.com%'),
+  'L''export ne contient pas les messages des autres');
 select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1');
 select t.ok(t.n('select * from public.contact_messages') = 4, 'L''admin lit tous les messages');
 select t.ok((select email = 'visiteur@exemple.com' from public.contact_messages where kind = 'bug' and member_id is null),
