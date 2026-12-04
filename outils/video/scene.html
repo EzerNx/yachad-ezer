@@ -1,0 +1,122 @@
+<!doctype html>
+<!--
+  La vidéo, dessinée comme une page web de 1080 × 1920 (format vertical).
+  · La mise en page est ici, l'apparence dans scene.css.
+  · Les TEXTES ne sont pas ici : chaque élément data-k="cle" reçoit le texte
+    de contenu/<langue>.json (ex. data-k="accroche.ligne1").
+  · Le temps : chaque scène a --s (début) et --e (fin), en secondes.
+    Un élément dans une scène apparaît --d secondes après le début de sa scène.
+  Ce fichier n'est pas une page du site : il sert seulement à fabriquer la vidéo.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Yachad Ezer · vidéo</title>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="scene.css">
+</head>
+<body data-duree="53" data-apercu="3.5 8.5 17.5 25.5 31.5 38 46 51">
+<div class="sky"></div>
+<div class="dawn"></div>
+<div id="sparks"></div>
+<svg class="praise fade" style="--s:0; --d:0" viewBox="0 0 1080 520" preserveAspectRatio="xMidYMax meet" aria-hidden="true" id="praise"></svg>
+
+<!-- 1 · Accroche -->
+<section class="scene" style="--s:0; --e:5.5">
+  <h1 class="up" style="--d:.3" data-k="accroche.ligne1"></h1>
+  <h1 class="up" style="--d:1.2"><em data-k="accroche.ligne2"></em></h1>
+  <p class="ref up" style="--d:2.4"><span data-k="accroche.verset"></span><br><span data-k="accroche.reference"></span></p>
+</section>
+
+<!-- 2 · La marque -->
+<section class="scene" style="--s:5; --e:10.5">
+  <svg class="logo pop" style="--d:.2" viewBox="0 0 64 64" data-logo></svg>
+  <div class="hebrew up" style="--d:.8">יַחַד עֵזֶר</div>
+  <div class="brand up" style="--d:1.2">Yachad Ezer</div>
+  <div class="tag up" style="--d:1.6" data-k="marque.devise"></div>
+  <p class="lead up" style="--d:2.4" data-k="marque.phrase"></p>
+</section>
+
+<!-- 3 · Envoyer une requête -->
+<section class="scene" style="--s:10; --e:20.5">
+  <div class="step up" style="--d:.1"><b>1</b><span data-k="requete.etape"></span></div>
+  <div class="card up" style="--d:.5">
+    <div class="label" data-k="requete.champ"></div>
+    <div class="field big"><span class="type" data-t0="11.3" data-cps="26" data-k="requete.texte"></span><span class="caret"></span></div>
+    <div class="chips">
+      <span class="chip on pop" style="--d:4.4">✓ <span data-k="requete.choix1"></span></span>
+      <span class="chip" data-k="requete.choix2"></span>
+      <span class="chip on pop" style="--d:4.9">✓ <span data-k="requete.choix3"></span></span>
+    </div>
+    <div class="row"><span class="tick" style="--d:5.5" data-check></span><span data-k="requete.anonyme"></span></div>
+    <div class="btn press" style="--d:6.6" data-k="requete.bouton"></div>
+    <div class="done up" style="--d:7.2"><i data-check></i><span data-k="requete.merci"></span></div>
+  </div>
+  <div class="pills">
+    <span class="pill up" style="--d:7.8" data-k="requete.atout1"></span>
+    <span class="pill up" style="--d:8.1" data-k="requete.atout2"></span>
+  </div>
+</section>
+
+<!-- 4 · Lien de suivi -->
+<section class="scene" style="--s:20; --e:27.5">
+  <div class="step up" style="--d:.1"><b>2</b><span data-k="suivi.etape"></span></div>
+  <h2 class="up" style="--d:.4" data-k="suivi.titre"></h2>
+  <div class="card up" style="--d:1">
+    <div class="link">ezernx.github.io/yachad-ezer/suivi.html#t=••••••••</div>
+    <div class="ghost press" style="--d:2.2; align-self:flex-start" data-k="suivi.copier"></div>
+    <div class="counter up" style="--d:2.8"><span class="n count" data-t0="23" data-to="3" data-dur="1.6">0</span><span class="t" data-k="suivi.compteur"></span></div>
+  </div>
+</section>
+
+<!-- 5 · Témoigner -->
+<section class="scene" style="--s:27; --e:32.5">
+  <div class="step up" style="--d:.1"><b>3</b><span data-k="temoignage.etape"></span></div>
+  <h2 class="up" style="--d:.4" data-k="temoignage.titre"></h2>
+  <div class="card up" style="--d:.9">
+    <div class="label" data-k="temoignage.champ"></div>
+    <div class="field big" style="font-family:var(--serif); font-size:38px"><span class="type" data-t0="28.3" data-cps="24" data-k="temoignage.texte"></span><span class="caret"></span></div>
+    <div class="btn press" style="--d:4.1" data-k="temoignage.bouton"></div>
+  </div>
+</section>
+
+<!-- 6 · Devenir intercesseur -->
+<section class="scene" style="--s:32; --e:39.5">
+  <div class="step up" style="--d:.1" data-k="intercesseur.etape"></div>
+  <h2 class="up" style="--d:.4" data-k="intercesseur.titre"></h2>
+  <div class="card up" style="--d:1">
+    <div class="row"><span class="tick" style="--d:1.6" data-check></span><span data-k="intercesseur.point1"></span></div>
+    <div class="row"><span class="tick" style="--d:2.3" data-check></span><span data-k="intercesseur.point2"></span></div>
+    <div class="chips" style="padding-left:62px">
+      <span class="chip on pop" style="--d:2.6">Français</span><span class="chip on pop" style="--d:2.8">Kreyòl</span><span class="chip on pop" style="--d:3">English</span><span class="chip pop" style="--d:3.2">Español</span>
+    </div>
+    <div class="row"><span class="tick" style="--d:3.6" data-check></span><span data-k="intercesseur.point3"></span></div>
+    <div class="row"><span class="tick" style="--d:4.4" data-check></span><span data-k="intercesseur.point4"></span></div>
+    <div class="done up" style="--d:5.3"><i data-check></i><span data-k="intercesseur.valide"></span></div>
+  </div>
+</section>
+
+<!-- 7 · Recevoir les requêtes -->
+<section class="scene" style="--s:39; --e:46.5">
+  <div class="step up" style="--d:.1" data-k="reception.etape"></div>
+  <h2 class="up" style="--d:.4" data-k="reception.titre"></h2>
+  <div class="card up" style="--d:1">
+    <div class="swap"><span class="name" style="--d:2" data-k="reception.nom"></span><span class="code" style="--d:2">YE-7KQ3</span></div>
+    <p class="body" data-k="requete.texte"></p>
+    <div class="actions"><span class="ghost" data-k="reception.traduire"></span><span class="ghost press" style="--d:3.6" data-k="reception.prie"></span></div>
+    <div class="field" style="font-size:30px"><span class="type" data-t0="43.8" data-cps="30" data-k="reception.observation"></span></div>
+    <div class="done up" style="--d:6.2"><i data-check></i><span data-k="reception.transmise"></span></div>
+  </div>
+</section>
+
+<!-- 8 · Appel à l'action -->
+<section class="scene last" style="--s:46; --e:53">
+  <svg class="logo pop" style="--d:.2; width:170px; height:170px" viewBox="0 0 64 64" data-logo></svg>
+  <h2 class="up" style="--d:.6; font-size:96px" data-k="fin.titre"></h2>
+  <div class="url pop" style="--d:1.6" data-k="fin.lien"></div>
+  <p class="small up" style="--d:2.4"><span data-k="fin.ligne1"></span><br><span data-k="fin.ligne2"></span></p>
+</section>
+
+<script src="scene.js"></script>
+</body>
+</html>

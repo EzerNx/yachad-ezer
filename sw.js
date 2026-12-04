@@ -7,17 +7,17 @@
 //   · on ne touche JAMAIS aux appels vers Supabase (les données restent privées)
 //   · les pages sont toujours redemandées au réseau d'abord (version la plus récente)
 // =====================================================================
-const CACHE = "yachad-ezer-v9";
+const CACHE = "yachad-ezer-v10";   // les vidéos (videos/) ne sont jamais mises en cache : trop lourdes
 const ASSETS = [
   "./", "index.html", "suivi.html", "connexion.html", "devenir-intercesseur.html", "mot-de-passe.html",
-  "membre.html", "admin.html", "contact.html",
-  "css/style.css?v=9", "css/fonts.css?v=9",
-  "js/boot.js?v=9", "js/i18n.js?v=9", "js/app.js?v=9", "js/config.js?v=9", "js/vendor/supabase-2.117.3.js",
-  "js/pages/accueil.js?v=9", "js/pages/suivi.js?v=9", "js/pages/connexion.js?v=9", "js/pages/candidature.js?v=9",
-  "js/pages/mot-de-passe.js?v=9", "js/pages/contact.js?v=9", "js/pages/membre.js?v=9", "js/pages/admin.js?v=9",
-  "js/profil.js?v=9", "js/traduire.js?v=9",
+  "membre.html", "admin.html", "contact.html", "comment-ca-marche.html",
+  "css/style.css?v=10", "css/fonts.css?v=10",
+  "js/boot.js?v=10", "js/i18n.js?v=10", "js/app.js?v=10", "js/config.js?v=10", "js/vendor/supabase-2.117.3.js",
+  "js/pages/accueil.js?v=10", "js/pages/suivi.js?v=10", "js/pages/connexion.js?v=10", "js/pages/candidature.js?v=10",
+  "js/pages/mot-de-passe.js?v=10", "js/pages/contact.js?v=10", "js/pages/comment.js?v=10", "js/pages/membre.js?v=10", "js/pages/admin.js?v=10",
+  "js/profil.js?v=10", "js/traduire.js?v=10",
   // Les 8 langues supplémentaires : petites, gardées pour l'usage hors ligne
-  ...["es", "pt", "sw", "ht", "de", "ru", "zh", "ko"].map((c) => "js/lang/" + c + ".js?v=9"),
+  ...["es", "pt", "sw", "ht", "de", "ru", "zh", "ko"].map((c) => "js/lang/" + c + ".js?v=10"),
   "favicon.svg", "icons/icon-192.png", "icons/icon-512.png",
 ];
 

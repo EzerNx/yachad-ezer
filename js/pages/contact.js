@@ -5,7 +5,7 @@
 //  · personne ne peut relire les messages, sauf l'admin ;
 //  · les infos techniques (navigateur, appareil) ne partent QUE si la case est cochée,
 //    et la personne voit exactement ce qui sera envoyé.
-import { sb, t, lang, explain, isRateLimited, onLangChange } from "../app.js?v=9";
+import { sb, t, lang, explain, isRateLimited, onLangChange } from "../app.js?v=10";
 
 const $ = (id) => document.getElementById(id);
 const kind = () => document.querySelector('input[name="c-kind"]:checked')?.value || "bug";

@@ -1,0 +1,69 @@
+{
+  "langue": "en",
+  "accroche": {
+    "ligne1": "Did God answer?",
+    "ligne2": "Tell us.",
+    "sous": "Testimonies · your privacy · 10 languages · contact us"
+  },
+  "temoin": {
+    "etape": "Share with your follow-up link",
+    "champ": "Your testimony",
+    "texte": "“My mother is doing much better. Thank you for praying, glory to God!”",
+    "accord": "I agree that this testimony may be published",
+    "bouton": "Send my testimony",
+    "relu": "Read by the team before publishing"
+  },
+  "publie": {
+    "titre": "They {testify}",
+    "signature": "— Anonymous",
+    "atout1": "Without your name if you wish",
+    "atout2": "Removed whenever you ask"
+  },
+  "prive": {
+    "etape": "Your privacy",
+    "titre": "Your data {belongs} to you",
+    "telecharger": "Download my data",
+    "supprimer": "Delete my request",
+    "code": "Intercessors see a code, never your name",
+    "efface": "Deleted automatically after 6 months"
+  },
+  "langues": {
+    "etape": "In your language",
+    "titre": "{10} languages",
+    "traduire": "Intercessors can translate your request {on their own device}, without sending it anywhere."
+  },
+  "danger": {
+    "titre": "In {danger}?",
+    "urgence": "Call your country’s emergency number right away.",
+    "ecoute": "To talk to someone now, for free:",
+    "canada": "In Canada: call or text 9-8-8.",
+    "note": "Prayer walks with you; it does not replace emergency help."
+  },
+  "contact": {
+    "etape": "Contact us",
+    "titre": "An idea? A {problem}?",
+    "choix1": "A problem",
+    "choix2": "An idea",
+    "choix3": "A question",
+    "texte": "The Send button doesn’t work on my phone.",
+    "bouton": "Send the message",
+    "merci": "Thank you, your message has arrived."
+  },
+  "fin": {
+    "titre": "Together, let’s carry {the burdens}.",
+    "lien": "ezernx.github.io/yachad-ezer",
+    "ligne1": "Testify · Pray · Write to us",
+    "ligne2": "Free · Confidential · 10 languages"
+  },
+  "voix": [
+    { "t": 0.5,  "texte": "Did God answer your prayer? Tell us." },
+    { "t": 5.6,  "texte": "With your follow-up link, write your testimony. You decide whether it can be published." },
+    { "t": 10.6, "texte": "The team reads it before it goes online." },
+    { "t": 13.8, "texte": "It appears on the home page, without your name if you prefer. You can have it removed at any time." },
+    { "t": 20.4, "texte": "Your data belongs to you. Download it or delete your request whenever you want. It disappears on its own after six months." },
+    { "t": 27.8, "texte": "Write in your language: the site speaks ten languages, and intercessors translate on their own device." },
+    { "t": 34.3, "texte": "If your life is in danger, call emergency services first. Prayer walks with you; it does not replace help." },
+    { "t": 40.4, "texte": "An idea or a problem? Write to us: we read every message." },
+    { "t": 46.4, "texte": "Together, let's carry the burdens. Yachad Ezer." }
+  ]
+}

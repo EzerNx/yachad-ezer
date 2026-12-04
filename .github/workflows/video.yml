@@ -1,0 +1,41 @@
+# Fabrique la vidéo de présentation sur les serveurs de GitHub (rien à installer chez toi).
+# GitHub → Actions → « Vidéo de présentation » → Run workflow → choisis la langue.
+# Quand c'est vert, la vidéo est en bas de la page du résultat, dans « Artifacts ».
+name: Vidéo de présentation
+
+on:
+  workflow_dispatch:
+    inputs:
+      langue:
+        description: "Langue : fr, en, ou toutes"
+        required: true
+        default: "fr"
+
+permissions:
+  contents: read
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: outils/video
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Installer ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Installer Playwright et Chromium
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Générer la vidéo
+        env:
+          LANGUE: ${{ inputs.langue }}
+        run: node generer.mjs --langue "$LANGUE" --travailleurs 4
+      - uses: actions/upload-artifact@v5
+        with:
+          name: video-yachad-ezer
+          path: outils/video/sortie/*.mp4
+          retention-days: 14
