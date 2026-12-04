@@ -11,7 +11,7 @@
 //  pas encore : on l'explique simplement.
 //  Documentation : https://developer.chrome.com/docs/ai/translator-api
 // =====================================================================
-import { h, t, lang, toast } from "./app.js?v=8";
+import { h, t, lang, toast } from "./app.js?v=9";
 
 export const canTranslate = () => "Translator" in self;
 
