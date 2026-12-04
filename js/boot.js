@@ -3,6 +3,14 @@
 // Si la langue n'est ni le français ni l'anglais, on commence tout de suite
 // à télécharger son fichier (js/lang/<code>.js) : il arrive plus vite.
 (function () {
+  // Anti-« clickjacking » : un autre site ne doit pas pouvoir afficher Yachad Ezer
+  // en cachette dans un cadre pour piéger les clics. GitHub Pages ne permet pas
+  // l'en-tête HTTP qui l'interdit (frame-ancestors) : on le fait ici en attendant.
+  if (window.self !== window.top) {
+    document.documentElement.style.display = "none";
+    try { window.top.location.replace(window.self.location.href); } catch (e) { /* cadre bloqué : la page reste cachée */ }
+    return;
+  }
   var LANGS = ["fr", "en", "es", "pt", "sw", "ht", "de", "ru", "zh", "ko"];
   var HTML = { fr: "fr-CA", en: "en-CA", pt: "pt-BR", zh: "zh-Hans" };
   try {
