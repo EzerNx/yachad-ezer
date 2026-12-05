@@ -286,6 +286,24 @@ select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1');
 select t.ok(t.n('select * from public.prayer_requests') = 4, 'L''admin voit toutes les demandes');
 select t.ok(t.n('select * from public.request_private') = 1, 'L''admin voit les identités');
 select t.ok(t.n('select * from public.observations') = 2, 'L''admin voit toutes les observations');
+-- Suivi des observations (migration 006) : les dates sont posées par le serveur
+select t.ok(t.w('update public.observations set status = ''lue'' where body = ''Observation de Paul''') = 1, 'L''admin prend en charge une observation');
+select t.ok((select read_at is not null and transmitted_at is null from public.observations where body = 'Observation de Paul'),
+  'Prise en charge : la date est posée par le serveur, pas encore de transmission');
+select t.ok(t.w('update public.observations set status = ''transmise'', read_at = ''2000-01-01'' where body = ''Observation de Paul''') = 1, 'L''admin marque l''observation comme transmise');
+select t.ok((select transmitted_at is not null and read_at > '2001-01-01' from public.observations where body = 'Observation de Paul'),
+  'Transmission datée ; la date de prise en charge ne peut pas être falsifiée');
+select t.ok(t.fails('update public.observations set status = ''lue'' where body = ''Observation de Paul'''),
+  'Une observation transmise ne peut pas revenir en arrière');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000b2');
+select t.ok((select read_at is not null and transmitted_at is not null from public.observations where body = 'Observation de Paul'),
+  'Paul voit quand son observation a été prise en charge et transmise');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000b1');
+select t.ok(t.w('insert into public.observations (request_id, member_id, body, read_at, transmitted_at) values (''11111111-1111-1111-1111-111111111111'', ''00000000-0000-0000-0000-0000000000b1'', ''Dates inventées'', now(), now())') = 1,
+  'Ruth écrit une observation en essayant d''y mettre des dates de suivi');
+select t.ok((select read_at is null and transmitted_at is null from public.observations where body = 'Dates inventées'),
+  'Un intercesseur ne peut pas inventer les dates de suivi');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1');
 select t.ok((select public.distribute_new_requests()) >= 1, 'L''admin peut répartir les demandes sans intercesseur');
 select t.ok(t.fails('select public.delete_member(''00000000-0000-0000-0000-0000000000a1'')'), 'Le dernier admin ne peut pas supprimer son propre compte');
 select t.ok(t.w('select public.delete_member(''00000000-0000-0000-0000-0000000000c2'')') >= 0, 'L''admin peut supprimer un candidat refusé');
