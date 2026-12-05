@@ -196,7 +196,15 @@
     "m.empty.todo": ["Aucune demande en attente pour l’instant.", "No requests waiting for now."],
     "m.empty.done": ["Aucune demande priée pour l’instant.", "No prayed requests yet."],
     "obs.st.sent": ["Envoyée", "Sent"],
-    "obs.st.read": ["Lue par l’admin", "Read by admin"],
+    "obs.st.read": ["Prise en charge", "Taken in hand"],
+    "obs.new": ["Mise à jour", "Updated"],
+    "obs.tr.sent": ["Écrite", "Written"],
+    "obs.tr.read": ["Prise en charge par l’équipe", "Taken in hand by the team"],
+    "obs.tr.sent2": ["Transmise à la personne", "Passed on to the person"],
+    "obs.tr.hint.wait": ["L’équipe va la lire bientôt.", "The team will read it soon."],
+    "obs.tr.hint.read": ["L’équipe l’a lue et va la faire parvenir à la personne.", "The team has read it and will pass it on to the person."],
+    "obs.tr.hint.sent": ["La personne a reçu votre parole. Merci d’avoir prié.", "The person has received your word. Thank you for praying."],
+    "obs.tr.hint.noReply": ["La personne n’a pas demandé de réponse : votre observation reste auprès de l’équipe, qui en tient compte dans la prière.", "The person did not ask for a reply: your note stays with the team, who carry it in prayer."],
     "obs.st.transmitted": ["Transmise", "Passed on"],
     "m.wantsReply": ["Souhaite une réponse", "Would like a reply"],
     "m.entrusted": ["Confiée {when}", "Assigned {when}"],
@@ -284,10 +292,10 @@
     "a.openMail": ["Ouvrir dans ma messagerie", "Open in my email app"],
     "a.markSent": ["Marquer comme transmise", "Mark as passed on"],
     "a.markedSent": ["Observation marquée comme transmise.", "Note marked as passed on."],
-    "a.markRead": ["Marquer comme lue", "Mark as read"],
+    "a.markRead": ["Prendre en charge", "Take in hand"],
     "a.obs.st.new": ["Nouvelle", "New"],
     "a.obs.st.sentOn": ["Transmise le {date}", "Passed on {date}"],
-    "a.obs.st.read": ["Lue", "Read"],
+    "a.obs.st.read": ["Prise en charge", "Taken in hand"],
     "a.obs.by": ["Par {name} · {when}", "By {name} · {when}"],
     "a.seeRequest": ["Voir la demande", "See the request"],
     "a.obs.noDetails": ["Contact demandé, mais aucune coordonnée enregistrée.", "Contact requested, but no details were saved."],
@@ -591,7 +599,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "10";
+  var VERSION = "11";
 
   function pick(code) {
     if (code && LANGS[code]) return code;

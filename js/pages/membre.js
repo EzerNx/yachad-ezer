@@ -1,8 +1,8 @@
 // Script de la page membre.html (portail intercesseur)
 import { sb, h, fmtDate, relDate, toast, needLabel, requireRole, signOut, avatar, t, lang, onLangChange,
-         explain, downloadJson } from "../app.js?v=10";
-import { languagePicker, countrySelect, timezoneSelect, availabilityEditor } from "../profil.js?v=10";
-import { translateButton } from "../traduire.js?v=10";
+         explain, downloadJson } from "../app.js?v=11";
+import { languagePicker, countrySelect, timezoneSelect, availabilityEditor } from "../profil.js?v=11";
+import { translateButton } from "../traduire.js?v=11";
 
 const me = await requireRole(["intercesseur", "admin"]);
 
@@ -38,6 +38,31 @@ function renderHeader() {
   document.getElementById("verse").hidden = view === "account";
 }
 
+// Mes observations, avec les dates de suivi (migration 006).
+// Si la migration 006 n'est pas encore faite, la colonne read_at n'existe pas :
+// on redemande sans elle pour que la page continue de marcher.
+async function loadObservations() {
+  const q = (cols) => sb.from("observations").select(cols).eq("member_id", me.id).order("created_at");
+  const r = await q("id, request_id, body, status, created_at, read_at, transmitted_at");
+  return r.error ? q("id, request_id, body, status, created_at") : r;
+}
+
+// « Vu » : la dernière fois que j'ai ouvert « Mes observations » (gardé dans ce navigateur seulement).
+// (Une fonction plutôt qu'une constante : la page s'affiche une première fois avant
+// que le bas de ce fichier soit lu, et une constante ne serait pas encore prête.)
+function seenKey() { return "ye-obs-vu-" + me.id; }
+function lastSeen() {
+  try { return localStorage.getItem(seenKey()) || ""; } catch (e) { return ""; }
+}
+function markSeen() {
+  try { localStorage.setItem(seenKey(), new Date().toISOString()); } catch (e) { /* navigation privée : tant pis */ }
+}
+// Une observation est « mise à jour » si l'équipe l'a prise en charge ou transmise depuis ma dernière visite.
+function updatedSince(o, seen) {
+  const last = o.transmitted_at || o.read_at;
+  return !!last && last > seen;
+}
+
 async function load() {
   // La base ne renvoie QUE les demandes attribuées à cette personne (règles RLS).
   const [a, o, p, av] = await Promise.all([
@@ -45,10 +70,7 @@ async function load() {
       .select("id, assigned_at, prayed_at, request:prayer_requests(id, code, body, needs, wants_contact, status, created_at, lang)")
       .eq("member_id", me.id)
       .order("assigned_at", { ascending: false }),
-    sb.from("observations")
-      .select("id, request_id, body, status, created_at")
-      .eq("member_id", me.id)
-      .order("created_at"),
+    loadObservations(),
     sb.from("profiles").select("display_name, church, notify, languages, country, timezone").eq("id", me.id).maybeSingle(),
     sb.from("availability").select("weekday, start_min, end_min").eq("member_id", me.id).order("weekday").order("start_min"),
   ]);
@@ -79,18 +101,31 @@ function render() {
     ? t(todo.length === 1 ? "m.waiting.one" : "m.waiting.many", { n: todo.length })
     : t("m.none");
 
+  // Pastille sur « Mes observations » : nombre de mises à jour depuis ma dernière visite.
+  const seen = lastSeen();
+  const fresh = new Set(observations.filter((o) => updatedSince(o, seen)).map((o) => o.id));
+  const cObs = document.getElementById("c-obs");
+  cObs.textContent = fresh.size;
+  cObs.hidden = fresh.size === 0 || view === "obs";
+  if (view === "obs") markSeen();
+
   if (view === "account") { list.replaceChildren(accountView()); return; }
 
   if (view === "obs") {
     if (!observations.length) { list.replaceChildren(h("p", { class: "empty" }, t("m.empty.obs"))); return; }
-    const codeOf = (id) => assignments.find((a) => a.request.id === id)?.request.code || "—";
-    list.replaceChildren(...observations.slice().reverse().map((o) => h("article", { class: "item" },
-      h("div", { class: "item-head" },
-        h("span", { class: "code" }, codeOf(o.request_id)),
-        h("span", { class: o.status === "transmise" ? "pill ok" : "pill" },
-          t(o.status === "transmise" ? "obs.st.transmitted" : o.status === "lue" ? "obs.st.read" : "obs.st.sent")),
-        h("span", { class: "meta" }, relDate(o.created_at))),
-      h("p", { class: "body" }, o.body))));
+    const reqOf = (id) => assignments.find((a) => a.request.id === id)?.request;
+    list.replaceChildren(...observations.slice().reverse().map((o) => {
+      const req = reqOf(o.request_id);
+      return h("article", { class: "item" },
+        h("div", { class: "item-head" },
+          h("span", { class: "code" }, req?.code || "—"),
+          h("span", { class: o.status === "transmise" ? "pill ok" : o.status === "lue" ? "pill new" : "pill" },
+            t(o.status === "transmise" ? "obs.st.transmitted" : o.status === "lue" ? "obs.st.read" : "obs.st.sent")),
+          fresh.has(o.id) ? h("span", { class: "pill plain new" }, t("obs.new")) : null,
+          h("span", { class: "meta" }, relDate(o.created_at))),
+        h("p", { class: "body" }, o.body),
+        obsTrack(o, req));
+    }));
     return;
   }
   const items = view === "todo" ? todo : done;
@@ -357,4 +392,21 @@ function card(a) {
     h("div", { class: "item-foot" },
       send, prayBtn,
       a.prayed_at ? h("span", { class: "pill ok" }, t("m.prayedOn", { date: fmtDate(a.prayed_at) })) : null));
+}
+
+// Les 3 étapes d'une observation : écrite → prise en charge par l'équipe → transmise à la personne.
+function obsTrack(o, req) {
+  const when = (iso) => (iso ? " · " + relDate(iso) : "");
+  const read = o.status === "lue" || o.status === "transmise";
+  const sent = o.status === "transmise";
+  const step = (done, label, iso) =>
+    h("li", { class: done ? "done" : "" }, h("span", { class: "dot", "aria-hidden": "true" }), t(label) + (done ? when(iso) : ""));
+  // La personne n'a pas demandé de réponse : l'observation ne sera pas transmise, et c'est normal.
+  const noReply = read && !sent && req && !req.wants_contact;
+  return h("div", { class: "obs-track" },
+    h("ol", {},
+      step(true, "obs.tr.sent", o.created_at),
+      step(read, "obs.tr.read", o.read_at),
+      noReply ? null : step(sent, "obs.tr.sent2", o.transmitted_at)),
+    h("p", { class: "hint" }, t(sent ? "obs.tr.hint.sent" : noReply ? "obs.tr.hint.noReply" : read ? "obs.tr.hint.read" : "obs.tr.hint.wait")));
 }
