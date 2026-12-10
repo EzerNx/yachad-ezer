@@ -1,0 +1,22 @@
+# En-têtes de sécurité HTTP, lus par Cloudflare Pages (GitHub Pages ignore ce fichier).
+# Pourquoi ici et pas dans les pages ? Certains réglages, comme l'interdiction d'afficher
+# le site dans le cadre d'un autre site (frame-ancestors), ne marchent QUE dans un en-tête HTTP.
+# La politique CSP détaillée (scripts, styles, Supabase) reste dans chaque page ;
+# le navigateur applique les deux à la fois.
+
+/*
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+
+# Le service worker doit toujours être relu, sinon une mise à jour du site peut tarder.
+/sw.js
+  Cache-Control: no-cache
+
+# Les vidéos changent rarement : le navigateur peut les garder une semaine.
+/videos/*
+  Cache-Control: public, max-age=604800

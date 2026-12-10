@@ -1,0 +1,7 @@
+# Dossiers de travail du dépôt : inutiles pour les visiteurs, on ne les sert pas.
+# (Le dépôt GitHub reste public ; c'est du rangement, pas un secret.)
+/tests/*     /  302
+/supabase/*  /  302
+/outils/*    /  302
+/docs/*      /  302
+/README.md   /  302

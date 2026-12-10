@@ -7,6 +7,10 @@ on:
   schedule:
     - cron: "41 14 * * 0"   # dimanche, 14 h 41 UTC
   workflow_dispatch:
+    inputs:
+      site:
+        description: "Adresse du site à tester"
+        default: "https://ezernx.github.io/yachad-ezer/"
 
 permissions:
   contents: read
@@ -21,3 +25,5 @@ jobs:
           node-version: "22"
       - name: Sondes de sécurité (visiteur anonyme)
         run: node tests/live-security.mjs
+        env:
+          SITE_URL: ${{ inputs.site || 'https://ezernx.github.io/yachad-ezer/' }}

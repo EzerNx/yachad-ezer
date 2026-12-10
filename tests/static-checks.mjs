@@ -37,7 +37,7 @@ for (const f of html) {
   const csp = (s.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || "";
   ok(csp.includes("script-src 'self';") && csp.includes("object-src 'none'") && csp.includes("base-uri 'self'"), `${name} : politique de sécurité (CSP) stricte`);
   ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(s), `${name} : aucun script en ligne`);
-  ok(!/(src|href)="https?:\/\/(?!ezernx\.github\.io)/i.test(s.replace(/<meta[^>]*>/g, "").replace(/<link rel="canonical"[^>]*>/g, "")), `${name} : aucun fichier chargé depuis un autre site`);
+  ok(!/(src|href)="https?:\/\/(?!ezernx\.github\.io|yachadezer\.com)/i.test(s.replace(/<meta[^>]*>/g, "").replace(/<link rel="canonical"[^>]*>/g, "")), `${name} : aucun fichier chargé depuis un autre site`);
   ok(/<meta name="referrer"/.test(s), `${name} : politique de référent définie`);
 }
 
@@ -127,6 +127,15 @@ for (const code of ["es", "pt", "sw", "ht", "de", "ru", "zh", "ko"]) {
   const badTags = Object.keys(pack).filter((k) => keys.has(k) && tags(pack[k]) !== tags(D.t(k, null, "en")));
   ok(badTags.length === 0, `${code} : mêmes balises HTML qu'en anglais (rien d'ajouté)${badTags.length ? " — " + badTags.join(", ") : ""}`);
   ok(!Object.values(pack).some((v) => /<script|javascript:|\son\w+\s*=/i.test(v)), `${code} : aucun script ni attribut on…= dans les textes`);
+}
+
+// Cloudflare Pages : en-têtes de sécurité HTTP (fichier _headers)
+{
+  const hd = readFileSync(new URL("../_headers", import.meta.url), "utf8");
+  ok(/frame-ancestors 'none'/.test(hd) && /X-Frame-Options: DENY/.test(hd), "_headers : le site ne peut pas être mis dans le cadre d'un autre site");
+  ok(/Strict-Transport-Security: max-age=\d{7,}/.test(hd), "_headers : HTTPS obligatoire (HSTS)");
+  ok(/X-Content-Type-Options: nosniff/.test(hd) && /Referrer-Policy:/.test(hd) && /Permissions-Policy:/.test(hd), "_headers : nosniff, référent et permissions définis");
+  ok(/\/sw\.js\s+Cache-Control: no-cache/.test(hd), "_headers : le service worker est toujours relu");
 }
 
 console.log(`\nRésultat : ${pass} réussis, ${fail} échoués`);

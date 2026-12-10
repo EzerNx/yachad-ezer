@@ -27,9 +27,9 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
   }
 }
 
-export const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://ezernx.github.io/yachad-ezer/").replace(/\/?$/, "/");
+export const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://yachadezer.com/").replace(/\/?$/, "/");
 
-// Les pages du site (GitHub Pages) ont le droit d'appeler la fonction
+// Les pages du site (yachadezer.com) ont le droit d'appeler la fonction
 export const corsHeaders = {
   "Access-Control-Allow-Origin": new URL(SITE_URL).origin,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
