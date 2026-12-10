@@ -122,6 +122,18 @@ console.log("== Site web ==");
   ok(!/sb_secret_|service_role\s*[:=]/.test(cfgOnline.replace(/\/\/.*$/gm, "")), "aucune clé secrète dans la configuration publiée");
   const contactPage = await fetch(SITE + "contact.html");
   ok(contactPage.status === 200, `page « Nous contacter » en ligne (HTTP ${contactPage.status})`);
+
+  // Sur Cloudflare Pages (yachadezer.com), le fichier _headers ajoute de vrais en-têtes de sécurité.
+  // GitHub Pages ne sait pas le faire : on ne les vérifie que sur le nouveau domaine.
+  if (!SITE.includes("github.io")) {
+    const hd = res.headers;
+    ok(/frame-ancestors 'none'/.test(hd.get("content-security-policy") || ""), "en-tête : le site ne peut pas être affiché dans le cadre d'un autre site");
+    ok((hd.get("x-frame-options") || "").toUpperCase() === "DENY", "en-tête : X-Frame-Options DENY");
+    ok(/max-age=\d{7,}/.test(hd.get("strict-transport-security") || ""), "en-tête : HTTPS obligatoire (HSTS)");
+    ok((hd.get("x-content-type-options") || "") === "nosniff", "en-tête : X-Content-Type-Options nosniff");
+    const dev = await fetch(SITE + "supabase/schema.sql", { redirect: "manual" });
+    ok(dev.status !== 200, `les dossiers de travail ne sont pas servis (HTTP ${dev.status})`);
+  }
 }
 
 console.log(`\nRésultat : ${pass} réussis, ${fail} échoués`);

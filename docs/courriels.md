@@ -59,8 +59,11 @@ Fais de même pour **Reset password** (« Choisir un nouveau mot de passe »).
 
 ### D. Autoriser les pages de retour
 **Authentication → URL Configuration → Redirect URLs**, ajoute :
-- `https://ezernx.github.io/yachad-ezer/connexion.html`
-- `https://ezernx.github.io/yachad-ezer/mot-de-passe.html`
+- `https://yachadezer.com/connexion.html`
+- `https://yachadezer.com/mot-de-passe.html`
+- `https://www.yachadezer.com/connexion.html` et `https://www.yachadezer.com/mot-de-passe.html`
+
+Pendant la transition, garde aussi les anciennes adresses `https://ezernx.github.io/yachad-ezer/…`, puis retire-les quand GitHub Pages est éteint.
 
 ---
 
@@ -79,7 +82,7 @@ Le code est déjà écrit dans `supabase/functions/`. Il faut le **déployer** u
 ### Les secrets (une seule fois)
 Invente un long mot de passe pour `WEBHOOK_SECRET` (ex. : 40 caractères au hasard).
 ```
-npx supabase secrets set BREVO_API_KEY=ta_cle_api_brevo SENDER_EMAIL=ton@adresse.com SENDER_NAME="Yachad Ezer" SITE_URL=https://ezernx.github.io/yachad-ezer/ WEBHOOK_SECRET=ton_long_secret
+npx supabase secrets set BREVO_API_KEY=ta_cle_api_brevo SENDER_EMAIL=ton@adresse.com SENDER_NAME="Yachad Ezer" SITE_URL=https://yachadezer.com/ WEBHOOK_SECRET=ton_long_secret
 ```
 
 ### Déployer
