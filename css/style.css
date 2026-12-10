@@ -500,3 +500,12 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100
 .video { width: 100%; aspect-ratio: 9 / 16; border-radius: 18px; background: #0D1430; display: block; box-shadow: 0 10px 30px rgba(13, 20, 48, .25); }
 .small { font-size: .9rem; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+/* ---- Suivi d'une observation (espace intercesseur) ---- */
+.obs-track { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.obs-track ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .88rem; color: var(--muted); }
+.obs-track li { display: flex; align-items: center; gap: 10px; }
+.obs-track .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); flex: none; }
+.obs-track li.done { color: var(--ink); }
+.obs-track li.done .dot { background: var(--ok); border-color: var(--ok); }
+.obs-track .hint { margin: 8px 0 0; font-size: .82rem; color: var(--muted); }

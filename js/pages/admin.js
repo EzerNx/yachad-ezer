@@ -1,8 +1,8 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=10";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=10";
-import { translateButton } from "../traduire.js?v=10";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=11";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=11";
+import { translateButton } from "../traduire.js?v=11";
 
 const me = await requireRole(["admin"]);
 
@@ -293,7 +293,7 @@ function obsCard(o) {
 
     const sent = h("button", { class: "btn btn-secondary btn-sm", type: "button" }, t("a.markSent"));
     sent.addEventListener("click", async () => {
-      const ok = await act(sb.from("observations").update({ status: "transmise", transmitted_at: new Date().toISOString() }).eq("id", o.id), "a.markedSent");
+      const ok = await act(sb.from("observations").update({ status: "transmise" })   /* la date est posée par le serveur (migration 006) */.eq("id", o.id), "a.markedSent");
       if (ok) delete replyDrafts[o.id];
     });
     reply = h("div", { class: "reply" },
