@@ -1,8 +1,8 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=12";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=12";
-import { translateButton } from "../traduire.js?v=12";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=13";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=13";
+import { translateButton } from "../traduire.js?v=13";
 
 const me = await requireRole(["admin"]);
 
@@ -536,5 +536,67 @@ function viewSettings() {
       h("p", { class: "muted" }, t("a.s.explain")),
       h("label", { class: "check" }, auto, h("span", {}, h("b", {}, t("a.s.auto")), h("br"), h("span", { class: "hint" }, t("a.s.auto.hint")))),
       h("div", { class: "field" }, h("label", { for: "set-per" }, t("a.s.per")), per),
-      save));
+      save),
+    annonceCard());
+}
+
+// Annonce par courriel (fonction « annonce ») : aperçu, essai, puis envoi par lots.
+function annonceCard() {
+  const out = h("p", { class: "muted", role: "status" });
+  const langs = h("p", { class: "hint" });
+  const err = h("p", { class: "err", role: "alert", hidden: true });
+  const confirm = h("input", { type: "text", id: "ann-confirm", autocomplete: "off", spellcheck: "false", placeholder: "ENVOYER" });
+  const bPreview = h("button", { class: "btn btn-secondary", type: "button" }, t("a.ann.preview"));
+  const bTest = h("button", { class: "btn btn-secondary", type: "button" }, t("a.ann.test"));
+  const bSend = h("button", { class: "btn btn-primary", type: "button", disabled: true }, t("a.ann.send"));
+  const buttons = [bPreview, bTest, bSend];
+  confirm.addEventListener("input", () => { bSend.disabled = confirm.value.trim() !== "ENVOYER"; });
+
+  // Appelle la fonction ; en cas d'erreur, on lit la vraie raison dans sa réponse.
+  async function call(body) {
+    let { data, error } = await sb.functions.invoke("annonce", { body });
+    if (error && error.context && typeof error.context.json === "function") {
+      try { data = await error.context.json(); } catch { /* réponse sans JSON */ }
+      if (!data?.error && error.context.status) data = { error: "HTTP " + error.context.status + (error.context.status === 404 ? " (fonction non déployée ?)" : "") };
+    }
+    if (error || !data?.ok) throw new Error(data?.error || error?.message || "?");
+    return data;
+  }
+  async function busy(fn) {
+    buttons.forEach((b) => (b.disabled = true)); err.hidden = true;
+    out.textContent = t("a.ann.working");
+    try { await fn(); } catch (e) { err.textContent = t("a.ann.err", { msg: e.message }); err.hidden = false; out.textContent = ""; }
+    bPreview.disabled = false; bTest.disabled = false; bSend.disabled = confirm.value.trim() !== "ENVOYER";
+  }
+
+  bPreview.addEventListener("click", () => busy(async () => {
+    const d = await call({ mode: "apercu" });
+    out.textContent = t("a.ann.counts", d);
+    langs.textContent = t("a.ann.langs", { list: Object.entries(d.langues || {}).map(([l, n]) => languageName(l) + " " + n).join(" · ") || "—" });
+  }));
+  bTest.addEventListener("click", () => busy(async () => {
+    await call({ mode: "essai" });
+    out.textContent = t("a.ann.testSent");
+  }));
+  bSend.addEventListener("click", () => busy(async () => {
+    let n = 0;
+    for (;;) {
+      let d;
+      try { d = await call({ mode: "envoi", confirmation: "ENVOYER" }); }
+      catch (e) { out.textContent = t("a.ann.stopped", { n, msg: e.message }); return; }
+      n += d.envoyes;
+      out.textContent = t("a.ann.progress", { n, restants: d.restants });
+      if (d.restants === 0 || d.envoyes === 0) break;
+    }
+    out.textContent = t("a.ann.done", { n });
+    confirm.value = "";
+  }));
+
+  return h("div", { class: "form-card stack", style: "max-width:560px;gap:16px" },
+    h("h2", { style: "font-size:1.15rem;margin:0" }, t("a.ann.title")),
+    h("p", { class: "muted" }, t("a.ann.explain")),
+    h("div", { class: "toolbar" }, bPreview, bTest),
+    out, langs,
+    h("div", { class: "field" }, h("label", { for: "ann-confirm" }, t("a.ann.confirmLabel")), confirm),
+    bSend, err);
 }

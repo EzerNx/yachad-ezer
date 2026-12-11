@@ -524,3 +524,15 @@ select t.ok(t.n('select role from public.profiles') > 0, 'Les fonctions de courr
 select t.ok(t.n('select contact_value from public.request_private') >= 0, 'Les fonctions de courriel peuvent lire l''adresse de réponse');
 select t.ok(t.w('update public.observations set status = status') >= 0, 'Les fonctions de courriel peuvent marquer une observation comme transmise');
 select t.as('postgres');
+
+\echo '== Journal des annonces (migration 007) =='
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1');
+select t.ok(t.n('select * from public.announcement_sends') = -1, 'Même l''admin ne peut pas lire le journal des annonces (seule la fonction le peut)');
+select t.ok(t.w('insert into public.announcement_sends (announcement, email_hash, audience) values (''test'', repeat(''a'', 64), ''equipe'')') = -1, 'Personne ne peut écrire dans le journal depuis le navigateur');
+select t.as('anon', '', '10.0.0.9');
+select t.ok(t.n('select * from public.announcement_sends') = -1, 'Un visiteur ne peut pas lire le journal des annonces');
+select t.as('service_role');
+select t.ok(t.w('insert into public.announcement_sends (announcement, email_hash, audience) values (''test-annonce'', repeat(''b'', 64), ''demandeur'')') = 1, 'La fonction (rôle de service) note un envoi');
+select t.ok(t.fails('insert into public.announcement_sends (announcement, email_hash, audience) values (''test-annonce'', repeat(''b'', 64), ''demandeur'')'), 'Une même personne ne peut pas être notée deux fois pour la même annonce');
+select t.ok(t.fails('insert into public.announcement_sends (announcement, email_hash, audience) values (''test-annonce'', ''pas-une-empreinte'', ''equipe'')'), 'Le journal refuse tout ce qui n''est pas une empreinte (jamais une adresse en clair)');
+select t.as('postgres');
