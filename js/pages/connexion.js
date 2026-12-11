@@ -1,5 +1,5 @@
 // Script de la page connexion.html
-import { sb, showConfigWarning, explain, getMyProfile, signOut, t, onLangChange } from "../app.js?v=12";
+import { sb, showConfigWarning, explain, getMyProfile, signOut, t, onLangChange } from "../app.js?v=13";
 const $ = (id) => document.getElementById(id);
 showConfigWarning($("loginForm"));
 

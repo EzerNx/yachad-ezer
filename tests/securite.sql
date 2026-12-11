@@ -524,3 +524,84 @@ select t.ok(t.n('select role from public.profiles') > 0, 'Les fonctions de courr
 select t.ok(t.n('select contact_value from public.request_private') >= 0, 'Les fonctions de courriel peuvent lire l''adresse de réponse');
 select t.ok(t.w('update public.observations set status = status') >= 0, 'Les fonctions de courriel peuvent marquer une observation comme transmise');
 select t.as('postgres');
+
+\echo '== Journal des annonces (migration 007) =='
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1');
+select t.ok(t.n('select * from public.announcement_sends') = -1, 'Même l''admin ne peut pas lire le journal des annonces (seule la fonction le peut)');
+select t.ok(t.w('insert into public.announcement_sends (announcement, email_hash, audience) values (''test'', repeat(''a'', 64), ''equipe'')') = -1, 'Personne ne peut écrire dans le journal depuis le navigateur');
+select t.as('anon', '', '10.0.0.9');
+select t.ok(t.n('select * from public.announcement_sends') = -1, 'Un visiteur ne peut pas lire le journal des annonces');
+select t.as('service_role');
+select t.ok(t.w('insert into public.announcement_sends (announcement, email_hash, audience) values (''test-annonce'', repeat(''b'', 64), ''demandeur'')') = 1, 'La fonction (rôle de service) note un envoi');
+select t.ok(t.fails('insert into public.announcement_sends (announcement, email_hash, audience) values (''test-annonce'', repeat(''b'', 64), ''demandeur'')'), 'Une même personne ne peut pas être notée deux fois pour la même annonce');
+select t.ok(t.fails('insert into public.announcement_sends (announcement, email_hash, audience) values (''test-annonce'', ''pas-une-empreinte'', ''equipe'')'), 'Le journal refuse tout ce qui n''est pas une empreinte (jamais une adresse en clair)');
+select t.as('postgres');
+-- =====================================================================
+-- FILET DE SÉCURITÉ : vérifie la base ENTIÈRE, pas seulement ce qu'on a
+-- pensé à tester. Si quelqu'un ajoute une table sans RLS, ouvre un accès
+-- au visiteur anonyme ou écrit une règle « ouverte à tous », ces tests
+-- échouent et la fusion est bloquée. Pour ouvrir un accès volontairement,
+-- il faut modifier la liste ci-dessous : c'est un choix visible et relu.
+-- =====================================================================
+\echo '== Filet de sécurité : toute la base =='
+reset role;
+
+select t.ok(
+  not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+              where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity),
+  'Filet : TOUTES les tables publiques ont la sécurité par ligne (RLS) activée');
+
+select t.ok(
+  not exists (select 1 from information_schema.views where table_schema = 'public')
+  and not exists (select 1 from pg_matviews where schemaname = 'public'),
+  'Filet : aucune vue publique (une vue peut contourner les règles RLS)');
+
+-- Ce que le visiteur anonyme peut faire sur des tables entières : seulement déposer une demande.
+select t.ok(
+  (select coalesce(string_agg(table_name || ':' || privilege_type, ' ' order by table_name, privilege_type), '')
+     from information_schema.role_table_grants
+    where table_schema = 'public' and grantee in ('anon', 'PUBLIC'))
+  = 'prayer_requests:INSERT request_private:INSERT',
+  'Filet : le visiteur anonyme peut seulement AJOUTER une demande (aucune lecture de table)');
+
+-- La seule lecture permise à l'anonyme : 5 colonnes des témoignages (et la règle RLS ne montre que les publiés).
+select t.ok(
+  (select coalesce(string_agg(table_name || '.' || column_name, ' ' order by table_name, column_name), '')
+     from information_schema.column_privileges
+    where table_schema = 'public' and grantee in ('anon', 'PUBLIC') and privilege_type in ('SELECT', 'UPDATE', 'DELETE'))
+  = 'testimonies.body testimonies.display_name testimonies.id testimonies.lang testimonies.published_at',
+  'Filet : l''anonyme lit seulement le texte, le prénom, la langue et la date des témoignages');
+
+-- Les seules fonctions qu'un visiteur anonyme peut appeler.
+select t.ok(
+  (select coalesce(string_agg(p.proname, ' ' order by p.proname), '')
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute'))
+  = 'add_testimony delete_my_request keepalive request_export request_status send_contact',
+  'Filet : l''anonyme appelle seulement les 6 fonctions prévues');
+
+-- Le schéma « private » doit rester ouvert en « usage » : les fonctions publiques et les règles RLS
+-- y appellent des fonctions de contrôle (is_admin…). Mais aucune de ses TABLES (secrets, compteurs
+-- anti-abus) n'est accessible, et il n'est pas exposé par l'API de Supabase (seul « public » l'est).
+select t.ok(
+  not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+              where n.nspname = 'private' and c.relkind in ('r', 'p', 'v', 'm')
+                and has_table_privilege('anon', c.oid, 'select,insert,update,delete')),
+  'Filet : aucune table du schéma « private » (secrets, compteurs) n''est accessible aux visiteurs');
+select t.ok(
+  (select coalesce(string_agg(p.proname, ' ' order by p.proname), '')
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'private' and has_function_privilege('anon', p.oid, 'execute'))
+  = 'add_testimony can_attach_private delete_request_by_token is_admin is_assigned is_intercessor observation_dates request_export request_status send_contact site_langs',
+  'Filet : les fonctions internes appelables par un visiteur sont exactement celles prévues');
+
+select t.ok(
+  not exists (select 1 from pg_policies where schemaname = 'public'
+              and (coalesce(qual, '') ~* '^\(*true\)*$' or coalesce(with_check, '') ~* '^\(*true\)*$')),
+  'Filet : aucune règle RLS « ouverte à tous » (using true)');
+
+select t.ok(
+  not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+              where n.nspname in ('public', 'private') and p.prosecdef
+                and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')),
+  'Filet : chaque fonction à privilèges fixe son search_path (pas de détournement possible)');
