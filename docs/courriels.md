@@ -89,6 +89,7 @@ npx supabase secrets set BREVO_API_KEY=ta_cle_api_brevo SENDER_EMAIL=ton@adresse
 ```
 npx supabase functions deploy send-reply --no-verify-jwt
 npx supabase functions deploy notify --no-verify-jwt
+npx supabase functions deploy annonce --no-verify-jwt
 ```
 - `send-reply` vérifie elle-même, avec Supabase Auth, que la personne est connectée
   et qu'elle est admin. On coupe donc la vérification automatique, qui peut refuser
@@ -131,3 +132,21 @@ Le bouton **Envoyer le courriel** apparaît dans l'onglet Observations.
 - Aux intercesseurs et à l'admin : **jamais** le texte de la demande ni de nom,
   seulement le code (YE-XXXX) et un lien vers le portail, qui demande une connexion.
 - À la personne qui a prié : le message que tu as relu et validé.
+
+
+## Annonce par courriel (fonction « annonce »)
+
+Pour prévenir tout le monde d'un changement (par exemple la nouvelle adresse yachadezer.com).
+
+1. Exécuter `supabase/migrations/007_annonces.sql` dans le SQL Editor (journal des envois).
+2. Déployer : `npx supabase functions deploy annonce --no-verify-jwt`
+3. Admin → **Réglages** → **Annonce** :
+   - **Aperçu** : combien de personnes, dans quelles langues (aucune adresse affichée) ;
+   - **Essai à mon adresse** : les deux versions arrivent dans votre boîte ;
+   - tapez `ENVOYER`, puis **Envoyer l'annonce** : envoi par lots de 50.
+     Si Brevo atteint sa limite (300 par jour), l'envoi s'arrête proprement ;
+     recliquez le lendemain : personne ne reçoit deux fois.
+
+Qui reçoit : intercesseurs et candidats (adresse de compte confirmée), et demandeurs
+dont la demande est ouverte et qui ont demandé une réponse par courriel. Jamais les
+comptes refusés. Le texte est dans `supabase/functions/_shared/annonce-textes.ts`.

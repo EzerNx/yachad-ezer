@@ -54,4 +54,6 @@ jobs:
           deno-version: v2.x
       - name: Vérifier les types
         working-directory: supabase/functions
-        run: deno check notify/index.ts send-reply/index.ts
+        run: deno check notify/index.ts send-reply/index.ts annonce/index.ts
+      - name: Tester la fonction d'annonce (Supabase et Brevo simulés)
+        run: deno run --allow-env --allow-read --allow-net tests/annonce.test.ts

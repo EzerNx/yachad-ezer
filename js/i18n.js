@@ -335,6 +335,20 @@
     "a.s.per": ["Nombre d’intercesseurs par demande", "Intercessors per request"],
     "a.s.save": ["Enregistrer", "Save"],
     "a.s.saved": ["Réglages enregistrés.", "Settings saved."],
+    "a.ann.title": ["Annonce : nouvelle adresse du site", "Announcement: new site address"],
+    "a.ann.explain": ["Un courriel par personne, dans sa langue, depuis equipe@yachadezer.com : aux intercesseurs et candidats, et aux demandeurs dont la demande est ouverte et qui ont demandé une réponse par courriel. Avis de service seulement. Personne ne reçoit l’annonce deux fois.", "One email per person, in their language, from equipe@yachadezer.com: to intercessors and applicants, and to requesters whose request is open and who asked for an email reply. Service notice only. Nobody receives it twice."],
+    "a.ann.preview": ["1. Aperçu", "1. Preview"],
+    "a.ann.test": ["2. Essai à mon adresse", "2. Test to my address"],
+    "a.ann.confirmLabel": ["3. Pour envoyer, tapez ENVOYER", "3. To send, type ENVOYER"],
+    "a.ann.send": ["Envoyer l’annonce", "Send the announcement"],
+    "a.ann.working": ["Un instant…", "One moment…"],
+    "a.ann.counts": ["{equipe} membres de l’équipe et {demandeurs} demandeurs. Déjà envoyés : {deja}. Restants : {restants}.", "{equipe} team members and {demandeurs} requesters. Already sent: {deja}. Remaining: {restants}."],
+    "a.ann.langs": ["Langues : {list}", "Languages: {list}"],
+    "a.ann.testSent": ["Essai envoyé : regardez votre boîte (2 courriels).", "Test sent: check your inbox (2 emails)."],
+    "a.ann.progress": ["Envoyés : {n}. Restants : {restants}…", "Sent: {n}. Remaining: {restants}…"],
+    "a.ann.done": ["Terminé : {n} courriels envoyés.", "Done: {n} emails sent."],
+    "a.ann.stopped": ["Arrêté après {n} envois : {msg}. Vous pourrez reprendre plus tard, sans doublon.", "Stopped after {n} emails: {msg}. You can resume later, without duplicates."],
+    "a.ann.err": ["Erreur : {msg}", "Error: {msg}"],
 
     // ---------- Anti-spam ----------
     "err.spam": ["Trop d’envois en peu de temps. Réessayez dans une heure.", "Too many submissions in a short time. Please try again in an hour."],
@@ -599,7 +613,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "12";
+  var VERSION = "13";
 
   function pick(code) {
     if (code && LANGS[code]) return code;

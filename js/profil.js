@@ -6,7 +6,7 @@
 //  le navigateur les connaît déjà dans toutes les langues (Intl.DisplayNames).
 //  « es » s'affiche « espagnol » en français, « Spanish » en anglais, etc.
 // =====================================================================
-import { h, t } from "./app.js?v=12";
+import { h, t } from "./app.js?v=13";
 
 // Les 10 langues du site d'abord, puis d'autres langues très parlées dans les Églises
 export const SPOKEN = ["fr", "en", "es", "pt", "sw", "ht", "de", "ru", "zh", "ko",
