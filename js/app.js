@@ -1,6 +1,6 @@
 // Outils partagés par toutes les pages
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=13";
-export { PRIVACY_OFFICER, EMAIL_REPLIES_ENABLED } from "./config.js?v=13";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=14";
+export { PRIVACY_OFFICER, EMAIL_REPLIES_ENABLED } from "./config.js?v=14";
 
 export const configured =
   !SUPABASE_URL.includes("TON-PROJET") && !SUPABASE_PUBLISHABLE_KEY.includes("A_REMPLACER");
@@ -78,6 +78,13 @@ export async function getMyProfile() {
 export async function requireRole(roles) {
   const me = await getMyProfile();
   if (!me || !me.active || !roles.includes(me.role)) {
+    location.replace("connexion.html");
+    return null;
+  }
+  // Compte protégé par la double authentification mais code pas encore saisi :
+  // retour à la connexion, qui demande le code à 6 chiffres.
+  const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
     location.replace("connexion.html");
     return null;
   }
