@@ -143,6 +143,13 @@
     "login.notyet": ["Pas encore membre ? <a href=\"devenir-intercesseur.html\">Devenir intercesseur</a>", "Not a member yet? <a href=\"devenir-intercesseur.html\">Become an intercessor</a>"],
     "login.pass": ["Mot de passe", "Password"],
     "login.submit": ["Se connecter", "Sign in"],
+    "mfa.title": ["Vérification en deux étapes", "Two-step verification"],
+    "mfa.text": ["Ouvrez votre application d’authentification et entrez le code à 6 chiffres affiché pour Yachad Ezer.", "Open your authenticator app and enter the 6-digit code shown for Yachad Ezer."],
+    "mfa.label": ["Code à 6 chiffres", "6-digit code"],
+    "mfa.submit": ["Vérifier", "Verify"],
+    "mfa.cancel": ["Annuler et se déconnecter", "Cancel and sign out"],
+    "mfa.err.format": ["Entrez les 6 chiffres du code.", "Enter the 6 digits of the code."],
+    "mfa.err.code": ["Code incorrect ou expiré. Attendez le prochain code et réessayez.", "Incorrect or expired code. Wait for the next code and try again."],
     "wait.title": ["Candidature en attente", "Application pending"],
     "wait.text": ["Merci, {name}. L’administrateur examine votre candidature. Vous aurez accès à vos demandes dès qu’elle sera acceptée.", "Thank you, {name}. The administrator is reviewing your application. You will have access to your requests as soon as it is accepted."],
     "wait.refused.title": ["Candidature non retenue", "Application not accepted"],
@@ -335,6 +342,21 @@
     "a.s.per": ["Nombre d’intercesseurs par demande", "Intercessors per request"],
     "a.s.save": ["Enregistrer", "Save"],
     "a.s.saved": ["Réglages enregistrés.", "Settings saved."],
+    "a.mfa.title": ["Double authentification de votre compte", "Two-step verification for your account"],
+    "a.mfa.off": ["Pas encore activée : votre compte, qui donne accès à toutes les demandes, n’est protégé que par un mot de passe.", "Not enabled yet: your account, which gives access to every request, is protected by a password only."],
+    "a.mfa.on": ["Activée ✓ — {n} application(s) d’authentification. À chaque connexion, un code à 6 chiffres vous sera demandé.", "Enabled ✓ — {n} authenticator app(s). A 6-digit code will be asked at every sign-in."],
+    "a.mfa.enable": ["Activer la double authentification", "Enable two-step verification"],
+    "a.mfa.addBackup": ["Ajouter une application de secours", "Add a backup app"],
+    "a.mfa.step1": ["1. Installez une application d’authentification sur votre téléphone : Google Authenticator, Microsoft Authenticator ou Bitwarden.", "1. Install an authenticator app on your phone: Google Authenticator, Microsoft Authenticator or Bitwarden."],
+    "a.mfa.step2": ["2. Dans l’application, ajoutez un compte et scannez ce code QR. Sans appareil photo, entrez plutôt la clé ci-dessous.", "2. In the app, add an account and scan this QR code. Without a camera, type the key below instead."],
+    "a.mfa.step3": ["3. Entrez le code à 6 chiffres que l’application affiche maintenant.", "3. Enter the 6-digit code the app now shows."],
+    "a.mfa.key": ["Clé à saisir à la main", "Key to type by hand"],
+    "a.mfa.confirm": ["Confirmer", "Confirm"],
+    "a.mfa.cancel": ["Annuler", "Cancel"],
+    "a.mfa.done": ["Double authentification activée.", "Two-step verification enabled."],
+    "a.mfa.recovery": ["Si vous perdez votre téléphone : connectez-vous au tableau de bord Supabase, puis Authentication → Users → votre compte → retirez le facteur MFA. Ajoutez une application de secours (par exemple Bitwarden sur l’ordinateur) pour ne pas en arriver là.", "If you lose your phone: sign in to the Supabase dashboard, then Authentication → Users → your account → remove the MFA factor. Add a backup app (for example Bitwarden on your computer) to avoid that."],
+    "a.mfa.err": ["Erreur : {msg}", "Error: {msg}"],
+    "a.mfa.badCode": ["Code incorrect ou expiré : attendez le prochain code et réessayez.", "Incorrect or expired code: wait for the next code and try again."],
     "a.ann.title": ["Annonce : nouvelle adresse du site", "Announcement: new site address"],
     "a.ann.explain": ["Un courriel par personne, dans sa langue, depuis equipe@yachadezer.com : aux intercesseurs et candidats, et aux demandeurs dont la demande est ouverte et qui ont demandé une réponse par courriel. Avis de service seulement. Personne ne reçoit l’annonce deux fois.", "One email per person, in their language, from equipe@yachadezer.com: to intercessors and applicants, and to requesters whose request is open and who asked for an email reply. Service notice only. Nobody receives it twice."],
     "a.ann.preview": ["1. Aperçu", "1. Preview"],
@@ -613,7 +635,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "13";
+  var VERSION = "14";
 
   function pick(code) {
     if (code && LANGS[code]) return code;

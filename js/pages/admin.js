@@ -1,8 +1,8 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=13";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=13";
-import { translateButton } from "../traduire.js?v=13";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=14";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=14";
+import { translateButton } from "../traduire.js?v=14";
 
 const me = await requireRole(["admin"]);
 
@@ -537,7 +537,72 @@ function viewSettings() {
       h("label", { class: "check" }, auto, h("span", {}, h("b", {}, t("a.s.auto")), h("br"), h("span", { class: "hint" }, t("a.s.auto.hint")))),
       h("div", { class: "field" }, h("label", { for: "set-per" }, t("a.s.per")), per),
       save),
+    mfaCard(),
     annonceCard());
+}
+
+// Double authentification (TOTP) du compte admin : activer, ajouter une application de secours.
+function mfaCard() {
+  const box = h("div", { class: "form-card stack", style: "max-width:560px;gap:14px" });
+  const err = h("p", { class: "err", role: "alert", hidden: true });
+  const fail = (msg) => { err.textContent = msg; err.hidden = false; };
+
+  async function render() {
+    err.hidden = true;
+    const { data, error } = await sb.auth.mfa.listFactors();
+    if (error) { box.replaceChildren(err); fail(t("a.mfa.err", { msg: error.message })); return; }
+    const verified = data.totp || [];
+    const start = h("button", { class: verified.length ? "btn btn-secondary" : "btn btn-primary", type: "button" },
+      t(verified.length ? "a.mfa.addBackup" : "a.mfa.enable"));
+    start.addEventListener("click", () => enroll(data.all || []));
+    box.replaceChildren(
+      h("h2", { style: "font-size:1.15rem;margin:0" }, t("a.mfa.title")),
+      h("p", { class: verified.length ? "notice" : "notice warn" },
+        verified.length ? t("a.mfa.on", { n: verified.length }) : t("a.mfa.off")),
+      start,
+      h("p", { class: "hint" }, t("a.mfa.recovery")),
+      err);
+  }
+
+  async function enroll(all) {
+    err.hidden = true;
+    // Ménage : une tentative abandonnée laisse un facteur « non vérifié » ; on le retire.
+    for (const f of all.filter((x) => x.status === "unverified")) await sb.auth.mfa.unenroll({ factorId: f.id });
+    const { data, error } = await sb.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: "Yachad Ezer " + new Date().toISOString().slice(0, 16).replace("T", " "),
+    });
+    if (error) { fail(t("a.mfa.err", { msg: error.message })); return; }
+
+    const code = h("input", { type: "text", id: "mfa-new", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", pattern: "[0-9]{6}" });
+    const ok = h("button", { class: "btn btn-primary", type: "button" }, t("a.mfa.confirm"));
+    const cancel = h("button", { class: "btn btn-secondary", type: "button" }, t("a.mfa.cancel"));
+    cancel.addEventListener("click", async () => { await sb.auth.mfa.unenroll({ factorId: data.id }); render(); });
+    ok.addEventListener("click", async () => {
+      err.hidden = true;
+      const v = code.value.replace(/\s/g, "");
+      if (!/^\d{6}$/.test(v)) { fail(t("a.mfa.badCode")); return; }
+      ok.disabled = true;
+      const { error: e2 } = await sb.auth.mfa.challengeAndVerify({ factorId: data.id, code: v });
+      ok.disabled = false;
+      if (e2) { fail(t("a.mfa.badCode")); code.select(); return; }
+      toast(t("a.mfa.done"));
+      render();
+    });
+    box.replaceChildren(
+      h("h2", { style: "font-size:1.15rem;margin:0" }, t("a.mfa.title")),
+      h("p", {}, t("a.mfa.step1")),
+      h("p", {}, t("a.mfa.step2")),
+      h("img", { src: data.totp.qr_code, alt: "QR", width: "200", height: "200", style: "background:#fff;padding:8px;border-radius:12px" }),
+      h("p", { class: "hint" }, t("a.mfa.key") + " : ", h("code", { style: "user-select:all;word-break:break-all" }, data.totp.secret)),
+      h("div", { class: "field" }, h("label", { for: "mfa-new" }, t("a.mfa.step3")), code),
+      h("div", { class: "toolbar" }, ok, cancel),
+      err);
+    code.focus();
+  }
+
+  render();
+  return box;
 }
 
 // Annonce par courriel (fonction « annonce ») : aperçu, essai, puis envoi par lots.

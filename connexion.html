@@ -5,14 +5,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://kklvokzhptyogutwakol.supabase.co wss://kklvokzhptyogutwakol.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="js/boot.js?v=13"></script>
+<script src="js/boot.js?v=14"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title data-i18n="login.title">Espace équipe · Yachad Ezer</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0D1430">
-<link rel="stylesheet" href="css/fonts.css?v=13">
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/fonts.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
 <div class="auth">
@@ -51,6 +51,20 @@
       <a href="mot-de-passe.html" data-i18n="pw.link">Mot de passe oublié ?</a>
     </div>
 
+    <div id="mfaSection" hidden>
+      <h1 style="font-size:2rem" data-i18n="mfa.title">Vérification en deux étapes</h1>
+      <p class="muted" data-i18n="mfa.text">Ouvrez votre application d’authentification et entrez le code à 6 chiffres affiché pour Yachad Ezer.</p>
+      <form id="mfaForm" novalidate>
+        <div class="field">
+          <label for="mfa-code" data-i18n="mfa.label">Code à 6 chiffres</label>
+          <input type="text" id="mfa-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        </div>
+        <span class="err" id="mfa-err" hidden></span>
+        <button class="btn btn-primary" type="submit" id="mfa-btn" data-i18n="mfa.submit">Vérifier</button>
+        <button class="btn btn-secondary" type="button" id="mfa-cancel" data-i18n="mfa.cancel">Annuler et se déconnecter</button>
+      </form>
+    </div>
+
     <div id="waitSection" hidden aria-live="polite">
       <div class="flame" aria-hidden="true"><i></i><b></b></div>
       <h1 id="waitTitle" style="font-size:2rem"></h1>
@@ -60,9 +74,9 @@
   </main>
 </div>
 
-<script src="js/i18n.js?v=13"></script>
+<script src="js/i18n.js?v=14"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script type="module" src="js/pages/connexion.js?v=13"></script>
+<script type="module" src="js/pages/connexion.js?v=14"></script>
 
 </body>
 </html>
