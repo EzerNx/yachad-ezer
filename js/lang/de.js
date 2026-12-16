@@ -304,5 +304,8 @@
   "ct.done.h": "Danke, deine Nachricht ist angekommen.",
   "ct.done.p": "Wir lesen sie. Da du deine E-Mail-Adresse angegeben hast, antworten wir dir.",
   "ct.done.noreply": "Wir lesen sie. Ohne E-Mail-Adresse können wir nicht antworten, aber deine Nachricht zählt.",
-  "ct.again": "Eine weitere Nachricht schreiben"
+  "ct.again": "Eine weitere Nachricht schreiben",
+  "verse.today": "Vers des Tages",
+  "install.btn": "App installieren",
+  "install.ios": "Auf dem iPhone: Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“.",
 };

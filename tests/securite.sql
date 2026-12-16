@@ -565,13 +565,14 @@ select t.ok(
   = 'prayer_requests:INSERT request_private:INSERT',
   'Filet : le visiteur anonyme peut seulement AJOUTER une demande (aucune lecture de table)');
 
--- La seule lecture permise à l'anonyme : 5 colonnes des témoignages (et la règle RLS ne montre que les publiés).
+-- Les seules lectures permises à l'anonyme : 5 colonnes des témoignages (la règle RLS ne montre que les publiés)
+-- et 4 colonnes du verset du jour (la règle RLS ne montre que les versets dont la date est arrivée).
 select t.ok(
   (select coalesce(string_agg(table_name || '.' || column_name, ' ' order by table_name, column_name), '')
      from information_schema.column_privileges
     where table_schema = 'public' and grantee in ('anon', 'PUBLIC') and privilege_type in ('SELECT', 'UPDATE', 'DELETE'))
-  = 'testimonies.body testimonies.display_name testimonies.id testimonies.lang testimonies.published_at',
-  'Filet : l''anonyme lit seulement le texte, le prénom, la langue et la date des témoignages');
+  = 'daily_verses.body daily_verses.lang daily_verses.reference daily_verses.verse_date testimonies.body testimonies.display_name testimonies.id testimonies.lang testimonies.published_at',
+  'Filet : l''anonyme lit seulement le texte, le prénom, la langue et la date des témoignages, et le verset du jour');
 
 -- Les seules fonctions qu'un visiteur anonyme peut appeler.
 select t.ok(
@@ -752,3 +753,29 @@ select t.ok(t.n('select * from public.assignments') <= 0,
   'Le visiteur ne peut toujours pas lire les attributions elles-mêmes');
 select t.as('postgres');
 delete from public.prayer_requests where id::text like '12121212-%';
+\echo '== Verset du jour (migration 013) =='
+select t.as('postgres');
+insert into public.daily_verses (verse_date, lang, body, reference) values
+  (current_date, 'fr', 'L''Éternel est mon berger : je ne manquerai de rien.', 'Psaume 23.1'),
+  (current_date + 3, 'fr', 'Verset programmé pour plus tard', 'Jean 3.16');
+select t.as('anon', '', '10.0.0.13');
+select t.ok(t.n('select verse_date, lang, body, reference from public.daily_verses') = 1,
+  'Un visiteur voit le verset du jour, mais pas les versets programmés pour plus tard');
+select t.ok(t.n('select id from public.daily_verses') < 0, 'Le visiteur ne lit que les 4 colonnes utiles');
+select t.ok(t.w('insert into public.daily_verses (lang, body, reference) values (''fr'', ''Faux verset'', ''Rien 1.1'')') <= 0,
+  'Un visiteur ne peut pas publier de verset');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000b1');
+select t.ok(t.w('insert into public.daily_verses (verse_date, lang, body, reference) values (current_date + 1, ''fr'', ''Faux verset'', ''Rien 1.1'')') <= 0,
+  'Un intercesseur ne peut pas publier de verset');
+select t.ok(t.w('delete from public.daily_verses') <= 0, 'Un intercesseur ne peut pas supprimer de verset');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1', '10.0.0.1', 'aal1');
+select t.ok(t.w('insert into public.daily_verses (verse_date, lang, body, reference) values (current_date + 1, ''fr'', ''Verset'', ''Rien 1.1'')') <= 0,
+  'L''admin sans son code (aal1) ne peut pas publier de verset');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1', '10.0.0.1', 'aal2');
+select t.ok(t.w('insert into public.daily_verses (verse_date, lang, body, reference) values (current_date + 1, ''en'', ''The Lord is my shepherd'', ''Psalm 23:1'')') = 1,
+  'L''admin avec son code publie un verset');
+select t.ok(t.n('select * from public.daily_verses') = 3, 'L''admin voit aussi les versets programmés');
+select t.ok(t.fails('insert into public.daily_verses (verse_date, lang, body, reference) values (current_date + 1, ''xx'', ''Verset'', ''Rien 1.1'')'),
+  'Une langue inconnue : refusée par la base');
+select t.as('postgres');
+delete from public.daily_verses;
