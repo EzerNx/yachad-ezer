@@ -5,66 +5,108 @@
 //  · personne ne peut relire les messages, sauf l'admin ;
 //  · les infos techniques (navigateur, appareil) ne partent QUE si la case est cochée,
 //    et la personne voit exactement ce qui sera envoyé.
-import { sb, t, lang, explain, isRateLimited, onLangChange } from "../app.js?v=18";
+import {
+  sb,
+  t,
+  lang,
+  explain,
+  isRateLimited,
+  onLangChange,
+} from "../app.js?v=18";
 
 const $ = (id) => document.getElementById(id);
-const kind = () => document.querySelector('input[name="c-kind"]:checked')?.value || "bug";
+const kind = () =>
+  document.querySelector('input[name="c-kind"]:checked')?.value || "bug";
 
 // Une ligne courte et lisible, ex. « Chrome 142 · Android · 412×915 »
 function techInfo() {
   const ua = navigator.userAgent;
   const v = (re) => re.exec(ua)?.[1];
-  const browser =
-    v(/Edg\/(\d+)/) ? "Edge " + v(/Edg\/(\d+)/) :
-    v(/SamsungBrowser\/(\d+)/) ? "Samsung Internet " + v(/SamsungBrowser\/(\d+)/) :
-    v(/Firefox\/(\d+)/) ? "Firefox " + v(/Firefox\/(\d+)/) :
-    v(/Chrome\/(\d+)/) ? "Chrome " + v(/Chrome\/(\d+)/) :
-    v(/Version\/(\d+).*Safari/) ? "Safari " + v(/Version\/(\d+).*Safari/) : "?";
-  const os =
-    /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" :
-    /Mac OS X/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "?";
-  const installed = matchMedia("(display-mode: standalone)").matches ? " · PWA" : "";
+  const browser = v(/Edg\/(\d+)/)
+    ? "Edge " + v(/Edg\/(\d+)/)
+    : v(/SamsungBrowser\/(\d+)/)
+      ? "Samsung Internet " + v(/SamsungBrowser\/(\d+)/)
+      : v(/Firefox\/(\d+)/)
+        ? "Firefox " + v(/Firefox\/(\d+)/)
+        : v(/Chrome\/(\d+)/)
+          ? "Chrome " + v(/Chrome\/(\d+)/)
+          : v(/Version\/(\d+).*Safari/)
+            ? "Safari " + v(/Version\/(\d+).*Safari/)
+            : "?";
+  const os = /iPhone|iPad/.test(ua)
+    ? "iOS"
+    : /Android/.test(ua)
+      ? "Android"
+      : /Windows/.test(ua)
+        ? "Windows"
+        : /Mac OS X/.test(ua)
+          ? "macOS"
+          : /Linux/.test(ua)
+            ? "Linux"
+            : "?";
+  const installed = matchMedia("(display-mode: standalone)").matches
+    ? " · PWA"
+    : "";
   return `${browser} · ${os} · ${screen.width}×${screen.height}${installed}`;
 }
 $("c-tech-value").textContent = techInfo();
 
 // Les infos techniques sont surtout utiles pour un problème : cochées par défaut seulement dans ce cas
-document.querySelectorAll('input[name="c-kind"]').forEach((r) => r.addEventListener("change", () => {
-  $("c-tech").checked = kind() === "bug";
-}));
+document.querySelectorAll('input[name="c-kind"]').forEach((r) =>
+  r.addEventListener("change", () => {
+    $("c-tech").checked = kind() === "bug";
+  }),
+);
 
 // Compteur de caractères (2000 au plus)
-const counter = () => { $("c-count").textContent = `${$("c-msg").value.length} / 2000`; };
+const counter = () => {
+  $("c-count").textContent = `${$("c-msg").value.length} / 2000`;
+};
 $("c-msg").addEventListener("input", counter);
 counter();
 
 // La page d'où vient la personne, si elle a suivi un lien « Nous contacter » (ex. contact.html?page=membre).
 // Seuls des noms connus sont acceptés : un lien piégé ne peut rien glisser dans le formulaire.
-const PAGES = { membre: "membre.html", suivi: "suivi.html", connexion: "connexion.html", candidature: "devenir-intercesseur.html" };
+const PAGES = {
+  membre: "membre.html",
+  suivi: "suivi.html",
+  connexion: "connexion.html",
+  candidature: "devenir-intercesseur.html",
+};
 const from = new URLSearchParams(location.search).get("page");
 if (from && Object.hasOwn(PAGES, from)) $("c-page").value = PAGES[from];
 
 let lastError = null;
 function showError() {
-  if (!lastError) { $("c-err").hidden = true; return; }
-  $("c-err").textContent = typeof lastError === "string" ? t(lastError) : explain(lastError);
+  if (!lastError) {
+    $("c-err").hidden = true;
+    return;
+  }
+  $("c-err").textContent =
+    typeof lastError === "string" ? t(lastError) : explain(lastError);
   $("c-err").hidden = false;
 }
-const fail = (e) => { lastError = e; showError(); };
+const fail = (e) => {
+  lastError = e;
+  showError();
+};
 
 $("contactForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  lastError = null; showError();
-  if ($("c-site").value) return;   // un robot a rempli le piège : on fait semblant que rien ne s'est passé
+  lastError = null;
+  showError();
+  if ($("c-site").value) return; // un robot a rempli le piège : on fait semblant que rien ne s'est passé
 
   const body = $("c-msg").value.trim();
   const email = $("c-email").value.trim();
   if (body.length < 10) return fail("ct.msg.err");
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("join.e.email");
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))
+    return fail("join.e.email");
   if (!sb) return fail("f.notconfigured");
 
   const btn = $("c-btn");
-  btn.disabled = true; btn.textContent = t("sending");
+  btn.disabled = true;
+  btn.textContent = t("sending");
   const { error } = await sb.rpc("send_contact", {
     p_kind: kind(),
     p_body: body,
@@ -73,7 +115,8 @@ $("contactForm").addEventListener("submit", async (e) => {
     p_tech: $("c-tech").checked ? techInfo() : null,
     p_lang: lang(),
   });
-  btn.disabled = false; btn.textContent = t("ct.send");
+  btn.disabled = false;
+  btn.textContent = t("ct.send");
   if (error) return fail(isRateLimited(error) ? "err.spam" : error);
 
   $("c-done-p").textContent = t(email ? "ct.done.p" : "ct.done.noreply");
@@ -90,4 +133,7 @@ $("c-again").addEventListener("click", () => {
   $("formSection").hidden = false;
 });
 
-onLangChange(() => { showError(); counter(); });
+onLangChange(() => {
+  showError();
+  counter();
+});

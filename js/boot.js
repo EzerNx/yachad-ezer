@@ -8,23 +8,38 @@
   // l'en-tête HTTP qui l'interdit (frame-ancestors) : on le fait ici en attendant.
   if (window.self !== window.top) {
     document.documentElement.style.display = "none";
-    try { window.top.location.replace(window.self.location.href); } catch (e) { /* cadre bloqué : la page reste cachée */ }
+    try {
+      window.top.location.replace(window.self.location.href);
+    } catch (e) {
+      /* cadre bloqué : la page reste cachée */
+    }
     return;
   }
   var LANGS = ["fr", "en", "es", "pt", "sw", "ht", "de", "ru", "zh", "ko"];
   var HTML = { fr: "fr-CA", en: "en-CA", pt: "pt-BR", zh: "zh-Hans" };
   try {
     var theme = localStorage.getItem("ye-theme");
-    if (theme === "dark" || theme === "light") document.documentElement.setAttribute("data-theme", theme);
+    if (theme === "dark" || theme === "light")
+      document.documentElement.setAttribute("data-theme", theme);
   } catch (e) {}
   var lang = null;
-  try { lang = localStorage.getItem("ye-lang"); } catch (e) {}
+  try {
+    lang = localStorage.getItem("ye-lang");
+  } catch (e) {}
   if (LANGS.indexOf(lang) < 0) {
-    lang = "en";   // aucune de nos langues : l’anglais est le plus partagé
-    var wanted = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "fr"];
+    lang = "en"; // aucune de nos langues : l’anglais est le plus partagé
+    var wanted =
+      navigator.languages && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || "fr"];
     for (var i = 0; i < wanted.length; i++) {
-      var c = String(wanted[i] || "").toLowerCase().split("-")[0];
-      if (LANGS.indexOf(c) >= 0) { lang = c; break; }
+      var c = String(wanted[i] || "")
+        .toLowerCase()
+        .split("-")[0];
+      if (LANGS.indexOf(c) >= 0) {
+        lang = c;
+        break;
+      }
     }
   }
   document.documentElement.lang = HTML[lang] || lang;

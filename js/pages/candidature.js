@@ -1,6 +1,19 @@
 // Script de la page devenir-intercesseur.html
-import { sb, showConfigWarning, explain, t, lang, onLangChange } from "../app.js?v=18";
-import { languagePicker, countrySelect, availabilityEditor, deviceTimezone, guessCountry } from "../profil.js?v=18";
+import {
+  sb,
+  showConfigWarning,
+  explain,
+  t,
+  lang,
+  onLangChange,
+} from "../app.js?v=18";
+import {
+  languagePicker,
+  countrySelect,
+  availabilityEditor,
+  deviceTimezone,
+  guessCountry,
+} from "../profil.js?v=18";
 const $ = (id) => document.getElementById(id);
 showConfigWarning($("joinForm"));
 
@@ -12,20 +25,30 @@ const country = countrySelect("j-country", guessCountry());
 $("j-country-field").append(country.el);
 const dispo = availabilityEditor([]);
 $("j-dispo").append(dispo.el);
-const tzHint = () => { $("j-tz").textContent = t("dispo.hint", { tz }); };
+const tzHint = () => {
+  $("j-tz").textContent = t("dispo.hint", { tz });
+};
 tzHint();
 
-let lastError = null;   // clé de traduction ou erreur Supabase
+let lastError = null; // clé de traduction ou erreur Supabase
 function showError() {
-  if (!lastError) { $("j-err").hidden = true; return; }
-  $("j-err").textContent = typeof lastError === "string" ? t(lastError) : explain(lastError);
+  if (!lastError) {
+    $("j-err").hidden = true;
+    return;
+  }
+  $("j-err").textContent =
+    typeof lastError === "string" ? t(lastError) : explain(lastError);
   $("j-err").hidden = false;
 }
-function fail(errorOrKey) { lastError = errorOrKey; showError(); }
+function fail(errorOrKey) {
+  lastError = errorOrKey;
+  showError();
+}
 
 $("joinForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  lastError = null; showError();
+  lastError = null;
+  showError();
   const name = $("j-name").value.trim();
   const email = $("j-email").value.trim();
   const pass = $("j-pass").value;
@@ -38,14 +61,15 @@ $("joinForm").addEventListener("submit", async (e) => {
   const spoken = langs.value();
   if (spoken.length < 1 || spoken.length > 8) return fail("join.e.langs");
   const slots = dispo.value();
-  if (!slots) return;   // le message est déjà sous les créneaux
+  if (!slots) return; // le message est déjà sous les créneaux
   if (!$("j-engage").checked) return fail("join.e.pledge");
   if (!$("j-consent").checked) return fail("join.e.consent");
   if (!$("j-age").checked) return fail("join.e.age");
   if (!sb) return fail("f.notconfigured");
 
   const btn = $("j-btn");
-  btn.disabled = true; btn.textContent = t("sending");
+  btn.disabled = true;
+  btn.textContent = t("sending");
   // signUp crée le compte. Le trigger de la base crée le profil « candidat ».
   const { error } = await sb.auth.signUp({
     email,
@@ -53,16 +77,32 @@ $("joinForm").addEventListener("submit", async (e) => {
     options: {
       emailRedirectTo: new URL("connexion.html", location.href).href,
       data: {
-        display_name: name, church: $("j-church").value.trim(), motivation, engagement: "true",
-        languages: spoken, country: country.value(), timezone: tz,
-        availability: slots.map((x) => ({ d: x.weekday, s: x.start_min, e: x.end_min })),
+        display_name: name,
+        church: $("j-church").value.trim(),
+        motivation,
+        engagement: "true",
+        languages: spoken,
+        country: country.value(),
+        timezone: tz,
+        availability: slots.map((x) => ({
+          d: x.weekday,
+          s: x.start_min,
+          e: x.end_min,
+        })),
       },
     },
   });
-  btn.disabled = false; btn.textContent = t("join.submit");
+  btn.disabled = false;
+  btn.textContent = t("join.submit");
   if (error) return fail(error);
   $("formSection").hidden = true;
   $("doneSection").hidden = false;
 });
 
-onLangChange(() => { showError(); tzHint(); langs.redraw(); country.redraw(); dispo.redraw(); });
+onLangChange(() => {
+  showError();
+  tzHint();
+  langs.redraw();
+  country.redraw();
+  dispo.redraw();
+});

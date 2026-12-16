@@ -18,7 +18,7 @@ export const canTranslate = () => "Translator" in self;
 // Le traducteur parle en codes BCP 47 ; « zh » = chinois simplifié chez nous
 const code = (c) => (c === "zh" ? "zh" : c);
 
-const cache = new Map();   // une traduction déjà faite n'est pas refaite
+const cache = new Map(); // une traduction déjà faite n'est pas refaite
 
 // Langue d'un texte inconnu (ex. une observation) : détectée sur l'appareil aussi
 async function detect(text) {
@@ -26,7 +26,8 @@ async function detect(text) {
   const d = await self.LanguageDetector.create();
   const [best] = await d.detect(text);
   d.destroy?.();
-  if (!best || best.detectedLanguage === "und") throw new Error("pair_unavailable");
+  if (!best || best.detectedLanguage === "und")
+    throw new Error("pair_unavailable");
   return best.detectedLanguage;
 }
 
@@ -42,7 +43,8 @@ export async function translateText(text, from, to) {
     ...opts,
     monitor(m) {
       m.addEventListener("downloadprogress", (e) => {
-        if (e.loaded < 1) toast(t("tr.downloading", { pct: Math.round(e.loaded * 100) }));
+        if (e.loaded < 1)
+          toast(t("tr.downloading", { pct: Math.round(e.loaded * 100) }));
       });
     },
   });
@@ -58,11 +60,22 @@ export function translateButton(text, from) {
   const to = lang();
   if (!text || !from || from === to) return null;
   const fromLabel = from === "auto" ? t("tr.auto") : window.YE.langName(from);
-  const out = h("div", { class: "translation", hidden: true, "aria-live": "polite" });
-  const btn = h("button", { class: "btn btn-ghost btn-sm", type: "button" },
-    t("tr.btn", { from: fromLabel }));
+  const out = h("div", {
+    class: "translation",
+    hidden: true,
+    "aria-live": "polite",
+  });
+  const btn = h(
+    "button",
+    { class: "btn btn-ghost btn-sm", type: "button" },
+    t("tr.btn", { from: fromLabel }),
+  );
   btn.addEventListener("click", async () => {
-    if (!out.hidden && out.dataset.done) { out.hidden = true; delete out.dataset.done; return; }
+    if (!out.hidden && out.dataset.done) {
+      out.hidden = true;
+      delete out.dataset.done;
+      return;
+    }
     out.hidden = false;
     if (!canTranslate()) {
       out.replaceChildren(h("p", { class: "hint" }, t("tr.unsupported")));
@@ -73,15 +86,33 @@ export function translateButton(text, from) {
     try {
       const result = await translateText(text, from, to);
       out.replaceChildren(
-        h("span", { class: "hint" }, t("tr.label", { to: window.YE.langName(to) })),
-        h("p", { lang: to }, result));
+        h(
+          "span",
+          { class: "hint" },
+          t("tr.label", { to: window.YE.langName(to) }),
+        ),
+        h("p", { lang: to }, result),
+      );
       out.dataset.done = "1";
     } catch (e) {
       console.warn(e);
-      out.replaceChildren(h("p", { class: "hint" }, t(/pair_unavailable/.test(e?.message || "") ? "tr.pair" : "tr.failed")));
+      out.replaceChildren(
+        h(
+          "p",
+          { class: "hint" },
+          t(
+            /pair_unavailable/.test(e?.message || "") ? "tr.pair" : "tr.failed",
+          ),
+        ),
+      );
     } finally {
       btn.disabled = false;
     }
   });
-  return h("div", { class: "tr-wrap stack", style: "gap:8px;align-items:flex-start" }, btn, out);
+  return h(
+    "div",
+    { class: "tr-wrap stack", style: "gap:8px;align-items:flex-start" },
+    btn,
+    out,
+  );
 }
