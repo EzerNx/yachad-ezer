@@ -1,1 +1,4 @@
 .wrangler/
+
+# Fichiers temporaires de la CLI Supabase (propres à chaque ordinateur)
+supabase/.temp/

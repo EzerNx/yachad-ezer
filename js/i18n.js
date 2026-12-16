@@ -134,6 +134,12 @@
     "thanks.contact": ["Des intercesseurs vont prier pour vous. Nous vous recontacterons comme vous l’avez demandé.", "Intercessors will pray for you. We will contact you as you requested."],
     "thanks.nocontact": ["Des intercesseurs vont prier pour vous. Personne ne vous contactera.", "Intercessors will pray for you. No one will contact you."],
     "thanks.again": ["Envoyer une autre demande", "Send another request"],
+    "hero.card.t": ["Votre demande en 3 étapes", "Your request in 3 steps"],
+    "count.week": ["{n} prières offertes cette semaine", "{n} prayers offered this week"],
+    "privacy.key.1": ["Les intercesseurs voient votre demande avec un code, jamais votre nom ni vos coordonnées.", "Intercessors see your request with a code, never your name or contact details."],
+    "privacy.key.2": ["Tout est supprimé automatiquement au plus tard 6 mois après votre demande.", "Everything is deleted automatically no later than 6 months after your request."],
+    "privacy.key.3": ["Aucune publicité, aucune vente : vos coordonnées servent seulement à vous répondre, si vous le demandez.", "No ads, no selling: your contact details are only used to reply to you, if you ask."],
+    "privacy.all": ["Lire tous les détails (Loi 25 et RGPD)", "Read all the details (Law 25 and GDPR)"],
     "privacy.eyebrow": ["Loi 25 (Québec) · RGPD (Europe)", "Law 25 (Quebec) · GDPR (Europe)"],
     "privacy.title": ["Vos renseignements personnels", "Your personal information"],
     "privacy.1.s": ["Ce que nous recueillons", "What we collect"],
@@ -708,7 +714,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "17";
+  var VERSION = "18";
 
   function pick(code) {
     if (code && LANGS[code]) return code;

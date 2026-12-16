@@ -1,7 +1,7 @@
 // Catégories communes à tout le site (migration 010).
 // La personne choisit la catégorie en envoyant sa demande ; un intercesseur peut la corriger
 // pour une demande qui lui est confiée, l'admin pour toutes (fonction set_request_category).
-import { sb, h, t, toast } from "./app.js?v=17";
+import { sb, h, t, toast } from "./app.js?v=18";
 
 export const CATEGORIES = ["famille", "sante", "finances", "mariage", "vie_spirituelle", "travail", "autre"];
 
