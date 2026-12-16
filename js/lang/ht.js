@@ -294,5 +294,8 @@
   "ct.done.h": "Mèsi, mesaj ou rive.",
   "ct.done.p": "N ap li l. Kòm ou kite imèl ou, n ap reponn ou.",
   "ct.done.noreply": "N ap li l. San imèl nou p ap ka reponn ou, men mesaj ou konte.",
-  "ct.again": "Ekri yon lòt mesaj"
+  "ct.again": "Ekri yon lòt mesaj",
+  "verse.today": "Vèsè jodi a",
+  "install.btn": "Enstale aplikasyon an",
+  "install.ios": "Sou iPhone: touche bouton Pataje Safari a, epi « Ajoute sou ekran dakèy ».",
 };

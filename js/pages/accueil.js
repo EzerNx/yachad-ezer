@@ -1,6 +1,7 @@
 // Script de la page index.html (page publique)
 import { sb, configured, showConfigWarning, t, lang, onLangChange, h, relDate,
-         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=18";
+         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=19";
+import { setupInstall } from "../installer.js?v=19";
 
 const $ = (id) => document.getElementById(id);
 const loadedAt = Date.now();
@@ -228,6 +229,43 @@ if (sticky && "IntersectionObserver" in window) {
 function openPrivacyIfAsked() { if (location.hash === "#confidentialite") $("privacyAll").open = true; }
 window.addEventListener("hashchange", openPrivacyIfAsked);
 openPrivacyIfAsked();
+// ---------- Verset du jour ----------
+// L'admin prépare les versets (migration 013). La base ne montre que ceux dont la date est arrivée.
+// On prend le plus récent dans la langue du visiteur ; s'il date d'aujourd'hui, il remplace
+// le verset habituel. Sinon (ou si la table n'existe pas encore), on garde le verset habituel.
+let verses = [];
+const band = $("verseBand");
+const usual = band ? [band.querySelector("blockquote").cloneNode(true), band.querySelector("cite").cloneNode(true)] : null;
+function todayIso() {
+  return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+function renderVerse() {
+  if (!band) return;
+  const v = verses.find((x) => x.lang === lang() && x.verse_date === todayIso());
+  const quote = band.querySelector("blockquote"), cite = band.querySelector("cite");
+  $("verseToday").hidden = !v;
+  if (v) {
+    quote.removeAttribute("data-i18n"); cite.removeAttribute("data-i18n");
+    quote.textContent = v.body; quote.lang = v.lang;
+    cite.textContent = v.reference;
+  } else {
+    quote.replaceWith(usual[0].cloneNode(true)); cite.replaceWith(usual[1].cloneNode(true));
+    band.querySelector("blockquote").textContent = t("v.gal");
+    band.querySelector("cite").textContent = t("v.gal.ref");
+  }
+}
+async function loadVerse() {
+  if (!sb) return;
+  const { data, error } = await sb.from("daily_verses")
+    .select("verse_date, lang, body, reference")
+    .order("verse_date", { ascending: false }).limit(20);
+  if (error) return;   // migration 013 pas encore faite : on garde le verset habituel
+  verses = data || [];
+  renderVerse();
+}
+loadVerse();
+
+setupInstall($("installBtn"), $("installHint"));
 
 // ---------- Témoignages publiés ----------
 let testimonies = [];
@@ -251,3 +289,4 @@ async function loadTestimonies() {
 loadTestimonies();
 
 onLangChange(() => { thanksText(); renderOfficer(); renderTestimonies(); renderCount(); if (!langTouched) langSel.value = lang(); });
+onLangChange(() => { thanksText(); renderOfficer(); renderTestimonies(); if (verses.length) renderVerse(); if (!langTouched) langSel.value = lang(); });

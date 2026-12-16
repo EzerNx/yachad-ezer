@@ -249,7 +249,7 @@ html:lang(en) .verse-band blockquote::after { content: "”"; margin-left: 0; }
 form { display: flex; flex-direction: column; gap: 22px; }
 .field { display: flex; flex-direction: column; gap: 7px; }
 label, .legend { font-weight: 600; font-size: .95rem; }
-input[type=text], input[type=email], input[type=tel], input[type=password], input[type=number], textarea, select {
+input[type=text], input[type=email], input[type=tel], input[type=password], input[type=number], input[type=date], textarea, select {
   font: inherit; color: var(--ink); background: var(--field); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; width: 100%;
   transition: border-color .15s ease, box-shadow .15s ease, background .15s ease; }
 textarea { min-height: 140px; resize: vertical; }
@@ -547,7 +547,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100
 .pc-row { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
 .pc-new { background: var(--field); }
 
-/* ===================================================================
+/* ============================================================
    v18 : accueil retravaillé (carte du haut de page, compteur,
    bouton collant sur téléphone, confidentialité résumée, confirmation)
    =================================================================== */
@@ -620,3 +620,34 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100
   .flame-wrap .ember { display: none; }
   .sticky-cta { transition: none; }
 }
+=======
+/* ===================================================================
+   v18 : statistiques de l'admin, verset du jour, installer l'application
+   =================================================================== */
+.card-title { font-size: 1.15rem; margin: 0; }
+/* Une seule couleur (l'or du site) ; chaque barre porte son chiffre, le survol donne le détail. */
+.vbars { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; height: 200px; align-items: end; }
+.vb { display: grid; grid-template-rows: auto 1fr auto; height: 100%; align-items: end; justify-items: center; gap: 6px; min-width: 0; }
+.vb-num { font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--ink); }
+.vb-bar { width: min(36px, 70%); background: var(--gold); border-radius: 4px 4px 0 0; align-self: end; }
+.vb:hover .vb-bar { background: var(--gold-deep); }
+.vb-lbl { font-size: .75rem; color: var(--muted); white-space: nowrap; }
+.vbars { border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+.stats-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hbars li { display: grid; grid-template-columns: minmax(90px, 32%) 1fr auto; gap: 10px; align-items: center; font-size: .9rem; }
+.hb-track { height: 10px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.hb-fill { display: block; height: 100%; border-radius: 999px; background: var(--gold); }
+.hb-num { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.verse-admin { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.verse-admin li { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; }
+.verse-admin p { margin: 0; color: var(--muted); }
+.verse-admin .pill { margin-left: 8px; }
+
+/* Verset du jour sur l'accueil */
+.verse-band .eyebrow { display: block; margin-bottom: 10px; }
+
+/* Installer l'application */
+.install-btn { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.install-btn:focus-visible { outline: 2px solid var(--gold); }
+.install-hint { margin: 10px 0 0; font-size: .88rem; }
