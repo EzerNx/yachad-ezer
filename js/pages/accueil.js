@@ -1,6 +1,6 @@
 // Script de la page index.html (page publique)
 import { sb, configured, showConfigWarning, t, lang, onLangChange, h, relDate,
-         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=16";
+         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=18";
 
 const $ = (id) => document.getElementById(id);
 const loadedAt = Date.now();
@@ -91,7 +91,8 @@ function finish(wantsContact, followUrl) {
   $("charCount").textContent = "0 / 1500";
   $("formSection").hidden = true;
   $("thanks").hidden = false;
-  $("thanks").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("thanks").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
+  $("thanksTitle").focus({ preventScroll: true });   // les lecteurs d'écran annoncent la confirmation
 }
 
 function sendError(key) {
@@ -175,6 +176,53 @@ $("againBtn").addEventListener("click", () => {
   text.focus();
 });
 
+// ---------- Compteur « prières offertes cette semaine » ----------
+// La base ne renvoie qu'un nombre (migration 012). En dessous de 5, on n'affiche rien :
+// un petit chiffre découragerait plus qu'il n'encouragerait.
+let prayersWeek = 0;
+function renderCount() {
+  const show = prayersWeek >= 5;
+  $("heroCount").hidden = !show;
+  if (show) $("heroCountText").textContent = t("count.week", { n: prayersWeek.toLocaleString(document.documentElement.lang || undefined) });
+}
+async function loadCount() {
+  if (!sb) return;
+  const { data, error } = await sb.rpc("prayers_this_week");
+  if (error || typeof data !== "number") return;   // migration 012 pas encore faite : rien à afficher
+  prayersWeek = data;
+  renderCount();
+}
+loadCount();
+
+// ---------- Bouton « Confier une demande » collant (téléphone) ----------
+// Visible seulement quand ni les boutons du haut de page ni le formulaire ne sont à l'écran.
+function reduceMotion() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+const sticky = $("stickyCta");
+if (sticky && "IntersectionObserver" in window) {
+  const seen = new Map();
+  const update = () => {
+    const on = [...seen.values()].every((v) => !v);
+    sticky.classList.toggle("on", on);
+    sticky.setAttribute("aria-hidden", String(!on));
+    sticky.tabIndex = on ? 0 : -1;
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => seen.set(e.target, e.isIntersecting));
+    update();
+  }, { threshold: 0 });
+  [document.querySelector(".hero .cta"), $("demande")].forEach((el) => { if (el) { seen.set(el, true); io.observe(el); } });
+  sticky.addEventListener("click", (e) => {
+    e.preventDefault();
+    $("demande").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+    setTimeout(() => text.focus({ preventScroll: true }), reduceMotion() ? 0 : 500);
+  });
+}
+
+// Lien « Confidentialité » du pied de page : on ouvre le détail complet.
+function openPrivacyIfAsked() { if (location.hash === "#confidentialite") $("privacyAll").open = true; }
+window.addEventListener("hashchange", openPrivacyIfAsked);
+openPrivacyIfAsked();
+
 // ---------- Témoignages publiés ----------
 let testimonies = [];
 function renderTestimonies() {
@@ -196,4 +244,4 @@ async function loadTestimonies() {
 }
 loadTestimonies();
 
-onLangChange(() => { thanksText(); renderOfficer(); renderTestimonies(); if (!langTouched) langSel.value = lang(); });
+onLangChange(() => { thanksText(); renderOfficer(); renderTestimonies(); renderCount(); if (!langTouched) langSel.value = lang(); });

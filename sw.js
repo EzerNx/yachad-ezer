@@ -7,20 +7,20 @@
 //   · on ne touche JAMAIS aux appels vers Supabase (les données restent privées)
 //   · les pages sont toujours redemandées au réseau d'abord (version la plus récente)
 // =====================================================================
-const CACHE = "yachad-ezer-v16";   // les vidéos (videos/) ne sont jamais mises en cache : trop lourdes
+const CACHE = "yachad-ezer-v18";   // les vidéos (videos/) ne sont jamais mises en cache : trop lourdes
 const ASSETS = [
   // Les pages sont gardées SANS « .html » : Cloudflare Pages sert /contact directement,
   // alors que /contact.html y renvoie une redirection, qu'un service worker ne peut pas
   // resservir depuis son cache. GitHub Pages accepte aussi les adresses sans « .html ».
   "./", "suivi", "connexion", "devenir-intercesseur", "mot-de-passe",
   "membre", "admin", "contact", "comment-ca-marche",
-  "css/style.css?v=16", "css/fonts.css?v=16",
-  "js/boot.js?v=16", "js/i18n.js?v=16", "js/app.js?v=16", "js/config.js?v=16", "js/vendor/supabase-2.117.3.js",
-  "js/pages/accueil.js?v=16", "js/pages/suivi.js?v=16", "js/pages/connexion.js?v=16", "js/pages/candidature.js?v=16",
-  "js/pages/mot-de-passe.js?v=16", "js/pages/contact.js?v=16", "js/pages/comment.js?v=16", "js/pages/membre.js?v=16", "js/pages/admin.js?v=16",
-  "js/profil.js?v=16", "js/traduire.js?v=16",
+  "css/style.css?v=18", "css/fonts.css?v=18",
+  "js/boot.js?v=18", "js/i18n.js?v=18", "js/app.js?v=18", "js/config.js?v=18", "js/vendor/supabase-2.117.3.js",
+  "js/pages/accueil.js?v=18", "js/pages/suivi.js?v=18", "js/pages/connexion.js?v=18", "js/pages/candidature.js?v=18",
+  "js/pages/mot-de-passe.js?v=18", "js/pages/contact.js?v=18", "js/pages/comment.js?v=18", "js/pages/membre.js?v=18", "js/pages/admin.js?v=18",
+  "js/profil.js?v=18", "js/traduire.js?v=18",
   // Les 8 langues supplémentaires : petites, gardées pour l'usage hors ligne
-  ...["es", "pt", "sw", "ht", "de", "ru", "zh", "ko"].map((c) => "js/lang/" + c + ".js?v=16"),
+  ...["es", "pt", "sw", "ht", "de", "ru", "zh", "ko"].map((c) => "js/lang/" + c + ".js?v=18"),
   "favicon.svg", "icons/icon-192.png", "icons/icon-512.png",
 ];
 
