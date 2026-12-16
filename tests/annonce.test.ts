@@ -7,6 +7,10 @@ Deno.env.set("BREVO_API_KEY", "cle-brevo");
 Deno.env.set("SENDER_EMAIL", "equipe@yachadezer.com");
 
 const ADMIN = "a1", RUTH = "b1", SAM = "c1", REFUSE = "d1", NONCONF = "e1";
+// Jetons de connexion au format JWT (le contenu est lu par la fonction après vérification par getUser)
+const b64 = (o: unknown) => btoa(JSON.stringify(o)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const jwt = (sub: string, aal: string) => `${b64({ alg: "HS256" })}.${b64({ sub, aal })}.sig`;
+const JETON_ADMIN = jwt(ADMIN, "aal2"), JETON_ADMIN_AAL1 = jwt(ADMIN, "aal1"), JETON_RUTH = jwt(RUTH, "aal2");
 const users = [
   { id: ADMIN, email: "admin@exemple.ca", email_confirmed_at: "x" },
   { id: RUTH, email: "Ruth@Exemple.ca", email_confirmed_at: "x" },
@@ -44,7 +48,7 @@ globalThis.fetch = async (input: Request | URL | string, init?: RequestInit) => 
   }
   if (u.pathname === "/auth/v1/user") {
     const tok = req.headers.get("authorization")?.replace("Bearer ", "");
-    const id = tok === "jeton-admin" ? ADMIN : tok === "jeton-ruth" ? RUTH : null;
+    const id = tok === JETON_ADMIN || tok === JETON_ADMIN_AAL1 ? ADMIN : tok === JETON_RUTH ? RUTH : null;
     return id ? rep(users.find((x) => x.id === id)) : rep({ msg: "bad jwt" }, 401);
   }
   if (u.pathname === "/auth/v1/admin/users") return rep({ users, aud: "authenticated" });
@@ -74,27 +78,29 @@ const appel = async (tok: string, body: unknown) => {
 let ok = 0, ko = 0;
 const verif = (c: boolean, m: string) => { console.log((c ? "PASS | " : "FAIL | ") + m); c ? ok++ : ko++; };
 
-verif((await appel("jeton-ruth", { mode: "apercu" })).status === 403, "un intercesseur ne peut pas utiliser la fonction");
+verif((await appel(JETON_RUTH, { mode: "apercu" })).status === 403, "un intercesseur ne peut pas utiliser la fonction");
 verif((await appel("faux", { mode: "apercu" })).status === 401, "sans connexion : refusé");
-const ap = await appel("jeton-admin", { mode: "apercu" });
+const sansCode = await appel(JETON_ADMIN_AAL1, { mode: "apercu" });
+verif(sansCode.status === 403 && /double authentification/.test(sansCode.error), "admin connecté avec le mot de passe seul (aal1) : refusé");
+const ap = await appel(JETON_ADMIN, { mode: "apercu" });
 verif(ap.ok && ap.equipe === 2 && ap.demandeurs === 1, `aperçu : 2 équipe (Ruth, Samuel) et 1 demandeur (Maria) — reçu ${ap.equipe}/${ap.demandeurs}`);
 verif(!JSON.stringify(ap).includes("@"), "l'aperçu ne renvoie aucune adresse au navigateur");
 verif(JSON.stringify(ap.langues) === JSON.stringify({ es: 1, ht: 1, pt: 1 }), "langues : Ruth en espagnol (« ln » non géré), Samuel en créole, Maria en portugais");
 verif(requetesDemandes[0].includes("status=neq.fermee") && requetesDemandes[0].includes("wants_contact=eq.true") && requetesDemandes[0].includes("expires_at=gt."), "demandeurs : seulement demandes ouvertes, non expirées, avec réponse souhaitée");
 verif(envois.length === 0, "l'aperçu n'envoie rien");
 
-const es = await appel("jeton-admin", { mode: "essai" });
+const es = await appel(JETON_ADMIN, { mode: "essai" });
 verif(es.ok && envois.length === 2 && envois.every((e) => e.to === "admin@exemple.ca"), "essai : 2 courriels, seulement à l'admin");
 envois.length = 0;
 
-verif((await appel("jeton-admin", { mode: "envoi" })).status === 400 && envois.length === 0, "envoi sans la confirmation ENVOYER : refusé");
+verif((await appel(JETON_ADMIN, { mode: "envoi" })).status === 400 && envois.length === 0, "envoi sans la confirmation ENVOYER : refusé");
 brevoQuota = 2;
-const e1 = await appel("jeton-admin", { mode: "envoi", confirmation: "ENVOYER" });
+const e1 = await appel(JETON_ADMIN, { mode: "envoi", confirmation: "ENVOYER" });
 verif(!e1.ok && envois.length === 2 && journal.length === 2, "limite Brevo atteinte : arrêt propre après 2 envois notés au journal");
 brevoQuota = Infinity;
-const e2 = await appel("jeton-admin", { mode: "envoi", confirmation: "ENVOYER" });
+const e2 = await appel(JETON_ADMIN, { mode: "envoi", confirmation: "ENVOYER" });
 verif(e2.ok && e2.envoyes === 1 && e2.restants === 0 && envois.length === 3, "reprise : seulement la personne restante");
-const e3 = await appel("jeton-admin", { mode: "envoi", confirmation: "ENVOYER" });
+const e3 = await appel(JETON_ADMIN, { mode: "envoi", confirmation: "ENVOYER" });
 verif(e3.ok && e3.envoyes === 0 && envois.length === 3, "relancer après la fin : personne ne reçoit deux fois");
 const dest = envois.map((e) => e.to.toLowerCase()).sort();
 verif(JSON.stringify(dest) === JSON.stringify(["maria@exemple.br", "ruth@exemple.ca", "sam@exemple.ca"]), "destinataires exacts : ni l'admin, ni le refusé, ni le compte non confirmé, ni le téléphone");

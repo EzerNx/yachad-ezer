@@ -54,10 +54,11 @@ exception when others then return true;
 end $$;
 
 -- Changer d'identité : rôle, utilisateur connecté, adresse IP
-create function t.as(p_role text, p_uid text default '', p_ip text default '10.0.0.1') returns void language plpgsql as $$
+create function t.as(p_role text, p_uid text default '', p_ip text default '10.0.0.1', p_aal text default 'aal2') returns void language plpgsql as $$
 begin
   execute 'reset role';
   perform set_config('request.jwt.claim.sub', coalesce(p_uid, ''), false);
+  perform set_config('request.jwt.claims', json_build_object('sub', coalesce(p_uid, ''), 'role', p_role, 'aal', p_aal)::text, false);
   perform set_config('request.headers', json_build_object('x-forwarded-for', p_ip)::text, false);
   if p_role <> 'postgres' then execute format('set role %I', p_role); end if;
 end $$;
@@ -605,3 +606,17 @@ select t.ok(
               where n.nspname in ('public', 'private') and p.prosecdef
                 and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')),
   'Filet : chaque fonction à privilèges fixe son search_path (pas de détournement possible)');
+
+\echo '== Double authentification de l''admin (migration 008) =='
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1', '10.0.0.1', 'aal1');
+select t.ok(not private.is_admin(), 'Admin connecté avec le mot de passe seul (aal1) : PAS admin pour la base');
+select t.ok(t.n('select * from public.contact_messages') = 0 and t.n('select * from public.observations') = 0,
+  'Admin en aal1 : ne voit ni les messages ni les observations de tout le monde');
+select t.ok(t.w('update public.app_settings set per_request = 9') <= 0, 'Admin en aal1 : ne peut pas changer les réglages');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1', '10.0.0.1', 'aal2');
+select t.ok(private.is_admin(), 'Admin qui a saisi son code (aal2) : reconnu comme admin');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1', '10.0.0.1', '');
+select t.ok(not private.is_admin(), 'Jeton sans niveau d''assurance : refusé (refus par défaut)');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000b1', '10.0.0.1', 'aal1');
+select t.ok(not private.is_admin() and private.is_intercessor(), 'Intercesseur en aal1 : toujours intercesseur, jamais admin (rien ne change pour lui)');
+select t.as('postgres');

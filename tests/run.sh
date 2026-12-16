@@ -28,6 +28,8 @@ OUT=$(mktemp)
   psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/006_suivi_observations.sql   # relancée : doit rester sans erreur
   psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/007_annonces.sql
   psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/007_annonces.sql   # relancée : doit rester sans erreur
+  psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/008_mfa_admin.sql
+  psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/008_mfa_admin.sql   # relancée : doit rester sans erreur
   psql -v ON_ERROR_STOP=1 -d $DB -f tests/securite.sql
 } >"$OUT" 2>&1 || { cat "$OUT"; echo "Le chargement du schéma ou des tests a échoué."; exit 1; }
 

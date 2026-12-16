@@ -342,6 +342,7 @@
     "a.s.per": ["Nombre d’intercesseurs par demande", "Intercessors per request"],
     "a.s.save": ["Enregistrer", "Save"],
     "a.s.saved": ["Réglages enregistrés.", "Settings saved."],
+    "a.mfa.required": ["Par sécurité, la base de données n’ouvre les demandes à l’administrateur qu’après le code à 6 chiffres. Activez la double authentification dans Réglages, puis reconnectez-vous.", "For security, the database only opens requests to the administrator after the 6-digit code. Enable two-step verification in Settings, then sign in again."],
     "a.mfa.title": ["Double authentification de votre compte", "Two-step verification for your account"],
     "a.mfa.off": ["Pas encore activée : votre compte, qui donne accès à toutes les demandes, n’est protégé que par un mot de passe.", "Not enabled yet: your account, which gives access to every request, is protected by a password only."],
     "a.mfa.on": ["Activée ✓ — {n} application(s) d’authentification. À chaque connexion, un code à 6 chiffres vous sera demandé.", "Enabled ✓ — {n} authenticator app(s). A 6-digit code will be asked at every sign-in."],
@@ -635,7 +636,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "14";
+  var VERSION = "15";
 
   function pick(code) {
     if (code && LANGS[code]) return code;
