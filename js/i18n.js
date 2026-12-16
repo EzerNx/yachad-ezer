@@ -36,6 +36,9 @@
     "date.on": ["le {date}", "on {date}"],
     "contact.mail": ["Courriel", "Email"],
     "contact.tel": ["Téléphone", "Phone"],
+    "contact.wa": ["WhatsApp", "WhatsApp"],
+    "f.wa.hint": ["Avec le + et l’indicatif du pays, par exemple +1 450 555 0123. Nous vous répondrons sur WhatsApp, un service de Meta.", "With the + and the country code, for example +1 450 555 0123. We will reply on WhatsApp, a Meta service."],
+    "contact.err.wa": ["Numéro WhatsApp : commencez par + et l’indicatif du pays, par exemple +1 450 555 0123.", "WhatsApp number: start with + and the country code, for example +1 450 555 0123."],
     "role.admin": ["Administrateur", "Administrator"],
     "role.int": ["Intercesseur", "Intercessor"],
     "need.priere": ["Prière", "Prayer"],
@@ -291,6 +294,8 @@
     "a.reply.label": ["Réponse à {name} · {contact}", "Reply to {name} · {contact}"],
     "a.reply.someone": ["la personne", "the person"],
     "a.reply.hintTel": ["Appelez ou textez ce numéro. Le texte ci-dessous peut vous guider.", "Call or text this number. The text below can guide you."],
+    "a.reply.hintWa": ["Le bouton « Répondre sur WhatsApp » ouvre WhatsApp avec ce texte : envoyez-le depuis le numéro WhatsApp Business du projet, puis cliquez sur « Marquer comme transmise ».", "The “Reply on WhatsApp” button opens WhatsApp with this text: send it from the project’s WhatsApp Business number, then click “Mark as passed on”."],
+    "a.reply.wa": ["Répondre sur WhatsApp", "Reply on WhatsApp"],
     "a.reply.hintMail": ["Relisez et ajustez avant d’envoyer. Le nom de l’intercesseur n’apparaît pas.", "Review and adjust before sending. The intercessor’s name does not appear."],
     "a.reply.lang": ["Langue de la réponse", "Reply language"],
     "a.copy": ["Copier le message", "Copy message"],
@@ -636,7 +641,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "15";
+  var VERSION = "16";
 
   function pick(code) {
     if (code && LANGS[code]) return code;

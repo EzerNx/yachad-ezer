@@ -620,3 +620,18 @@ select t.ok(not private.is_admin(), 'Jeton sans niveau d''assurance : refusé (r
 select t.as('authenticated', '00000000-0000-0000-0000-0000000000b1', '10.0.0.1', 'aal1');
 select t.ok(not private.is_admin() and private.is_intercessor(), 'Intercesseur en aal1 : toujours intercesseur, jamais admin (rien ne change pour lui)');
 select t.as('postgres');
+
+\echo '== WhatsApp comme moyen de contact (migration 009) =='
+select t.as('anon', '', '10.0.0.77');
+insert into public.prayer_requests (id, body, wants_contact, age_confirmed) values ('77777777-7777-7777-7777-777777777771', 'Priez pour ma sœur', true, true);
+insert into public.prayer_requests (id, body, wants_contact, age_confirmed) values ('77777777-7777-7777-7777-777777777772', 'Priez pour mon fils', true, true);
+select t.ok(t.w('insert into public.request_private (request_id, first_name, contact_method, contact_value, contact_consent_at) values (''77777777-7777-7777-7777-777777777771'', ''Ana'', ''whatsapp'', ''+1 450 555 0123'', now())') = 1,
+  'Un visiteur peut choisir WhatsApp avec un numéro international');
+select t.ok(t.fails('insert into public.request_private (request_id, first_name, contact_method, contact_value, contact_consent_at) values (''77777777-7777-7777-7777-777777777772'', ''Bo'', ''whatsapp'', ''450 555 0123'', now())'),
+  'WhatsApp sans le + et l''indicatif du pays : refusé par la base');
+select t.ok(t.fails('insert into public.request_private (request_id, first_name, contact_method, contact_value, contact_consent_at) values (''77777777-7777-7777-7777-777777777772'', ''Bo'', ''whatsapp'', ''+1 450 555 0123'', null)'),
+  'WhatsApp sans consentement : refusé par la base');
+select t.ok(t.fails('insert into public.request_private (request_id, first_name, contact_method, contact_value, contact_consent_at) values (''77777777-7777-7777-7777-777777777772'', ''Bo'', ''pigeon'', ''x'', now())'),
+  'Un moyen de contact inconnu : refusé par la base');
+select t.as('postgres');
+delete from public.prayer_requests where id::text like '77777777-%';

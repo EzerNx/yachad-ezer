@@ -1,8 +1,8 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=15";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=15";
-import { translateButton } from "../traduire.js?v=15";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=16";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=16";
+import { translateButton } from "../traduire.js?v=16";
 
 const me = await requireRole(["admin"]);
 // Niveau de connexion : sans le code à 6 chiffres (aal1), la base refuse les données
@@ -268,7 +268,13 @@ function obsCard(o) {
     const mail = p.contact_method === "courriel" && !EMAIL_REPLIES_ENABLED
       ? h("a", { class: "btn btn-secondary btn-sm", href: mailHref() }, t("a.openMail"))
       : null;
-    function updateMail() { if (mail) mail.href = mailHref(); }
+    // WhatsApp : lien wa.me qui ouvre WhatsApp avec le numéro et la réponse déjà écrite.
+    // Le site n'envoie rien : l'admin appuie sur Envoyer dans WhatsApp Business.
+    const waHref = () => "https://wa.me/" + p.contact_value.replace(/\D/g, "") + "?text=" + encodeURIComponent(ta.value);
+    const wa = p.contact_method === "whatsapp"
+      ? h("a", { class: "btn btn-primary btn-sm", href: waHref(), target: "_blank", rel: "noopener noreferrer" }, t("a.reply.wa"))
+      : null;
+    function updateMail() { if (mail) mail.href = mailHref(); if (wa) wa.href = waHref(); }
 
     // Envoi direct par la fonction « send-reply » (si elle est déployée)
     let sendNow = null;
@@ -304,9 +310,9 @@ function obsCard(o) {
       h("div", { class: "toolbar" },
         h("label", { for: "reply-" + o.id }, t("a.reply.label", { name: p.first_name || t("a.reply.someone"), contact: p.contact_value })),
         langPick),
-      h("span", { class: "hint" }, t(p.contact_method === "telephone" ? "a.reply.hintTel" : "a.reply.hintMail")),
+      h("span", { class: "hint" }, t(p.contact_method === "whatsapp" ? "a.reply.hintWa" : p.contact_method === "telephone" ? "a.reply.hintTel" : "a.reply.hintMail")),
       ta,
-      h("div", { class: "people" }, sendNow, copy, mail, sent),
+      h("div", { class: "people" }, sendNow, wa, copy, mail, sent),
       errBox);
   }
 

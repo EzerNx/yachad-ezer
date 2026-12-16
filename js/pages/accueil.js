@@ -1,6 +1,6 @@
 // Script de la page index.html (page publique)
 import { sb, configured, showConfigWarning, t, lang, onLangChange, h, relDate,
-         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=15";
+         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=16";
 
 const $ = (id) => document.getElementById(id);
 const loadedAt = Date.now();
@@ -34,25 +34,34 @@ langSel.addEventListener("change", () => { langTouched = true; });
 fillLangs();
 text.addEventListener("input", () => { $("charCount").textContent = text.value.length + " / 1500"; });
 $("f-wantContact").addEventListener("change", (e) => { $("contactBox").hidden = !e.target.checked; });
+// Moyen de contact choisi : « courriel », « telephone » ou « whatsapp »
+const via = () => document.querySelector('input[name="via"]:checked')?.value || "courriel";
 document.querySelectorAll('input[name="via"]').forEach((r) => r.addEventListener("change", () => {
-  const tel = $("via-tel").checked;
-  $("telField").hidden = !tel;
-  $("mailField").hidden = tel;
+  const phone = via() !== "courriel";
+  $("telField").hidden = !phone;
+  $("mailField").hidden = phone;
+  $("waHint").hidden = via() !== "whatsapp";
+  $("f-tel").placeholder = via() === "whatsapp" ? "+1 450 555 0123" : "450 555-0123";
 }));
 
 // Validation : on vérifie ici pour aider la personne,
 // et la base revérifie (contraintes CHECK) pour la sécurité.
 const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 const telOk = (v) => { const d = v.replace(/\D/g, ""); return d.length >= 10 && d.length <= 15; };
+// WhatsApp : format international obligatoire (+ indicatif), seul format compris par un lien wa.me
+const waOk = (v) => /^\+[0-9][0-9 ().-]{6,20}$/.test(v) && telOk(v);
 const show = (id, on) => { $(id).hidden = !on; return on; };
 
 function validate() {
   let bad = false;
   bad = show("err-text", text.value.trim().length < 5) || bad;
   if ($("f-wantContact").checked) {
-    const tel = $("via-tel").checked;
-    const val = (tel ? $("f-tel") : $("f-email")).value.trim();
-    bad = show("err-contact", !(tel ? telOk(val) : emailOk(val))) || bad;
+    const m = via();
+    const val = (m === "courriel" ? $("f-email") : $("f-tel")).value.trim();
+    bad = show("err-contact", !(m === "courriel" ? emailOk(val) : m === "whatsapp" ? waOk(val) : telOk(val))) || bad;
+    // data-i18n : le bon message reste affiché si la personne change de langue ensuite
+    $("err-contact").dataset.i18n = m === "whatsapp" ? "contact.err.wa" : "contact.err";
+    $("err-contact").textContent = t($("err-contact").dataset.i18n);
     bad = show("err-consentContact", !$("f-consentContact").checked) || bad;
   } else {
     show("err-contact", false); show("err-consentContact", false);
@@ -138,12 +147,12 @@ $("prayerForm").addEventListener("submit", async (e) => {
 
     const firstName = $("f-name").value.trim();
     if (firstName || wants) {
-      const tel = $("via-tel").checked;
+      const m = via();
       const { error: e2 } = await sb.from("request_private").insert({
         request_id: id,
         first_name: firstName,
-        contact_method: wants ? (tel ? "telephone" : "courriel") : null,
-        contact_value: wants ? (tel ? $("f-tel") : $("f-email")).value.trim() : null,
+        contact_method: wants ? m : null,
+        contact_value: wants ? (m === "courriel" ? $("f-email") : $("f-tel")).value.trim() : null,
         contact_consent_at: wants ? new Date().toISOString() : null,
       });
       if (e2) throw e2;
