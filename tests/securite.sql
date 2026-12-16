@@ -578,8 +578,8 @@ select t.ok(
   (select coalesce(string_agg(p.proname, ' ' order by p.proname), '')
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute'))
-  = 'add_testimony delete_my_request keepalive request_export request_status send_contact',
-  'Filet : l''anonyme appelle seulement les 6 fonctions prévues');
+  = 'add_testimony delete_my_request keepalive prayers_this_week request_export request_status send_contact',
+  'Filet : l''anonyme appelle seulement les 7 fonctions prévues');
 
 -- Le schéma « private » doit rester ouvert en « usage » : les fonctions publiques et les règles RLS
 -- y appellent des fonctions de contrôle (is_admin…). Mais aucune de ses TABLES (secrets, compteurs
@@ -593,7 +593,7 @@ select t.ok(
   (select coalesce(string_agg(p.proname, ' ' order by p.proname), '')
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'private' and has_function_privilege('anon', p.oid, 'execute'))
-  = 'add_testimony can_attach_private delete_request_by_token is_admin is_assigned is_intercessor observation_dates request_export request_status send_contact site_langs',
+  = 'add_testimony can_attach_private delete_request_by_token is_admin is_assigned is_intercessor observation_dates prayers_this_week request_export request_status send_contact site_langs',
   'Filet : les fonctions internes appelables par un visiteur sont exactement celles prévues');
 
 select t.ok(
@@ -735,3 +735,20 @@ select t.ok(not exists (select 1 from public.member_category_items where assignm
   'Quand la demande disparaît, elle sort des catégories personnelles');
 delete from public.member_categories where id = '7b7b7b7b-7b7b-7b7b-7b7b-7b7b7b7b7b71';
 delete from private.reminder_sends;
+\echo '== Compteur de prières de la semaine (migration 012) =='
+select t.as('anon', '', '10.0.0.121');
+insert into public.prayer_requests (id, body, age_confirmed) values ('12121212-1212-1212-1212-121212121211', 'Priez pour mon travail', true);
+insert into public.prayer_requests (id, body, age_confirmed) values ('12121212-1212-1212-1212-121212121212', 'Priez pour ma santé', true);
+select t.as('postgres');
+insert into public.assignments (request_id, member_id, prayed_at) values ('12121212-1212-1212-1212-121212121211', '00000000-0000-0000-0000-0000000000b1', now() - interval '1 day');
+insert into public.assignments (request_id, member_id, prayed_at) values ('12121212-1212-1212-1212-121212121212', '00000000-0000-0000-0000-0000000000b1', now() - interval '10 days');
+select set_config('t.expected', (select count(*) from public.assignments where prayed_at >= now() - interval '7 days')::text, false);
+select t.as('anon', '', '10.0.0.12');
+select t.ok(public.prayers_this_week() = current_setting('t.expected')::int and public.prayers_this_week() >= 1,
+  'Un visiteur lit le nombre de prières des 7 derniers jours (celles d''il y a 10 jours ne comptent pas)');
+select t.ok((select pg_typeof(public.prayers_this_week()))::text = 'integer',
+  'Le compteur ne renvoie qu''un nombre : aucune demande, aucun nom');
+select t.ok(t.n('select * from public.assignments') <= 0,
+  'Le visiteur ne peut toujours pas lire les attributions elles-mêmes');
+select t.as('postgres');
+delete from public.prayer_requests where id::text like '12121212-%';

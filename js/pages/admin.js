@@ -1,9 +1,9 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=17";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=17";
-import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=17";
-import { translateButton } from "../traduire.js?v=17";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=18";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=18";
+import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=18";
+import { translateButton } from "../traduire.js?v=18";
 
 const me = await requireRole(["admin"]);
 // Niveau de connexion : sans le code à 6 chiffres (aal1), la base refuse les données
