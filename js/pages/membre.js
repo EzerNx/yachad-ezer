@@ -4,10 +4,12 @@ import { sb, h, fmtDate, relDate, toast, needLabel, requireRole, signOut, avatar
 import { languagePicker, countrySelect, timezoneSelect, availabilityEditor } from "../profil.js?v=17";
 import { translateButton } from "../traduire.js?v=17";
 import { openShare } from "../partage.js?v=17";
+import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=17";
 
 const me = await requireRole(["intercesseur", "admin"]);
 
 let view = "todo";
+let catFilter = "toutes";   // filtre par catégorie commune (« toutes » = pas de filtre)
 let assignments = [];
 let observations = [];
 let testimonies = [];   // témoignages publiés sur MES demandes (prières exaucées)
@@ -86,13 +88,21 @@ function updatedSince(o, seen) {
   return !!last && last > seen;
 }
 
+// Mes demandes. Avant la migration 010, la colonne « category » n'existe pas : on relit sans elle.
+async function loadAssignments() {
+  const q = (cols) => sb.from("assignments")
+    .select("id, assigned_at, prayed_at, request:prayer_requests(" + cols + ")")
+    .eq("member_id", me.id)
+    .order("assigned_at", { ascending: false });
+  const base = "id, code, body, needs, wants_contact, status, created_at, lang";
+  const r = await q(base + ", category");
+  return r.error ? q(base) : r;
+}
+
 async function load() {
   // La base ne renvoie QUE les demandes attribuées à cette personne (règles RLS).
   const [a, o, p, av] = await Promise.all([
-    sb.from("assignments")
-      .select("id, assigned_at, prayed_at, request:prayer_requests(id, code, body, needs, wants_contact, status, created_at, lang)")
-      .eq("member_id", me.id)
-      .order("assigned_at", { ascending: false }),
+    loadAssignments(),
     loadObservations(),
     sb.from("profiles").select("display_name, church, notify, languages, country, timezone").eq("id", me.id).maybeSingle(),
     sb.from("availability").select("weekday, start_min, end_min").eq("member_id", me.id).order("weekday").order("start_min"),
@@ -164,12 +174,17 @@ function render() {
     }));
     return;
   }
-  const items = view === "todo" ? todo : done;
-  if (!items.length) {
+  const all = view === "todo" ? todo : done;
+  if (!all.length) {
     list.replaceChildren(h("p", { class: "empty" }, t(view === "todo" ? "m.empty.todo" : "m.empty.done")));
     return;
   }
-  list.replaceChildren(...items.map(card));
+  // Filtre par catégorie (la catégorie choisie peut ne plus exister dans cet onglet : on revient à « toutes »).
+  const reqs = all.map((a) => a.request);
+  if (catFilter !== "toutes" && !reqs.some((r) => (r.category || "autre") === catFilter)) catFilter = "toutes";
+  const items = catFilter === "toutes" ? all : all.filter((a) => (a.request.category || "autre") === catFilter);
+  const bar = "category" in reqs[0] ? categoryFilter(reqs, catFilter, (v) => { catFilter = v; render(); }) : null;
+  list.replaceChildren(...[bar, ...items.map(card)].filter(Boolean));
 }
 
 // ---------- Mon compte ----------
@@ -417,7 +432,10 @@ function card(a) {
       h("span", { class: "meta" }, t("m.entrusted", { when: relDate(a.assigned_at) }))),
     h("p", { class: "body", lang: r.lang || null }, r.body),
     translateButton(r.body, r.lang),
-    h("div", { class: "tags" }, (r.needs || []).map((n) => h("span", { class: "tag" }, needLabel(n)))),
+    h("div", { class: "tags" },
+      "category" in r ? h("span", { class: "tag cat" }, catLabel(r.category)) : null,
+      (r.needs || []).map((n) => h("span", { class: "tag" }, needLabel(n)))),
+    "category" in r ? categoryPicker(r, () => render()) : null,
     testiBox(r),
     mine.length ? h("div", { class: "obs-list" },
       mine.flatMap((o) => [

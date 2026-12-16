@@ -635,3 +635,38 @@ select t.ok(t.fails('insert into public.request_private (request_id, first_name,
   'Un moyen de contact inconnu : refusé par la base');
 select t.as('postgres');
 delete from public.prayer_requests where id::text like '77777777-%';
+
+\echo '== Catégories des demandes (migration 010) =='
+select t.as('anon', '', '10.0.0.78');
+select t.ok(t.w('insert into public.prayer_requests (id, body, age_confirmed, category) values (''78787878-7878-7878-7878-787878787871'', ''Priez pour ma famille'', true, ''famille'')') = 1,
+  'Un visiteur choisit la catégorie de sa demande');
+select t.ok(t.fails('insert into public.prayer_requests (id, body, age_confirmed, category) values (''78787878-7878-7878-7878-787878787872'', ''Priez pour moi svp'', true, ''loterie'')'),
+  'Une catégorie inconnue : refusée par la base');
+select t.ok(t.w('insert into public.prayer_requests (id, body, age_confirmed) values (''78787878-7878-7878-7878-787878787873'', ''Priez pour moi svp'', true)') = 1,
+  'Sans catégorie choisie : la demande est acceptée');
+select t.ok(t.fails('select public.set_request_category(''78787878-7878-7878-7878-787878787871'', ''sante'')'),
+  'Un visiteur ne peut pas changer la catégorie d''une demande');
+select t.as('postgres');
+select t.ok((select category from public.prayer_requests where id = '78787878-7878-7878-7878-787878787873') = 'autre',
+  'Sans catégorie choisie : rangée dans « autre »');
+insert into public.assignments (request_id, member_id) values ('78787878-7878-7878-7878-787878787871', '00000000-0000-0000-0000-0000000000b1');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000b1');
+select t.ok(public.set_request_category('78787878-7878-7878-7878-787878787871', 'sante') = 'sante',
+  'L''intercesseur corrige la catégorie d''une demande qui lui est confiée');
+select t.ok(t.fails('select public.set_request_category(''78787878-7878-7878-7878-787878787871'', ''loterie'')'),
+  'L''intercesseur ne peut pas inventer une catégorie');
+select t.ok(t.w('update public.prayer_requests set category = ''travail'' where id = ''78787878-7878-7878-7878-787878787871''') <= 0,
+  'L''intercesseur ne peut pas modifier la demande directement (seulement par la fonction)');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000b2');
+select t.ok(t.fails('select public.set_request_category(''78787878-7878-7878-7878-787878787871'', ''travail'')'),
+  'Un autre intercesseur ne peut pas changer la catégorie d''une demande qui ne lui est pas confiée');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1');
+select t.ok(public.set_request_category('78787878-7878-7878-7878-787878787873', 'travail') = 'travail',
+  'L''admin change la catégorie de n''importe quelle demande');
+select t.ok(t.n('select * from private.category_changes') < 0,
+  'Le journal des changements n''est pas lisible par l''API, même pour l''admin');
+select t.as('postgres');
+select t.ok((select count(*) from private.category_changes where request_id::text like '78787878-%') = 2
+  and exists (select 1 from private.category_changes where member_id = '00000000-0000-0000-0000-0000000000b1' and old_value = 'famille' and new_value = 'sante'),
+  'Chaque changement est noté : qui, avant, après');
+delete from public.prayer_requests where id::text like '78787878-%';
