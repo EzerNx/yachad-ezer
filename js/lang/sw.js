@@ -278,5 +278,8 @@
   "ct.done.h": "Asante, ujumbe wako umefika.",
   "ct.done.p": "Tunausoma. Kwa kuwa umeacha barua pepe yako, tutakujibu.",
   "ct.done.noreply": "Tunausoma. Bila barua pepe hatutaweza kukujibu, lakini ujumbe wako una maana.",
-  "ct.again": "Andika ujumbe mwingine"
+  "ct.again": "Andika ujumbe mwingine",
+  "verse.today": "Mstari wa leo",
+  "install.btn": "Sakinisha programu",
+  "install.ios": "Kwenye iPhone: gusa kitufe cha Shiriki cha Safari, kisha “Ongeza kwenye Skrini ya Nyumbani”.",
 };

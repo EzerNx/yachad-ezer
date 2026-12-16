@@ -288,5 +288,8 @@
   "ct.done.h": "Gracias, tu mensaje ha llegado.",
   "ct.done.p": "Lo estamos leyendo. Como dejaste tu correo, te responderemos.",
   "ct.done.noreply": "Lo estamos leyendo. Sin correo no podremos responderte, pero tu mensaje cuenta.",
-  "ct.again": "Escribir otro mensaje"
+  "ct.again": "Escribir otro mensaje",
+  "verse.today": "Versículo del día",
+  "install.btn": "Instalar la aplicación",
+  "install.ios": "En iPhone: toca el botón Compartir de Safari y luego «Añadir a pantalla de inicio».",
 };

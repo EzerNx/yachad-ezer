@@ -288,5 +288,8 @@
   "ct.done.h": "谢谢，您的留言已收到。",
   "ct.done.p": "我们正在阅读。您留下了电子邮件，我们会回复您。",
   "ct.done.noreply": "我们正在阅读。没有电子邮件我们无法回复，但您的留言很重要。",
-  "ct.again": "再写一条留言"
+  "ct.again": "再写一条留言",
+  "verse.today": "今日经文",
+  "install.btn": "安装应用",
+  "install.ios": "在 iPhone 上：点按 Safari 的“分享”按钮，然后选择“添加到主屏幕”。",
 };

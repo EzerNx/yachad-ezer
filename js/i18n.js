@@ -347,6 +347,41 @@
     "a.s.per": ["Nombre d’intercesseurs par demande", "Intercessors per request"],
     "a.s.save": ["Enregistrer", "Save"],
     "a.s.saved": ["Réglages enregistrés.", "Settings saved."],
+    "a.nav.stats": ["Statistiques", "Statistics"],
+    "a.st.title": ["Statistiques", "Statistics"],
+    "a.st.sub": ["Comment va le service de prière, en quelques chiffres.", "How the prayer service is doing, in a few numbers."],
+    "a.st.req30": ["demandes ces 30 derniers jours", "requests in the last 30 days"],
+    "a.st.prayed7": ["prières cochées ces 7 derniers jours", "prayers checked in the last 7 days"],
+    "a.st.delay": ["délai moyen avant la première prière", "average time before the first prayer"],
+    "a.st.waiting": ["demandes ouvertes sans prière encore", "open requests not yet prayed for"],
+    "a.st.weeks": ["Demandes reçues par semaine", "Requests received per week"],
+    "a.st.weekOf": ["Semaine du {date}", "Week of {date}"],
+    "a.st.byLang": ["Par langue", "By language"],
+    "a.st.byCat": ["Par catégorie", "By category"],
+    "a.st.none": ["Pas encore de données.", "No data yet."],
+    "a.st.note": ["Les demandes sont effacées 6 mois après leur arrivée : ces chiffres portent sur cette période.", "Requests are deleted 6 months after they arrive: these figures cover that period."],
+    "a.st.lessHour": ["moins d’1 h", "under 1 h"],
+    "a.st.hours": ["{n} h", "{n} h"],
+    "a.st.days": ["{n} jours", "{n} days"],
+    "a.vd.title": ["Verset du jour", "Verse of the day"],
+    "a.vd.explain": ["Préparez les versets à l’avance. L’accueil montre celui du jour dans la langue du visiteur ; sinon, il garde le verset habituel. Indiquez la version de la Bible dans la référence.", "Prepare verses ahead of time. The home page shows today’s verse in the visitor’s language; otherwise it keeps the usual verse. Include the Bible version in the reference."],
+    "a.vd.date": ["Date", "Date"],
+    "a.vd.lang": ["Langue", "Language"],
+    "a.vd.body": ["Texte du verset", "Verse text"],
+    "a.vd.ref": ["Référence et version", "Reference and version"],
+    "a.vd.save": ["Enregistrer le verset", "Save the verse"],
+    "a.vd.saved": ["Verset enregistré.", "Verse saved."],
+    "a.vd.incomplete": ["Remplissez la date, le texte et la référence.", "Fill in the date, the text and the reference."],
+    "a.vd.planned": ["programmé", "scheduled"],
+    "a.vd.del": ["Supprimer", "Delete"],
+    "a.vd.delQ": ["Supprimer ce verset ?", "Delete this verse?"],
+    "a.vd.delYes": ["Oui, supprimer", "Yes, delete"],
+    "a.vd.deleted": ["Verset supprimé.", "Verse deleted."],
+    "a.vd.none": ["Aucun verset pour l’instant.", "No verses yet."],
+    "a.vd.missing": ["Exécutez la migration 013 dans Supabase pour activer le verset du jour.", "Run migration 013 in Supabase to turn on the verse of the day."],
+    "verse.today": ["Verset du jour", "Verse of the day"],
+    "install.btn": ["Installer l’application", "Install the app"],
+    "install.ios": ["Sur iPhone : touchez le bouton Partager de Safari, puis « Sur l’écran d’accueil ».", "On iPhone: tap Safari’s Share button, then “Add to Home Screen”."],
     "a.mfa.required": ["Par sécurité, la base de données n’ouvre les demandes à l’administrateur qu’après le code à 6 chiffres. Activez la double authentification dans Réglages, puis reconnectez-vous.", "For security, the database only opens requests to the administrator after the 6-digit code. Enable two-step verification in Settings, then sign in again."],
     "a.mfa.title": ["Double authentification de votre compte", "Two-step verification for your account"],
     "a.mfa.off": ["Pas encore activée : votre compte, qui donne accès à toutes les demandes, n’est protégé que par un mot de passe.", "Not enabled yet: your account, which gives access to every request, is protected by a password only."],
@@ -641,7 +676,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "16";
+  var VERSION = "18";
 
   function pick(code) {
     if (code && LANGS[code]) return code;

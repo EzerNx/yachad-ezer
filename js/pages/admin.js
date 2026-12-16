@@ -1,8 +1,8 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=16";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=16";
-import { translateButton } from "../traduire.js?v=16";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=18";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=18";
+import { translateButton } from "../traduire.js?v=18";
 
 const me = await requireRole(["admin"]);
 // Niveau de connexion : sans le code à 6 chiffres (aal1), la base refuse les données
@@ -18,7 +18,8 @@ let contactFilter = "open";
 const loadingLangs = new Set();   // langues de réponse en cours de chargement
 let loaded = false;
 let loadFailed = false;
-const state = { requests: [], members: [], observations: [], testimonies: [], settings: null, availability: [], contact: [], contactMissing: false };
+const state = { requests: [], members: [], observations: [], testimonies: [], settings: null, availability: [], contact: [], contactMissing: false,
+  categories: null, verses: [], versesMissing: false };
 const replyDrafts = {};   // réponses modifiées à la main, gardées si la page se redessine
 const replyLang = {};     // langue choisie pour chaque réponse
 
@@ -42,7 +43,7 @@ if (me) {
 
 async function loadAll() {
   const PROFILE_COLS = "id, display_name, church, motivation, role, active, created_at, approved_at, engagement_at";
-  const [r, m0, o, s, tst, av, ct] = await Promise.all([
+  const [r, m0, o, s, tst, av, ct, cat, vs] = await Promise.all([
     sb.from("prayer_requests")
       .select("id, code, body, needs, wants_contact, status, created_at, expires_at, lang, private:request_private(first_name, contact_method, contact_value), assignments(id, member_id, prayed_at)")
       .order("created_at", { ascending: false }),
@@ -56,6 +57,8 @@ async function loadAll() {
       .order("created_at", { ascending: false }),
     sb.from("availability").select("member_id, weekday, start_min, end_min").order("weekday").order("start_min"),
     sb.from("contact_messages").select("id, kind, body, email, page, tech, lang, member_id, status, created_at").order("created_at", { ascending: false }),
+    sb.from("prayer_requests").select("id, category"),   // colonne ajoutée par la migration 010 : peut manquer
+    sb.from("daily_verses").select("id, verse_date, lang, body, reference").order("verse_date", { ascending: false }).limit(60),
   ]);
   // Avant la migration 004, les colonnes langues/pays/fuseau n'existent pas : on relit sans elles
   const m = m0.error ? await sb.from("profiles").select(PROFILE_COLS).order("created_at") : m0;
@@ -69,6 +72,9 @@ async function loadAll() {
   state.availability = av.error ? [] : av.data;      // table absente avant la migration 004
   state.contact = ct.error ? [] : ct.data;            // table absente avant la migration 005
   state.contactMissing = !!ct.error;
+  state.categories = cat.error ? null : new Map(cat.data.map((x) => [x.id, x.category]));   // null avant la migration 010
+  state.verses = vs.error ? [] : vs.data;              // table absente avant la migration 013
+  state.versesMissing = !!vs.error;
   loaded = true;
   loadFailed = false;
   render();
@@ -122,7 +128,7 @@ function render() {
   setCount("c-members", state.members.filter((m) => m.role === "candidat").length, true);
   setCount("c-testimonies", state.testimonies.filter((x) => x.status === "en_attente").length, true);
   setCount("c-contact", state.contact.filter((x) => x.status === "nouveau").length, true);
-  const view = { requests: viewRequests, observations: viewObservations, members: viewMembers, testimonies: viewTestimonies, contact: viewContact, settings: viewSettings }[tab];
+  const view = { requests: viewRequests, observations: viewObservations, members: viewMembers, testimonies: viewTestimonies, contact: viewContact, stats: viewStats, settings: viewSettings }[tab];
   panel.replaceChildren(...(sansCode ? [h("p", { class: "notice warn", role: "alert" }, t("a.mfa.required"))] : []), view());
 }
 
@@ -530,6 +536,133 @@ function viewContact() {
     h("div", { class: "list" }, list.length ? list.map(card) : h("p", { class: "empty" }, t("a.ct.empty"))));
 }
 
+/* ===================== STATISTIQUES ===================== */
+// Tout est calculé ici, dans le navigateur, à partir des données déjà chargées.
+// Les demandes sont effacées après 6 mois : les chiffres portent sur cette période.
+const DAY = 86400000;
+function weekStart(d) {   // lundi 0 h de la semaine de la date d
+  const x = new Date(d); x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
+function fmtDelay(ms) {
+  const hours = ms / 3600000;
+  if (hours < 1) return t("a.st.lessHour");
+  if (hours < 48) return t("a.st.hours", { n: Math.round(hours) });
+  return t("a.st.days", { n: Math.round(hours / 24) });
+}
+// Barres horizontales : une seule couleur (l'or du site), le chiffre écrit à côté de chaque barre.
+function barList(rows, labelOf) {
+  const max = Math.max(1, ...rows.map(([, n]) => n));
+  const total = rows.reduce((a, [, n]) => a + n, 0) || 1;
+  return h("ul", { class: "hbars" }, rows.map(([k, n]) =>
+    h("li", { title: labelOf(k) + " : " + n + " (" + Math.round((n / total) * 100) + " %)" },
+      h("span", { class: "hb-label" }, labelOf(k)),
+      h("span", { class: "hb-track" }, h("span", { class: "hb-fill", style: "width:" + Math.max(2, (n / max) * 100) + "%" })),
+      h("span", { class: "hb-num" }, n + " · " + Math.round((n / total) * 100) + " %"))));
+}
+// Nom d'une catégorie : les textes « cat.… » arrivent avec la PR des catégories (migration 010).
+// Tant qu'ils manquent, on affiche le code tel quel (famille, sante…).
+function catName(k) {
+  const key = ["cat", k].join(".");
+  const v = t(key);
+  return v && v !== key ? v : k;
+}
+function viewStats() {
+  const now = Date.now();
+  const reqs = state.requests;
+  const last30 = reqs.filter((r) => now - new Date(r.created_at) < 30 * DAY).length;
+  const allAssign = reqs.flatMap((r) => r.assignments || []);
+  const prayed7 = allAssign.filter((a) => a.prayed_at && now - new Date(a.prayed_at) < 7 * DAY).length;
+
+  // Délai entre l'arrivée d'une demande et la première prière cochée
+  const delays = reqs.map((r) => {
+    const first = (r.assignments || []).map((a) => a.prayed_at).filter(Boolean).sort()[0];
+    return first ? new Date(first) - new Date(r.created_at) : null;
+  }).filter((x) => x != null && x >= 0);
+  const avg = delays.length ? delays.reduce((a, b) => a + b, 0) / delays.length : null;
+  const waiting = reqs.filter((r) => r.status !== "fermee" && !(r.assignments || []).some((a) => a.prayed_at)).length;
+
+  // Demandes par semaine (8 dernières semaines)
+  const start = weekStart(now - 7 * 7 * DAY);
+  const weeks = Array.from({ length: 8 }, (_, i) => new Date(start.getTime() + i * 7 * DAY));
+  const perWeek = weeks.map((w) => reqs.filter((r) => { const d = new Date(r.created_at); return d >= w && d < new Date(w.getTime() + 7 * DAY); }).length);
+  const maxW = Math.max(1, ...perWeek);
+  const locale = document.documentElement.lang || undefined;
+  const wkLabel = (d) => d.toLocaleDateString(locale, { day: "numeric", month: "short" });
+
+  const count = (keyOf) => {
+    const m = new Map();
+    reqs.forEach((r) => { const k = keyOf(r); if (k) m.set(k, (m.get(k) || 0) + 1); });
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  };
+  const byLang = count((r) => r.lang || "fr");
+  const byCat = state.categories ? count((r) => state.categories.get(r.id) || "autre") : null;
+
+  const tile = (num, lbl) => h("div", { class: "tile" }, h("span", { class: "num" }, num), h("span", { class: "lbl" }, lbl));
+  return h("div", { class: "stack", style: "gap:24px" },
+    pageHead(t("a.st.title"), t("a.st.sub")),
+    h("div", { class: "tiles" },
+      tile(last30, t("a.st.req30")),
+      tile(prayed7, t("a.st.prayed7")),
+      tile(avg == null ? "—" : fmtDelay(avg), t("a.st.delay")),
+      tile(waiting, t("a.st.waiting"))),
+    h("section", { class: "form-card stack", "aria-labelledby": "st-weeks" },
+      h("h2", { id: "st-weeks", class: "card-title" }, t("a.st.weeks")),
+      h("div", { class: "vbars", role: "img", "aria-label": t("a.st.weeks") + " : " + perWeek.join(", ") },
+        perWeek.map((n, i) => h("div", { class: "vb", title: t("a.st.weekOf", { date: wkLabel(weeks[i]) }) + " : " + n },
+          h("span", { class: "vb-num" }, n),
+          h("span", { class: "vb-bar", style: "height:" + (n ? Math.max(4, (n / maxW) * 100) : 0) + "%" }),
+          h("span", { class: "vb-lbl" }, wkLabel(weeks[i])))))),
+    h("div", { class: "stats-2" },
+      h("section", { class: "form-card stack", "aria-labelledby": "st-lang" },
+        h("h2", { id: "st-lang", class: "card-title" }, t("a.st.byLang")),
+        byLang.length ? barList(byLang, (k) => window.YE.langName(k)) : h("p", { class: "empty" }, t("a.st.none"))),
+      byCat ? h("section", { class: "form-card stack", "aria-labelledby": "st-cat" },
+        h("h2", { id: "st-cat", class: "card-title" }, t("a.st.byCat")),
+        byCat.length ? barList(byCat, catName) : h("p", { class: "empty" }, t("a.st.none"))) : null),
+    h("p", { class: "hint" }, t("a.st.note")));
+}
+
+/* ===================== VERSET DU JOUR ===================== */
+// L'admin prépare les versets à l'avance. L'accueil montre celui du jour, dans la langue du visiteur.
+function verseCard() {
+  const box = h("section", { class: "form-card stack", style: "max-width:560px;gap:14px", "aria-labelledby": "vd-h" });
+  const title = h("h2", { id: "vd-h", class: "card-title" }, t("a.vd.title"));
+  if (state.versesMissing) {
+    box.append(title, h("p", { class: "notice warn" }, t("a.vd.missing")));
+    return box;
+  }
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const date = h("input", { type: "date", id: "vd-date", value: today });
+  const langSel = h("select", { id: "vd-lang" }, window.YE.langs().map((c) => h("option", { value: c, selected: c === "fr" }, window.YE.langName(c))));
+  const body = h("textarea", { id: "vd-body", maxlength: "600", rows: "3" });
+  const ref = h("input", { type: "text", id: "vd-ref", maxlength: "120", placeholder: "Psaume 23.1 · Louis Segond 1910" });
+  const save = h("button", { class: "btn btn-primary", type: "button" }, t("a.vd.save"));
+  save.addEventListener("click", async () => {
+    if (body.value.trim().length < 3 || ref.value.trim().length < 2 || !date.value) { toast(t("a.vd.incomplete")); return; }
+    save.disabled = true;
+    // Même date et même langue : on remplace le verset (pas de doublon).
+    await act(sb.from("daily_verses").upsert({ verse_date: date.value, lang: langSel.value, body: body.value.trim(), reference: ref.value.trim() },
+      { onConflict: "verse_date,lang" }), "a.vd.saved");
+    save.disabled = false;
+  });
+  const list = state.verses.slice(0, 14);
+  box.append(title,
+    h("p", { class: "muted" }, t("a.vd.explain")),
+    h("div", { class: "field" }, h("label", { for: "vd-date" }, t("a.vd.date")), date),
+    h("div", { class: "field" }, h("label", { for: "vd-lang" }, t("a.vd.lang")), langSel),
+    h("div", { class: "field" }, h("label", { for: "vd-body" }, t("a.vd.body")), body),
+    h("div", { class: "field" }, h("label", { for: "vd-ref" }, t("a.vd.ref")), ref),
+    save,
+    list.length ? h("ul", { class: "verse-admin" }, list.map((v) => h("li", {},
+      h("div", {}, h("b", {}, v.verse_date), " · ", window.YE.langName(v.lang), v.verse_date > today ? h("span", { class: "pill plain" }, t("a.vd.planned")) : null),
+      h("p", { lang: v.lang }, "« " + v.body + " » — " + v.reference),
+      confirmButton(t("a.vd.del"), t("a.vd.delQ"), t("a.vd.delYes"),
+        () => act(sb.from("daily_verses").delete().eq("id", v.id), "a.vd.deleted"))))) : h("p", { class: "hint" }, t("a.vd.none")));
+  return box;
+}
+
 /* ===================== RÉGLAGES ===================== */
 function viewSettings() {
   const s = state.settings || { auto_assign: true, per_request: 2 };
@@ -547,6 +680,7 @@ function viewSettings() {
       h("label", { class: "check" }, auto, h("span", {}, h("b", {}, t("a.s.auto")), h("br"), h("span", { class: "hint" }, t("a.s.auto.hint")))),
       h("div", { class: "field" }, h("label", { for: "set-per" }, t("a.s.per")), per),
       save),
+    verseCard(),
     mfaCard(),
     annonceCard());
 }
