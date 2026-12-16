@@ -202,6 +202,26 @@
     "m.waiting.many": ["{n} demandes vous attendent. Merci de tenir les bras levés.", "{n} requests are waiting for you. Thank you for holding up the arms."],
     "m.none": ["Aucune demande en attente. Merci pour votre fidélité.", "No requests waiting. Thank you for your faithfulness."],
     "m.loadErr": ["Impossible de charger vos demandes. Réessayez plus tard.", "Couldn’t load your requests. Please try again later."],
+    "m.share": ["Partager le site", "Share the site"],
+    "m.share.btn": ["Partager", "Share"],
+    "m.share.title": ["Partager Yachad Ezer", "Share Yachad Ezer"],
+    "m.share.intro": ["Invitez vos proches à déposer leurs demandes de prière. Choisissez un message, modifiez-le si vous voulez, puis partagez-le.", "Invite people around you to share their prayer requests. Pick a message, edit it if you like, then share it."],
+    "m.share.lang": ["Langue du message", "Message language"],
+    "m.share.pick": ["Choix du message", "Choose a message"],
+    "m.share.short": ["Pour un statut", "For a status"],
+    "m.share.personal": ["Pour un proche", "For someone close"],
+    "m.share.text": ["Votre message", "Your message"],
+    "m.share.link": ["Le lien du site sera ajouté à la fin : {url}", "The site link will be added at the end: {url}"],
+    "m.share.go": ["Partager…", "Share…"],
+    "m.share.copy": ["Copier le message", "Copy the message"],
+    "m.share.copied": ["Message copié : collez-le où vous voulez.", "Message copied: paste it anywhere."],
+    "m.share.copyErr": ["Copie impossible : sélectionnez le texte et copiez-le à la main.", "Couldn’t copy: select the text and copy it by hand."],
+    "m.share.err": ["Le partage n’a pas marché. Essayez « Copier le message ».", "Sharing didn’t work. Try “Copy the message”."],
+    "m.share.never": ["Seul le lien du site est partagé. Ne partagez jamais le contenu d’une demande : il est confidentiel.", "Only the site link is shared. Never share the content of a request: it is confidential."],
+    "m.share.close": ["Fermer", "Close"],
+    "m.tem.title": ["Prière exaucée : témoignage", "Answered prayer: testimony"],
+    "m.tem.new": ["Nouveau", "New"],
+    "m.tem.badge": ["Nouveaux témoignages sur des demandes que vous avez priées", "New testimonies on requests you prayed for"],
     "m.empty.obs": ["Vous n’avez pas encore écrit d’observation.", "You haven’t written any notes yet."],
     "m.empty.todo": ["Aucune demande en attente pour l’instant.", "No requests waiting for now."],
     "m.empty.done": ["Aucune demande priée pour l’instant.", "No prayed requests yet."],
@@ -641,7 +661,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "16";
+  var VERSION = "17";
 
   function pick(code) {
     if (code && LANGS[code]) return code;

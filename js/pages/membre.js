@@ -1,21 +1,24 @@
 // Script de la page membre.html (portail intercesseur)
 import { sb, h, fmtDate, relDate, toast, needLabel, requireRole, signOut, avatar, t, lang, onLangChange,
-         explain, downloadJson } from "../app.js?v=16";
-import { languagePicker, countrySelect, timezoneSelect, availabilityEditor } from "../profil.js?v=16";
-import { translateButton } from "../traduire.js?v=16";
+         explain, downloadJson } from "../app.js?v=17";
+import { languagePicker, countrySelect, timezoneSelect, availabilityEditor } from "../profil.js?v=17";
+import { translateButton } from "../traduire.js?v=17";
+import { openShare } from "../partage.js?v=17";
 
 const me = await requireRole(["intercesseur", "admin"]);
 
 let view = "todo";
 let assignments = [];
 let observations = [];
+let testimonies = [];   // témoignages publiés sur MES demandes (prières exaucées)
 let notify = true;
 let profile = null;     // mon profil (nom, Église, langues, pays, fuseau)
 let slots = [];         // mes disponibilités
 let acct = null;        // les champs de « Mon compte », créés une seule fois (on ne perd pas la saisie)
 let loaded = false;
 let loadFailed = false;
-const drafts = {};   // texte en cours d'écriture, gardé si la page se redessine
+const drafts = {};
+let freshTemShown = new Set();   // témoignages « nouveaux » au moment d'ouvrir « Déjà priées »   // texte en cours d'écriture, gardé si la page se redessine
 
 if (me) {
   document.getElementById("meName").textContent = me.display_name || t("a.m.member");
@@ -27,6 +30,7 @@ if (me) {
     document.querySelectorAll("[data-view]").forEach((x) => (x === b ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current")));
     render();
   }));
+  document.querySelectorAll("[data-share]").forEach((b) => b.addEventListener("click", openShare));
   onLangChange(render);
   renderHeader();
   await load();
@@ -57,6 +61,25 @@ function lastSeen() {
 function markSeen() {
   try { localStorage.setItem(seenKey(), new Date().toISOString()); } catch (e) { /* navigation privée : tant pis */ }
 }
+// Même principe pour les témoignages : la dernière fois que j'ai ouvert « Déjà priées ».
+function temKey() { return "ye-tem-vu-" + me.id; }
+function lastSeenTem() {
+  try { return localStorage.getItem(temKey()) || ""; } catch (e) { return ""; }
+}
+function markSeenTem() {
+  try { localStorage.setItem(temKey(), new Date().toISOString()); } catch (e) { /* tant pis */ }
+}
+
+// Les témoignages publiés sur mes demandes. La base laisse voir les témoignages publiés
+// (pas ceux en attente ni refusés) ; on garde ceux qui concernent une demande qui m'est confiée.
+async function loadTestimonies(ids) {
+  if (!ids.length) return [];
+  const { data, error } = await sb.from("testimonies")
+    .select("id, request_id, body, display_name, published_at")
+    .eq("status", "publie").in("request_id", ids).order("published_at");
+  return error ? [] : data;   // une erreur ici ne doit pas casser la page
+}
+
 // Une observation est « mise à jour » si l'équipe l'a prise en charge ou transmise depuis ma dernière visite.
 function updatedSince(o, seen) {
   const last = o.transmitted_at || o.read_at;
@@ -77,6 +100,7 @@ async function load() {
   if (a.error || o.error) { loadFailed = true; render(); return; }
   assignments = a.data.filter((x) => x.request && x.request.status !== "fermee");
   observations = o.data;
+  testimonies = await loadTestimonies(assignments.map((x) => x.request.id));
   notify = p.error ? true : (p.data?.notify ?? true);   // colonne absente avant la migration 002
   profile = p.error ? null : p.data;                     // null si la migration 004 n'est pas faite
   slots = av.error ? [] : av.data;
@@ -108,6 +132,18 @@ function render() {
   cObs.textContent = fresh.size;
   cObs.hidden = fresh.size === 0 || view === "obs";
   if (view === "obs") markSeen();
+
+  // Pastille sur « Déjà priées » : nouveaux témoignages sur des demandes que j'ai priées.
+  const seenTem = lastSeenTem();
+  const prayedIds = new Set(done.map((a) => a.request.id));
+  const freshTem = new Set(testimonies.filter((x) => prayedIds.has(x.request_id) && x.published_at > seenTem).map((x) => x.id));
+  const cTem = document.getElementById("c-tem");
+  const showTem = freshTem.size > 0 && view !== "done";
+  cTem.textContent = freshTem.size;
+  cTem.title = t("m.tem.badge");
+  cTem.hidden = !showTem;
+  document.getElementById("c-done").hidden = showTem;
+  if (view === "done") { freshTemShown = freshTem; markSeenTem(); }
 
   if (view === "account") { list.replaceChildren(accountView()); return; }
 
@@ -382,6 +418,7 @@ function card(a) {
     h("p", { class: "body", lang: r.lang || null }, r.body),
     translateButton(r.body, r.lang),
     h("div", { class: "tags" }, (r.needs || []).map((n) => h("span", { class: "tag" }, needLabel(n)))),
+    testiBox(r),
     mine.length ? h("div", { class: "obs-list" },
       mine.flatMap((o) => [
         h("span", { class: "hint" }, t("m.yourObs", { when: relDate(o.created_at) }) + (o.status === "transmise" ? t("m.transmittedSuffix") : "")),
@@ -392,6 +429,19 @@ function card(a) {
     h("div", { class: "item-foot" },
       send, prayBtn,
       a.prayed_at ? h("span", { class: "pill ok" }, t("m.prayedOn", { date: fmtDate(a.prayed_at) })) : null));
+}
+
+// « Prière exaucée » : le témoignage publié par la personne pour qui j'ai prié.
+function testiBox(r) {
+  const list = testimonies.filter((x) => x.request_id === r.id);
+  if (!list.length) return null;
+  return h("div", { class: "testi-box" },
+    h("div", { class: "item-head" },
+      h("span", { class: "pill ok" }, t("m.tem.title")),
+      list.some((x) => freshTemShown.has(x.id)) ? h("span", { class: "pill plain new" }, t("m.tem.new")) : null),
+    list.map((x) => [
+      h("p", {}, "« " + x.body + " »"),
+      h("span", { class: "hint" }, (x.display_name ? x.display_name + " · " : "") + relDate(x.published_at))]));
 }
 
 // Les 3 étapes d'une observation : écrite → prise en charge par l'équipe → transmise à la personne.
