@@ -10,6 +10,7 @@
 // =====================================================================
 import { createClient } from "npm:@supabase/supabase-js@2.117.3";
 import { corsHeaders, json, sendEmail } from "../_shared/email.ts";
+import { niveauAal } from "../_shared/aal.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -32,6 +33,8 @@ Deno.serve(async (req) => {
     return json({ ok: false, error: "base de données : " + dbErr.message + " (migration 003 exécutée ?)" }, 500);
   }
   if (!me || me.role !== "admin" || !me.active) return json({ ok: false, error: "réservé à l'admin" }, 403);
+  // Double authentification : l'admin doit avoir saisi son code à 6 chiffres (migration 008).
+  if (niveauAal(token) !== "aal2") return json({ ok: false, error: "double authentification requise : reconnectez-vous avec votre code à 6 chiffres" }, 403);
 
   // 2. Ce qu'il faut envoyer
   let body: { observation_id?: string; subject?: string; message?: string };

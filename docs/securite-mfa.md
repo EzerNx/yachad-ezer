@@ -31,7 +31,15 @@ la fonction `private.is_admin()` n'accepte l'admin que si son jeton est au nivea
 > ⚠️ À faire **seulement après** avoir activé la double authentification (étape 1),
 > sinon l'admin perd ses droits jusqu'à l'activation.
 
-Exercice prévu : écrire cette condition SQL vous-même (voir la séance « MFA, partie 2 »).
+C'est la migration `supabase/migrations/008_mfa_admin.sql` (condition écrite pendant la séance
+du 15 décembre). Les fonctions `send-reply` et `annonce` exigent aussi `aal2`.
+
+À faire, dans cet ordre :
+1. Vérifier que la connexion admin demande bien le code à 6 chiffres.
+2. Exécuter `008_mfa_admin.sql` dans le SQL Editor.
+3. Redéployer les deux fonctions :
+   `npx supabase functions deploy send-reply --no-verify-jwt`
+   `npx supabase functions deploy annonce --no-verify-jwt`
 
 ## Si vous perdez votre téléphone
 

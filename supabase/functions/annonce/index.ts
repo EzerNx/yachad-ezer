@@ -19,6 +19,7 @@
 // =====================================================================
 import { createClient } from "npm:@supabase/supabase-js@2.117.3";
 import { corsHeaders, json, sendEmail } from "../_shared/email.ts";
+import { niveauAal } from "../_shared/aal.ts";
 import { ANNONCE_ID, type Audience, type Langue, langueSite, texte } from "../_shared/annonce-textes.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL") ?? "";
@@ -42,6 +43,8 @@ Deno.serve(async (req) => {
   if (authErr || !user) return json({ ok: false, error: "non connecté : reconnectez-vous" }, 401);
   const { data: me } = await svc.from("profiles").select("role, active").eq("id", user.id).maybeSingle();
   if (!me || me.role !== "admin" || !me.active) return json({ ok: false, error: "réservé à l'admin" }, 403);
+  // Double authentification : l'admin doit avoir saisi son code à 6 chiffres (migration 008).
+  if (niveauAal(token) !== "aal2") return json({ ok: false, error: "double authentification requise : reconnectez-vous avec votre code à 6 chiffres" }, 403);
 
   let body: { mode?: string; confirmation?: string };
   try { body = await req.json(); } catch { return json({ ok: false, error: "bad json" }, 400); }

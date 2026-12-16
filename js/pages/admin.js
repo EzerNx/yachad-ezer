@@ -1,10 +1,14 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=14";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=14";
-import { translateButton } from "../traduire.js?v=14";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=15";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=15";
+import { translateButton } from "../traduire.js?v=15";
 
 const me = await requireRole(["admin"]);
+// Niveau de connexion : sans le code à 6 chiffres (aal1), la base refuse les données
+// de l'admin (migration 008). On l'explique au lieu d'afficher des listes vides.
+const { data: aalInfo } = me ? await sb.auth.mfa.getAuthenticatorAssuranceLevel() : { data: null };
+const sansCode = !!aalInfo && aalInfo.currentLevel !== "aal2";
 
 let tab = "requests";
 let requestFilter = "ouvertes";
@@ -119,7 +123,7 @@ function render() {
   setCount("c-testimonies", state.testimonies.filter((x) => x.status === "en_attente").length, true);
   setCount("c-contact", state.contact.filter((x) => x.status === "nouveau").length, true);
   const view = { requests: viewRequests, observations: viewObservations, members: viewMembers, testimonies: viewTestimonies, contact: viewContact, settings: viewSettings }[tab];
-  panel.replaceChildren(view());
+  panel.replaceChildren(...(sansCode ? [h("p", { class: "notice warn", role: "alert" }, t("a.mfa.required"))] : []), view());
 }
 
 /* ===================== DEMANDES ===================== */
