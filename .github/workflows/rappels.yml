@@ -1,0 +1,31 @@
+# Rappel de prière du jour (catégories personnelles des intercesseurs).
+# Chaque heure, on demande à la fonction « rappel-categories » d'envoyer les
+# rappels dus. La base s'assure qu'une personne n'en reçoit qu'un par jour,
+# dès 7 h dans son fuseau horaire : appeler plus souvent ne crée pas de doublon.
+# Le secret CRON_SECRET doit exister à la fois dans Supabase (secrets des
+# fonctions) et dans GitHub (Settings > Secrets and variables > Actions).
+name: Rappels de prière
+
+on:
+  schedule:
+    - cron: "23 * * * *"   # chaque heure, à la 23e minute
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rappels:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Envoyer les rappels dus
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "Secret CRON_SECRET absent : rien à faire."; exit 0; fi
+          URL=$(grep -oP 'SUPABASE_URL = "\K[^"]+' js/config.js)
+          KEY=$(grep -oP '"\Ksb_publishable_[^"]+' js/config.js)
+          RESULT=$(curl -sS -X POST "$URL/functions/v1/rappel-categories" -H "apikey: $KEY" -H "x-cron-secret: $CRON_SECRET" -H "content-type: application/json" -d '{}')
+          echo "Réponse : $RESULT"
+          echo "$RESULT" | grep -q '"ok":true'

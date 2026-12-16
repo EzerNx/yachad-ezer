@@ -670,3 +670,68 @@ select t.ok((select count(*) from private.category_changes where request_id::tex
   and exists (select 1 from private.category_changes where member_id = '00000000-0000-0000-0000-0000000000b1' and old_value = 'famille' and new_value = 'sante'),
   'Chaque changement est noté : qui, avant, après');
 delete from public.prayer_requests where id::text like '78787878-%';
+
+\echo '== Catégories personnelles et rappel du jour (migration 011) =='
+select t.as('postgres', '', '10.0.0.80');
+-- Paul a supprimé son compte plus haut : un second intercesseur, Tite, pour ces tests.
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000b4', 'int4@test', '{"display_name":"Tite","engagement":"true"}');
+update public.profiles set role = 'intercesseur', active = true where id = '00000000-0000-0000-0000-0000000000b4';
+insert into public.prayer_requests (id, body, age_confirmed, status) values
+  ('79797979-7979-7979-7979-797979797971', 'Priez pour ma famille', true, 'assignee'),
+  ('79797979-7979-7979-7979-797979797972', 'Priez pour mon travail', true, 'assignee');
+insert into public.assignments (id, request_id, member_id) values
+  ('7a7a7a7a-7a7a-7a7a-7a7a-7a7a7a7a7a71', '79797979-7979-7979-7979-797979797971', '00000000-0000-0000-0000-0000000000b1'),
+  ('7a7a7a7a-7a7a-7a7a-7a7a-7a7a7a7a7a72', '79797979-7979-7979-7979-797979797972', '00000000-0000-0000-0000-0000000000b4');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000b1');
+select t.ok(t.w('insert into public.member_categories (id, name, weekdays) values (''7b7b7b7b-7b7b-7b7b-7b7b-7b7b7b7b7b71'', ''Famille'', ''{1,2}'')') = 1,
+  'L''intercesseur crée sa catégorie « Famille » priée le lundi et le mardi');
+select t.ok((select member_id from public.member_categories where id = '7b7b7b7b-7b7b-7b7b-7b7b-7b7b7b7b7b71') = '00000000-0000-0000-0000-0000000000b1',
+  'La catégorie lui appartient automatiquement');
+select t.ok(t.fails('insert into public.member_categories (name, weekdays) values (''Dimanche +1'', ''{8}'')'), 'Un jour qui n''existe pas (8) : refusé');
+select t.ok(t.fails('insert into public.member_categories (name) values (''   '')'), 'Une catégorie sans nom : refusée');
+select t.ok(t.w('insert into public.member_category_items (category_id, assignment_id) values (''7b7b7b7b-7b7b-7b7b-7b7b-7b7b7b7b7b71'', ''7a7a7a7a-7a7a-7a7a-7a7a-7a7a7a7a7a71'')') = 1,
+  'Il range dans sa catégorie une demande qui lui est confiée');
+select t.ok(t.fails('insert into public.member_category_items (category_id, assignment_id) values (''7b7b7b7b-7b7b-7b7b-7b7b-7b7b7b7b7b71'', ''7a7a7a7a-7a7a-7a7a-7a7a-7a7a7a7a7a72'')'),
+  'Il ne peut pas ranger une demande confiée à quelqu''un d''autre');
+select t.ok(t.w('insert into public.member_categories (name) select ''c'' || g from generate_series(1, 29) g') = 29
+  and t.fails('insert into public.member_categories (name) values (''trente-et-une'')'),
+  'Pas plus de 30 catégories par personne');
+delete from public.member_categories where name like 'c%';
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000b4');
+select t.ok(t.n('select * from public.member_categories') = 0 and t.n('select * from public.member_category_items') = 0,
+  'Un autre intercesseur (Tite) ne voit pas les catégories de Ruth');
+select t.ok(t.fails('insert into public.member_categories (member_id, name) values (''00000000-0000-0000-0000-0000000000b1'', ''Piège'')'),
+  'Un autre intercesseur ne peut pas créer une catégorie au nom de Ruth');
+select t.ok(t.w('update public.member_categories set name = ''Piratée''') <= 0 and t.w('delete from public.member_categories') <= 0,
+  'Un autre intercesseur ne peut ni renommer ni supprimer les catégories de Ruth');
+select t.ok(t.fails('insert into public.member_category_items (category_id, assignment_id) values (''7b7b7b7b-7b7b-7b7b-7b7b-7b7b7b7b7b71'', ''7a7a7a7a-7a7a-7a7a-7a7a-7a7a7a7a7a72'')'),
+  'Un autre intercesseur ne peut pas glisser sa demande dans la catégorie de Ruth');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1');
+select t.ok(t.n('select * from public.member_categories') = 0, 'Même l''admin ne voit pas les catégories personnelles');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000b3');
+select t.ok(t.fails('insert into public.member_categories (name) values (''En pause'')'), 'Un intercesseur en pause ne peut pas créer de catégorie');
+select t.as('anon', '', '10.0.0.79');
+select t.ok(t.n('select * from public.member_categories') = -1 and t.n('select * from public.member_category_items') = -1,
+  'Un visiteur n''a aucun accès aux catégories personnelles');
+select t.ok(t.fails('select * from public.claim_due_reminders()'), 'Un visiteur ne peut pas déclencher les rappels');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000b1');
+select t.ok(t.fails('select * from public.claim_due_reminders()'), 'Un intercesseur ne peut pas déclencher les rappels');
+select t.as('service_role');
+-- 4 janvier 2027 = un lundi. 11 h UTC = 6 h à Toronto (trop tôt) ; 13 h UTC = 8 h.
+select t.ok(t.n('select * from public.claim_due_reminders(''2027-01-04 11:00+00'')') = 0, 'Rappel : rien avant 7 h, heure de l''intercesseur');
+select t.ok((select cats from public.claim_due_reminders('2027-01-04 13:00+00') where member = '00000000-0000-0000-0000-0000000000b1')
+  = '[{"name": "Famille", "count": 1}]'::jsonb,
+  'Rappel du lundi matin : « Famille, 1 demande » (le nom et le nombre, jamais le texte)');
+select t.ok(t.n('select * from public.claim_due_reminders(''2027-01-04 20:00+00'')') = 0, 'Le rappel ne part qu''une fois par jour');
+select t.ok(t.n('select * from public.claim_due_reminders(''2027-01-06 13:00+00'')') = 0, 'Pas de rappel le mercredi (jour non choisi)');
+select t.as('postgres');
+update public.prayer_requests set status = 'fermee' where id = '79797979-7979-7979-7979-797979797971';
+select t.as('service_role');
+select t.ok(t.n('select * from public.claim_due_reminders(''2027-01-05 13:00+00'')') = 0, 'Une demande fermée ne compte plus : pas de rappel vide');
+select t.as('postgres');
+delete from public.prayer_requests where id::text like '79797979-%';
+select t.ok(not exists (select 1 from public.member_category_items where assignment_id::text like '7a7a7a7a-%'),
+  'Quand la demande disparaît, elle sort des catégories personnelles');
+delete from public.member_categories where id = '7b7b7b7b-7b7b-7b7b-7b7b-7b7b7b7b7b71';
+delete from private.reminder_sends;

@@ -5,11 +5,13 @@ import { languagePicker, countrySelect, timezoneSelect, availabilityEditor } fro
 import { translateButton } from "../traduire.js?v=17";
 import { openShare } from "../partage.js?v=17";
 import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=17";
+import * as perso from "../mes-categories.js?v=17";
 
 const me = await requireRole(["intercesseur", "admin"]);
 
 let view = "todo";
-let catFilter = "toutes";   // filtre par catégorie commune (« toutes » = pas de filtre)
+let catFilter = "toutes";
+let pcFilter = "toutes";   // filtre par MES catégories : « toutes », « aujourdhui » ou l'id d'une catégorie   // filtre par catégorie commune (« toutes » = pas de filtre)
 let assignments = [];
 let observations = [];
 let testimonies = [];   // témoignages publiés sur MES demandes (prières exaucées)
@@ -110,7 +112,7 @@ async function load() {
   if (a.error || o.error) { loadFailed = true; render(); return; }
   assignments = a.data.filter((x) => x.request && x.request.status !== "fermee");
   observations = o.data;
-  testimonies = await loadTestimonies(assignments.map((x) => x.request.id));
+  [testimonies] = await Promise.all([loadTestimonies(assignments.map((x) => x.request.id)), perso.loadMyCategories()]);
   notify = p.error ? true : (p.data?.notify ?? true);   // colonne absente avant la migration 002
   profile = p.error ? null : p.data;                     // null si la migration 004 n'est pas faite
   slots = av.error ? [] : av.data;
@@ -182,9 +184,15 @@ function render() {
   // Filtre par catégorie (la catégorie choisie peut ne plus exister dans cet onglet : on revient à « toutes »).
   const reqs = all.map((a) => a.request);
   if (catFilter !== "toutes" && !reqs.some((r) => (r.category || "autre") === catFilter)) catFilter = "toutes";
-  const items = catFilter === "toutes" ? all : all.filter((a) => (a.request.category || "autre") === catFilter);
+  if (pcFilter !== "toutes" && pcFilter !== "aujourdhui" && !perso.state.cats.some((c) => c.id === pcFilter)) pcFilter = "toutes";
+  const byCat = catFilter === "toutes" ? all : all.filter((a) => (a.request.category || "autre") === catFilter);
+  const items = perso.applyFilter(byCat, pcFilter);
   const bar = "category" in reqs[0] ? categoryFilter(reqs, catFilter, (v) => { catFilter = v; render(); }) : null;
-  list.replaceChildren(...[bar, ...items.map(card)].filter(Boolean));
+  const myBar = perso.personalBar(byCat, pcFilter, (v) => { pcFilter = v; render(); }, () => perso.openManager(render));
+  const banner = view === "todo" && pcFilter !== "aujourdhui"
+    ? perso.todayBanner(all, () => { pcFilter = "aujourdhui"; catFilter = "toutes"; render(); }) : null;
+  const empty = items.length ? null : h("p", { class: "empty" }, t("pc.emptyFilter"));
+  list.replaceChildren(...[banner, myBar, bar, empty, ...items.map(card)].filter(Boolean));
 }
 
 // ---------- Mon compte ----------
@@ -436,6 +444,7 @@ function card(a) {
       "category" in r ? h("span", { class: "tag cat" }, catLabel(r.category)) : null,
       (r.needs || []).map((n) => h("span", { class: "tag" }, needLabel(n)))),
     "category" in r ? categoryPicker(r, () => render()) : null,
+    perso.cardChips(a, render),
     testiBox(r),
     mine.length ? h("div", { class: "obs-list" },
       mine.flatMap((o) => [

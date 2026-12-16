@@ -33,6 +33,8 @@ export function categoryFilter(items, current, onPick) {
   const present = CATEGORIES.filter((c) => counts[c]);
   if (present.length < 2 && current === "toutes") return null;   // rien à filtrer
   const opts = [["toutes", t("cat.all") + " · " + items.length], ...present.map((c) => [c, catLabel(c) + " · " + counts[c]])];
-  return h("div", { class: "segmented cat-filter", role: "group", "aria-label": t("cat.filter") },
-    opts.map(([v, l]) => h("button", { type: "button", "aria-pressed": String(v === current), onclick: () => onPick(v) }, l)));
+  return h("div", { class: "pc-bar cat-filter" },
+    h("span", { class: "pc-label" }, t("cat.filterLabel")),
+    h("div", { class: "segmented", role: "group", "aria-label": t("cat.filter") },
+      opts.map(([v, l]) => h("button", { type: "button", "aria-pressed": String(v === current), onclick: () => onPick(v) }, l))));
 }
