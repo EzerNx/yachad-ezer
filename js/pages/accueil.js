@@ -135,10 +135,16 @@ $("prayerForm").addEventListener("submit", async (e) => {
       age_confirmed: true,
       lang: langSel.value || lang(),
       follow_hash: followHash,
+      category: $("f-cat").value || "autre",
     };
     let { error } = await sb.from("prayer_requests").insert(row);
     let followUrl = new URL("suivi.html#t=" + token, location.href).href;
     // Si la migration 002 n'est pas encore faite, on envoie sans les nouvelles colonnes.
+    // Si la migration 010 n'est pas encore faite, on envoie sans la catégorie.
+    if (error && error.code === "PGRST204" && /category/.test(error.message || "")) {
+      delete row.category;
+      ({ error } = await sb.from("prayer_requests").insert(row));
+    }
     if (error && error.code === "PGRST204") {
       delete row.lang; delete row.follow_hash; followUrl = null;
       ({ error } = await sb.from("prayer_requests").insert(row));

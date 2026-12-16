@@ -18,7 +18,7 @@ const ASSETS = [
   "js/boot.js?v=17", "js/i18n.js?v=17", "js/app.js?v=17", "js/config.js?v=17", "js/vendor/supabase-2.117.3.js",
   "js/pages/accueil.js?v=17", "js/pages/suivi.js?v=17", "js/pages/connexion.js?v=17", "js/pages/candidature.js?v=17",
   "js/pages/mot-de-passe.js?v=17", "js/pages/contact.js?v=17", "js/pages/comment.js?v=17", "js/pages/membre.js?v=17", "js/pages/admin.js?v=17",
-  "js/profil.js?v=17", "js/traduire.js?v=17", "js/partage.js?v=17",
+  "js/profil.js?v=17", "js/traduire.js?v=17", "js/partage.js?v=17", "js/categories.js?v=17",
   // Les 8 langues supplémentaires : petites, gardées pour l'usage hors ligne
   ...["es", "pt", "sw", "ht", "de", "ru", "zh", "ko"].map((c) => "js/lang/" + c + ".js?v=17"),
   "favicon.svg", "icons/icon-192.png", "icons/icon-512.png",

@@ -2,6 +2,7 @@
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
          t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=17";
 import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=17";
+import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=17";
 import { translateButton } from "../traduire.js?v=17";
 
 const me = await requireRole(["admin"]);
@@ -12,6 +13,7 @@ const sansCode = !!aalInfo && aalInfo.currentLevel !== "aal2";
 
 let tab = "requests";
 let requestFilter = "ouvertes";
+let catFilter = "toutes";   // filtre par catégorie (migration 010)
 let obsFilter = "a-traiter";
 let tstFilter = "en_attente";
 let contactFilter = "open";
@@ -40,12 +42,19 @@ if (me) {
   await loadAll();
 }
 
+// Les demandes. Avant la migration 010, la colonne « category » n'existe pas : on relit sans elle.
+async function loadRequests() {
+  const q = (extra) => sb.from("prayer_requests")
+    .select("id, code, body, needs, wants_contact, status, created_at, expires_at, lang" + extra + ", private:request_private(first_name, contact_method, contact_value), assignments(id, member_id, prayed_at)")
+    .order("created_at", { ascending: false });
+  const r = await q(", category");
+  return r.error ? q("") : r;
+}
+
 async function loadAll() {
   const PROFILE_COLS = "id, display_name, church, motivation, role, active, created_at, approved_at, engagement_at";
   const [r, m0, o, s, tst, av, ct] = await Promise.all([
-    sb.from("prayer_requests")
-      .select("id, code, body, needs, wants_contact, status, created_at, expires_at, lang, private:request_private(first_name, contact_method, contact_value), assignments(id, member_id, prayed_at)")
-      .order("created_at", { ascending: false }),
+    loadRequests(),
     sb.from("profiles").select(PROFILE_COLS + ", languages, country, timezone").order("created_at"),
     sb.from("observations")
       .select("id, body, status, created_at, transmitted_at, member_id, request:prayer_requests(id, code, body, wants_contact, lang, private:request_private(first_name, contact_method, contact_value))")
@@ -143,9 +152,12 @@ function viewRequests() {
     loadAll();
   });
 
-  const list = state.requests.filter((r) =>
+  const byStatus = state.requests.filter((r) =>
     requestFilter === "toutes" ? true :
     requestFilter === "ouvertes" ? r.status !== "fermee" : r.status === requestFilter);
+  const hasCat = state.requests.length && "category" in state.requests[0];
+  if (catFilter !== "toutes" && !byStatus.some((r) => (r.category || "autre") === catFilter)) catFilter = "toutes";
+  const list = catFilter === "toutes" ? byStatus : byStatus.filter((r) => (r.category || "autre") === catFilter);
 
   const waitMsg = unassigned
     ? t(unassigned === 1 ? "a.req.waitOne" : "a.req.waitMany", { n: unassigned })
@@ -162,6 +174,7 @@ function viewRequests() {
       segmented(t("a.f.label"),
         [["ouvertes", t("a.f.open")], ["nouvelle", t("a.f.unassigned")], ["fermee", t("a.f.closed")], ["toutes", t("a.f.all")]],
         requestFilter, (v) => { requestFilter = v; render(); })),
+    hasCat ? categoryFilter(byStatus, catFilter, (v) => { catFilter = v; render(); }) : null,
     h("div", { class: "list" },
       list.length ? list.map(requestCard) : h("p", { class: "empty" }, t("a.req.empty"))));
 }
@@ -214,7 +227,10 @@ function requestCard(r) {
         : h("span", { class: "muted" }, t(r.wants_contact ? "a.missingContact" : "a.noContact"))),
     h("p", { class: "body", lang: r.lang || null }, r.body),
     translateButton(r.body, r.lang),
-    h("div", { class: "tags" }, (r.needs || []).map((n) => h("span", { class: n === "priere" ? "tag" : "tag gold" }, needLabel(n)))),
+    h("div", { class: "tags" },
+      "category" in r ? h("span", { class: "tag cat" }, catLabel(r.category)) : null,
+      (r.needs || []).map((n) => h("span", { class: n === "priere" ? "tag" : "tag gold" }, needLabel(n)))),
+    "category" in r ? categoryPicker(r, () => render()) : null,
     foot);
 }
 

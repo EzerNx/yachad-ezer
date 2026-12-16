@@ -525,3 +525,9 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100
 /* Témoignage reçu sur une demande priée */
 .testi-box { border-left: 3px solid var(--gold); background: var(--gold-soft); border-radius: 10px; padding: 10px 14px; display: grid; gap: 6px; }
 .testi-box p { margin: 0; }
+
+/* Catégories des demandes (migration 010) */
+.tag.cat { background: var(--info-soft); color: var(--ink); font-weight: 600; }
+.cat-pick { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
+.cat-pick select { width: auto; padding: 6px 10px; font-size: .85rem; }
+.cat-filter { margin-bottom: 4px; }
