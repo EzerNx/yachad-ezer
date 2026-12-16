@@ -150,3 +150,18 @@ Pour prévenir tout le monde d'un changement (par exemple la nouvelle adresse ya
 Qui reçoit : intercesseurs et candidats (adresse de compte confirmée), et demandeurs
 dont la demande est ouverte et qui ont demandé une réponse par courriel. Jamais les
 comptes refusés. Le texte est dans `supabase/functions/_shared/annonce-textes.ts`.
+
+## Rappel de prière du jour (catégories personnelles)
+
+Fonction `rappel-categories`, appelée chaque heure par GitHub Actions (`.github/workflows/rappels.yml`).
+Un intercesseur qui a choisi des jours de prière pour ses catégories reçoit, dès 7 h dans son fuseau
+horaire, **un seul** courriel par jour : « Aujourd'hui : Famille (3 demandes) ». Le courriel ne contient
+jamais le texte ni le code d'une demande. La base note chaque envoi (`private.reminder_sends`).
+
+Mise en place (une fois) :
+
+1. Créer un secret aléatoire (par exemple avec Bitwarden, 40 caractères).
+2. Supabase : `npx supabase secrets set CRON_SECRET=<le secret>`
+3. GitHub : Settings > Secrets and variables > Actions > New repository secret, nom `CRON_SECRET`, même valeur.
+4. Déployer : `npx supabase functions deploy rappel-categories --no-verify-jwt`
+5. Tester : onglet Actions > « Rappels de prière » > Run workflow. La réponse doit contenir `"ok":true`.

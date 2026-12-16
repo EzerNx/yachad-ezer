@@ -531,3 +531,18 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100
 .cat-pick { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
 .cat-pick select { width: auto; padding: 6px 10px; font-size: .85rem; }
 .cat-filter { margin-bottom: 4px; }
+
+/* Catégories personnelles de l'intercesseur (migration 011) */
+.pc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.pc-label { font-size: .8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.pc-today { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px;
+  border-radius: 14px; background: var(--gold-soft); border: 1px solid var(--line); }
+.pc-today p { margin: 0; }
+.pc-chips, .pc-days { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chip-btn { all: unset; cursor: pointer; padding: 5px 12px; border-radius: 999px; font-size: .82rem; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.chip-btn[aria-pressed="true"] { background: var(--seg-on-bg); color: var(--seg-on-ink); border-color: transparent; }
+.chip-btn:focus-visible { outline: 2px solid var(--gold); }
+.chip-btn:disabled { opacity: .6; }
+.pc-dialog { width: min(600px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow-y: auto; }
+.pc-row { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
+.pc-new { background: var(--field); }
