@@ -22,8 +22,8 @@ const stripComments = (code) => code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(
 
 const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const p = join(dir, f);
-  // outils/ : programmes pour l'équipe (ex. la vidéo), pas des pages du site
-  if (f.startsWith(".") || f === "node_modules" || f === "tests" || f === "supabase" || f === "outils") return [];
+  // outils/ et cloudflare/ : programmes pour l'équipe (vidéo, courriels reçus), pas des pages du site
+  if (f.startsWith(".") || f === "node_modules" || f === "tests" || f === "supabase" || f === "outils" || f === "cloudflare") return [];
   return statSync(p).isDirectory() ? walk(p) : [p];
 });
 const files = walk(root);

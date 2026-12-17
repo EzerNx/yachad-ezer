@@ -1,0 +1,12 @@
+# Cloudflare Email Worker « courriel-entrant » (voir docs/courriels.md)
+# Déployer depuis ce dossier : npx wrangler deploy
+name = "courriel-entrant"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+SUPABASE_FUNCTION_URL = "https://kklvokzhptyogutwakol.supabase.co/functions/v1/courriel-entrant"
+
+# Secrets (jamais ici) :
+#   npx wrangler secret put FORWARD_TO       -> l'adresse Gmail du projet
+#   npx wrangler secret put INBOUND_SECRET   -> le même secret que dans Supabase

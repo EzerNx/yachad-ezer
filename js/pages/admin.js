@@ -1,9 +1,9 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=19";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=19";
-import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=19";
-import { translateButton } from "../traduire.js?v=19";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=20";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=20";
+import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=20";
+import { translateButton } from "../traduire.js?v=20";
 
 const me = await requireRole(["admin"]);
 // Niveau de connexion : sans le code à 6 chiffres (aal1), la base refuse les données
@@ -17,6 +17,8 @@ let catFilter = "toutes";   // filtre par catégorie (migration 010)
 let obsFilter = "a-traiter";
 let tstFilter = "en_attente";
 let contactFilter = "open";
+let inboxSource = "form";   // onglet Messages : « form » (formulaire du site) ou « mail » (courriels reçus)
+const mailDrafts = {};     // réponses en cours aux courriels reçus
 const loadingLangs = new Set();   // langues de réponse en cours de chargement
 let loaded = false;
 let loadFailed = false;
@@ -54,7 +56,7 @@ async function loadRequests() {
 
 async function loadAll() {
   const PROFILE_COLS = "id, display_name, church, motivation, role, active, created_at, approved_at, engagement_at";
-  const [r, m0, o, s, tst, av, ct, cat, vs] = await Promise.all([
+  const [r, m0, o, s, tst, av, ct, cat, vs, ib] = await Promise.all([
     loadRequests(),
     sb.from("profiles").select(PROFILE_COLS + ", languages, country, timezone").order("created_at"),
     sb.from("observations")
@@ -68,6 +70,9 @@ async function loadAll() {
     sb.from("contact_messages").select("id, kind, body, email, page, tech, lang, member_id, status, created_at").order("created_at", { ascending: false }),
     sb.from("prayer_requests").select("id, category"),   // colonne ajoutée par la migration 010 : peut manquer
     sb.from("daily_verses").select("id, verse_date, lang, body, reference").order("verse_date", { ascending: false }).limit(60),
+    sb.from("inbound_emails")
+      .select("id, mailbox, from_email, from_name, subject, body, has_attachments, status, received_at, replies:inbound_replies(id, body, sent_at)")
+      .order("received_at", { ascending: false }).limit(200),
   ]);
   // Avant la migration 004, les colonnes langues/pays/fuseau n'existent pas : on relit sans elles
   const m = m0.error ? await sb.from("profiles").select(PROFILE_COLS).order("created_at") : m0;
@@ -84,6 +89,8 @@ async function loadAll() {
   state.categories = cat.error ? null : new Map(cat.data.map((x) => [x.id, x.category]));   // null avant la migration 010
   state.verses = vs.error ? [] : vs.data;              // table absente avant la migration 013
   state.versesMissing = !!vs.error;
+  state.inbox = ib.error ? [] : ib.data;               // table absente avant la migration 014
+  state.inboxMissing = !!ib.error;
   loaded = true;
   loadFailed = false;
   render();
@@ -136,7 +143,8 @@ function render() {
   setCount("c-observations", state.observations.filter((o) => o.status === "nouvelle").length, true);
   setCount("c-members", state.members.filter((m) => m.role === "candidat").length, true);
   setCount("c-testimonies", state.testimonies.filter((x) => x.status === "en_attente").length, true);
-  setCount("c-contact", state.contact.filter((x) => x.status === "nouveau").length, true);
+  setCount("c-contact", state.contact.filter((x) => x.status === "nouveau").length
+    + (state.inbox || []).filter((x) => x.status === "nouveau").length, true);
   const view = { requests: viewRequests, observations: viewObservations, members: viewMembers, testimonies: viewTestimonies, contact: viewContact, stats: viewStats, settings: viewSettings }[tab];
   panel.replaceChildren(...(sansCode ? [h("p", { class: "notice warn", role: "alert" }, t("a.mfa.required"))] : []), view());
 }
@@ -544,12 +552,85 @@ function viewContact() {
         x.status !== "traite" ? btn("a.ct.done", "traite", "btn btn-primary btn-sm") : btn("a.ct.reopen", "en_cours"),
         h("span", { class: "spacer" }), del));
   };
+  const newMail = (state.inbox || []).filter((x) => x.status === "nouveau").length;
+  const newForm = state.contact.filter((x) => x.status === "nouveau").length;
+  const source = segmented(t("a.ct.source"), [
+    ["form", t("a.ct.src.form") + (newForm ? " · " + newForm : "")],
+    ["mail", t("a.ct.src.mail") + (newMail ? " · " + newMail : "")],
+  ], inboxSource, (v) => { inboxSource = v; render(); });
+  if (inboxSource === "mail") return h("div", { class: "stack", style: "gap:24px" }, pageHead(t("a.ct.title"), t("a.ct.sub")), source, viewInbox());
   return h("div", { class: "stack", style: "gap:24px" },
     pageHead(t("a.ct.title"), t("a.ct.sub")),
+    source,
     state.contactMissing ? h("p", { class: "err" }, t("a.ct.migration")) : null,
     h("div", { class: "toolbar" },
       segmented(t("a.nav.contact"), [["open", t("a.ct.open")], ["all", t("a.ct.all")]], contactFilter, (v) => { contactFilter = v; render(); })),
     h("div", { class: "list" }, list.length ? list.map(card) : h("p", { class: "empty" }, t("a.ct.empty"))));
+}
+
+/* ----- Courriels reçus sur contact@ et equipe@ (migration 014) ----- */
+// Le texte arrive par le programme Cloudflare « courriel-entrant » ; une copie reste dans Gmail.
+// La réponse part de la même adresse, par la fonction « repondre-courriel ».
+let mailFilter = "open";
+function viewInbox() {
+  if (state.inboxMissing) return h("p", { class: "err" }, t("a.mail.migration"));
+  const list = state.inbox.filter((x) =>
+    mailFilter === "all" ? true : mailFilter === "spam" ? x.status === "pourriel" : !["archive", "pourriel"].includes(x.status));
+  const setStatus = (x, status) => act(sb.from("inbound_emails").update({ status }).eq("id", x.id), "a.ct.saved");
+  const pill = { nouveau: "pill new", lu: "pill", repondu: "pill ok", archive: "pill plain", pourriel: "pill plain" };
+
+  const card = (x) => {
+    const from = x.mailbox + "@yachadezer.com";
+    const ta = h("textarea", { id: "mail-" + x.id, rows: "5", maxlength: "8000", placeholder: t("a.mail.ph") });
+    ta.value = mailDrafts[x.id] ?? "";
+    ta.addEventListener("input", () => { mailDrafts[x.id] = ta.value; });
+    const send = h("button", { class: "btn btn-primary btn-sm", type: "button" }, t("a.mail.send", { from }));
+    send.addEventListener("click", async () => {
+      const message = ta.value.trim();
+      if (message.length < 2) { toast(t("a.mail.empty.msg")); return; }
+      send.disabled = true;
+      const { data, error } = await sb.functions.invoke("repondre-courriel", { body: { email_id: x.id, message } });
+      send.disabled = false;
+      let msg = data && data.error;
+      if (error && !msg) { try { msg = (await error.context.json()).error; } catch (e) { msg = error.message; } }
+      if (error || !data || !data.ok) { toast(t("a.mail.err", { msg: msg || "?" })); return; }
+      delete mailDrafts[x.id];
+      toast(t("a.mail.sent", { from }));
+      await loadAll();
+    });
+    const btn = (key, status) => {
+      const b = h("button", { class: "btn btn-ghost btn-sm", type: "button" }, t(key));
+      b.addEventListener("click", () => setStatus(x, status));
+      return b;
+    };
+    return h("article", { class: "item" },
+      h("div", { class: "item-head" },
+        h("span", { class: pill[x.status] || "pill" }, t("a.mail.st." + x.status)),
+        h("span", { class: "tag" }, from),
+        x.has_attachments ? h("span", { class: "pill plain" }, t("a.mail.attach")) : null,
+        h("span", { class: "meta" }, relDate(x.received_at))),
+      h("p", {}, h("b", {}, x.from_name ? x.from_name + " · " : ""), h("span", { class: "email" }, x.from_email)),
+      h("p", { class: "mail-subject" }, x.subject || t("a.mail.nosubject")),
+      h("p", { class: "body mail-body" }, x.body || t("a.mail.nobody")),
+      (x.replies || []).length ? h("div", { class: "obs-list" },
+        [...x.replies].sort((a, b) => a.sent_at.localeCompare(b.sent_at)).map((r) =>
+          h("div", { class: "testi-box" },
+            h("span", { class: "hint" }, t("a.mail.replied", { from, when: relDate(r.sent_at) })),
+            h("p", { class: "mail-body" }, r.body)))) : null,
+      x.status === "pourriel" ? null : h("div", { class: "field" },
+        h("label", { for: "mail-" + x.id }, t("a.mail.reply", { to: x.from_email })), ta),
+      h("div", { class: "item-foot" },
+        x.status === "pourriel" ? null : send,
+        x.status === "nouveau" ? btn("a.mail.read", "lu") : null,
+        x.status === "archive" || x.status === "pourriel" ? btn("a.ct.reopen", "lu") : btn("a.mail.archive", "archive"),
+        h("span", { class: "spacer" }),
+        x.status === "pourriel" ? null : btn("a.mail.spam", "pourriel")));
+  };
+  return h("div", { class: "stack", style: "gap:16px" },
+    h("p", { class: "muted" }, t("a.mail.sub")),
+    h("div", { class: "toolbar" },
+      segmented(t("a.ct.src.mail"), [["open", t("a.ct.open")], ["spam", t("a.mail.f.spam")], ["all", t("a.ct.all")]], mailFilter, (v) => { mailFilter = v; render(); })),
+    h("div", { class: "list" }, list.length ? list.map(card) : h("p", { class: "empty" }, t("a.mail.empty"))));
 }
 
 /* ===================== STATISTIQUES ===================== */

@@ -2,9 +2,16 @@
 // Les secrets sont lus dans l'environnement de la fonction, JAMAIS dans le code :
 //   supabase secrets set BREVO_API_KEY=... SENDER_EMAIL=... SENDER_NAME="Yachad Ezer"
 
-export async function sendEmail(to: string, subject: string, text: string): Promise<void> {
+// Options d'envoi (facultatives) :
+//   fromEmail : une autre adresse du domaine (ex. contact@yachadezer.com) ;
+//   headers   : en-têtes de conversation (In-Reply-To, References) pour qu'une
+//               réponse s'affiche à la suite du courriel reçu ;
+//   maxLength : longueur maximale du texte (5000 par défaut).
+export type SendOptions = { fromEmail?: string; headers?: Record<string, string>; maxLength?: number };
+
+export async function sendEmail(to: string, subject: string, text: string, opts: SendOptions = {}): Promise<void> {
   const apiKey = Deno.env.get("BREVO_API_KEY");
-  const senderEmail = Deno.env.get("SENDER_EMAIL");
+  const senderEmail = opts.fromEmail ?? Deno.env.get("SENDER_EMAIL");
   const senderName = Deno.env.get("SENDER_NAME") ?? "Yachad Ezer";
   if (!apiKey || !senderEmail) throw new Error("BREVO_API_KEY ou SENDER_EMAIL manquant");
 
@@ -15,7 +22,8 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
       sender: { email: senderEmail, name: senderName },
       to: [{ email: to }],
       subject: subject.slice(0, 200),
-      textContent: text.slice(0, 5000),
+      textContent: text.slice(0, opts.maxLength ?? 5000),
+      ...(opts.headers ? { headers: opts.headers } : {}),
     }),
   });
   if (!res.ok) {

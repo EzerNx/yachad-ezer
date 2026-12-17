@@ -2,3 +2,6 @@
 
 # Fichiers temporaires de la CLI Supabase (propres à chaque ordinateur)
 supabase/.temp/
+
+# Dépendances installées par npm (jamais dans le dépôt)
+node_modules/

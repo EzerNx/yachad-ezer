@@ -1,7 +1,7 @@
 // Script de la page index.html (page publique)
 import { sb, configured, showConfigWarning, t, lang, onLangChange, h, relDate,
-         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=19";
-import { setupInstall } from "../installer.js?v=19";
+         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=20";
+import { setupInstall } from "../installer.js?v=20";
 
 const $ = (id) => document.getElementById(id);
 const loadedAt = Date.now();
