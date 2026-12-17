@@ -165,3 +165,51 @@ Mise en place (une fois) :
 3. GitHub : Settings > Secrets and variables > Actions > New repository secret, nom `CRON_SECRET`, même valeur.
 4. Déployer : `npx supabase functions deploy rappel-categories --no-verify-jwt`
 5. Tester : onglet Actions > « Rappels de prière » > Run workflow. La réponse doit contenir `"ok":true`.
+
+## Courriels reçus sur contact@ et equipe@ dans le portail admin
+
+Un courriel écrit à contact@yachadezer.com ou equipe@yachadezer.com :
+
+1. arrive chez Cloudflare (Email Routing), qui le passe au programme **courriel-entrant**
+   (dossier `cloudflare/courriel-entrant`, un *Email Worker*) ;
+2. le programme en envoie **une copie vers Gmail** (filet de sécurité), puis dépose le texte dans
+   Supabase par la fonction `courriel-entrant` (avec le secret `INBOUND_SECRET`) ;
+3. l'admin le lit dans **Messages > Courriels reçus** et répond : la fonction `repondre-courriel`
+   envoie la réponse par Brevo **depuis la même adresse**, dans la même conversation.
+
+Seul le texte est gardé (pas de HTML, pas de pièce jointe : elles restent dans Gmail).
+Les courriels et leurs réponses sont effacés 12 mois après réception (Loi 25).
+
+### Mise en place (une fois, environ 30 minutes)
+
+1. **Base** : exécuter `supabase/migrations/014_courriels_entrants.sql` dans SQL Editor.
+2. **Secret** : créer dans Bitwarden un secret de 40 lettres et chiffres, « Yachad Ezer – INBOUND_SECRET ».
+3. **Supabase** : Edge Functions > Secrets > `INBOUND_SECRET` = ce secret. Puis déployer :
+   ```
+   npx supabase functions deploy courriel-entrant --no-verify-jwt
+   npx supabase functions deploy repondre-courriel --no-verify-jwt
+   ```
+4. **Cloudflare, le programme** (depuis le dossier du projet) :
+   ```
+   cd cloudflare/courriel-entrant
+   npm ci
+   npx wrangler login
+   npx wrangler secret put INBOUND_SECRET     (coller le même secret)
+   npx wrangler secret put FORWARD_TO         (l'adresse Gmail du projet, déjà vérifiée dans Email Routing)
+   npx wrangler deploy
+   ```
+   La première commande `wrangler secret put` peut proposer de créer le Worker : répondre oui.
+5. **Cloudflare, les règles** : Email > Email Routing > Routing rules. Pour contact@ puis equipe@ :
+   **Edit**, action **Send to a Worker**, Worker **courriel-entrant**, **Save**.
+6. **Test** : depuis une adresse personnelle, écrire à contact@yachadezer.com. Le courriel doit
+   arriver dans Gmail **et** dans Messages > Courriels reçus. Répondre depuis le portail : la réponse
+   doit arriver de « Yachad Ezer <contact@yachadezer.com> », à la suite du courriel envoyé.
+
+### En cas de problème
+
+- Rien dans le portail mais bien dans Gmail : Cloudflare > Workers & Pages > courriel-entrant > Logs
+  (« Supabase a refusé le dépôt : 403 » = les deux `INBOUND_SECRET` diffèrent).
+- Rien nulle part : vérifier que la règle de Email Routing pointe vers le Worker et que la copie
+  vers Gmail est bien l'adresse vérifiée (`FORWARD_TO`).
+- Pour revenir en arrière à tout moment : remettre l'action des règles sur **Send to an email**
+  (Gmail). Le portail n'a alors simplement plus de nouveaux courriels.

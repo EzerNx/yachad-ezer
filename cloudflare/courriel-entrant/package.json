@@ -1,0 +1,13 @@
+{
+  "name": "courriel-entrant",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Email Worker : copie vers Gmail + dépôt dans Supabase des courriels reçus sur contact@ et equipe@yachadezer.com",
+  "scripts": {
+    "test": "node test.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "postal-mime": "^2.4.0"
+  }
+}

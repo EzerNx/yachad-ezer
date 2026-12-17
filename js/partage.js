@@ -1,7 +1,7 @@
 // Bouton « Partager le site » de l'espace intercesseur.
 // On partage UNIQUEMENT le lien du site, jamais une demande : les demandes sont confidentielles.
 // Les messages sont prêts dans les 10 langues du site ; l'intercesseur peut les modifier avant d'envoyer.
-import { h, t, lang, toast } from "./app.js?v=19";
+import { h, t, lang, toast } from "./app.js?v=20";
 
 // Deux messages par langue : un court (statut), un plus personnel (à un proche).
 const MESSAGES = {

@@ -779,3 +779,43 @@ select t.ok(t.fails('insert into public.daily_verses (verse_date, lang, body, re
   'Une langue inconnue : refusée par la base');
 select t.as('postgres');
 delete from public.daily_verses;
+
+\echo '== Courriels reçus sur contact@ et equipe@ (migration 014) =='
+select t.as('service_role');
+select t.ok(t.w('insert into public.inbound_emails (id, mailbox, from_email, from_name, subject, body, message_id) values (''7c7c7c7c-7c7c-7c7c-7c7c-7c7c7c7c7c71'', ''contact'', ''marie@example.com'', ''Marie'', ''Question'', ''Bonjour, comment devenir intercesseur ?'', ''<abc@example.com>'')') = 1,
+  'La fonction serveur dépose un courriel reçu');
+select t.ok(t.fails('insert into public.inbound_emails (mailbox, from_email, message_id) values (''contact'', ''marie@example.com'', ''<abc@example.com>'')'),
+  'Le même courriel livré deux fois n''est gardé qu''une fois');
+select t.ok(t.fails('insert into public.inbound_emails (mailbox, from_email) values (''admin'', ''x@example.com'')'),
+  'Seules les boîtes contact et equipe existent');
+select t.ok(t.w('insert into public.inbound_replies (email_id, body) values (''7c7c7c7c-7c7c-7c7c-7c7c-7c7c7c7c7c71'', ''Merci Marie, voici comment faire.'')') = 1,
+  'La fonction serveur enregistre la réponse envoyée');
+select t.as('anon', '', '10.0.0.81');
+select t.ok(t.n('select * from public.inbound_emails') = -1 and t.n('select * from public.inbound_replies') = -1,
+  'Un visiteur n''a aucun accès aux courriels reçus');
+select t.ok(t.fails('insert into public.inbound_emails (mailbox, from_email) values (''contact'', ''pirate@example.com'')'),
+  'Un visiteur ne peut pas déposer de faux courriel');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000b1');
+select t.ok(t.n('select * from public.inbound_emails') = 0 and t.n('select * from public.inbound_replies') = 0,
+  'Un intercesseur ne voit pas les courriels reçus');
+select t.ok(t.w('update public.inbound_emails set status = ''archive''') <= 0, 'Un intercesseur ne peut pas les classer');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1', '10.0.0.1', 'aal1');
+select t.ok(t.n('select * from public.inbound_emails') = 0, 'L''admin sans son code à 6 chiffres ne voit rien');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1');
+select t.ok(t.n('select * from public.inbound_emails') = 1 and t.n('select * from public.inbound_replies') = 1,
+  'L''admin avec son code voit le courriel et la réponse');
+select t.ok(t.w('update public.inbound_emails set status = ''lu'' where id = ''7c7c7c7c-7c7c-7c7c-7c7c-7c7c7c7c7c71''') = 1,
+  'L''admin marque le courriel comme lu');
+select t.ok(t.fails('update public.inbound_emails set body = ''modifié'' where id = ''7c7c7c7c-7c7c-7c7c-7c7c-7c7c7c7c7c71'''),
+  'L''admin ne peut pas réécrire un courriel reçu (seulement son statut)');
+select t.ok(t.fails('insert into public.inbound_emails (mailbox, from_email) values (''contact'', ''faux@example.com'')')
+  and t.fails('insert into public.inbound_replies (email_id, body) values (''7c7c7c7c-7c7c-7c7c-7c7c-7c7c7c7c7c71'', ''faux'')'),
+  'L''admin ne crée ni courriel ni réponse à la main (seulement par les fonctions)');
+select t.as('postgres');
+insert into public.inbound_emails (id, mailbox, from_email, received_at)
+  values ('7c7c7c7c-7c7c-7c7c-7c7c-7c7c7c7c7c72', 'equipe', 'ancien@example.com', now() - interval '13 months');
+insert into public.inbound_emails (mailbox, from_email, body) values ('equipe', 'nouveau@example.com', 'Bonjour');
+select t.ok(not exists (select 1 from public.inbound_emails where id = '7c7c7c7c-7c7c-7c7c-7c7c-7c7c7c7c7c72')
+  and exists (select 1 from public.inbound_emails where id = '7c7c7c7c-7c7c-7c7c-7c7c-7c7c7c7c7c71'),
+  'Loi 25 : un courriel de plus de 12 mois est effacé, les récents restent');
+delete from public.inbound_emails;

@@ -651,3 +651,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100
 .install-btn { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .install-btn:focus-visible { outline: 2px solid var(--gold); }
 .install-hint { margin: 10px 0 0; font-size: .88rem; }
+
+/* Courriels reçus (admin, migration 014) */
+.mail-subject { font-weight: 600; margin: 0; }
+.mail-body { white-space: pre-wrap; overflow-wrap: anywhere; }

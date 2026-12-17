@@ -725,6 +725,31 @@
     "a.ct.reply": ["Répondre à", "Reply to"],
     "a.ct.noemail": ["Pas de courriel : réponse impossible", "No email: no reply possible"],
     "a.ct.member": ["Écrit par l’intercesseur {name}", "Written by intercessor {name}"],
+    "a.ct.source": ["Provenance", "Source"],
+    "a.ct.src.form": ["Formulaire du site", "Site form"],
+    "a.ct.src.mail": ["Courriels reçus", "Received emails"],
+    "a.mail.sub": ["Les courriels écrits à contact@ et equipe@yachadezer.com. Une copie reste aussi dans Gmail. Votre réponse part de la même adresse. Effacés automatiquement après 12 mois.", "Emails written to contact@ and equipe@yachadezer.com. A copy also stays in Gmail. Your reply is sent from the same address. Deleted automatically after 12 months."],
+    "a.mail.migration": ["Les courriels reçus ne sont pas encore activés : exécutez supabase/migrations/014_courriels_entrants.sql, puis suivez docs/courriels.md.", "Received emails are not enabled yet: run supabase/migrations/014_courriels_entrants.sql, then follow docs/courriels.md."],
+    "a.mail.empty": ["Aucun courriel ici.", "No emails here."],
+    "a.mail.f.spam": ["Pourriels", "Spam"],
+    "a.mail.st.nouveau": ["Nouveau", "New"],
+    "a.mail.st.lu": ["Lu", "Read"],
+    "a.mail.st.repondu": ["Répondu", "Replied"],
+    "a.mail.st.archive": ["Archivé", "Archived"],
+    "a.mail.st.pourriel": ["Pourriel", "Spam"],
+    "a.mail.attach": ["Pièce jointe : voir Gmail", "Attachment: see Gmail"],
+    "a.mail.nosubject": ["(sans sujet)", "(no subject)"],
+    "a.mail.nobody": ["(courriel sans texte : voir Gmail)", "(no text: see Gmail)"],
+    "a.mail.reply": ["Votre réponse à {to}", "Your reply to {to}"],
+    "a.mail.ph": ["Bonjour…", "Hello…"],
+    "a.mail.send": ["Envoyer depuis {from}", "Send from {from}"],
+    "a.mail.sent": ["Réponse envoyée depuis {from}.", "Reply sent from {from}."],
+    "a.mail.err": ["Envoi impossible : {msg}", "Couldn’t send: {msg}"],
+    "a.mail.empty.msg": ["Écrivez une réponse.", "Write a reply."],
+    "a.mail.replied": ["Réponse envoyée depuis {from} · {when}", "Reply sent from {from} · {when}"],
+    "a.mail.read": ["Marquer comme lu", "Mark as read"],
+    "a.mail.archive": ["Archiver", "Archive"],
+    "a.mail.spam": ["Pourriel", "Spam"],
     "a.ct.copy": ["Copier le courriel", "Copy the email"],
     "a.ct.copied": ["Courriel copié.", "Email copied."],
     "a.ct.saved": ["Statut mis à jour.", "Status updated."],
@@ -749,7 +774,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "19";
+  var VERSION = "20";
 
   function pick(code) {
     if (code && LANGS[code]) return code;

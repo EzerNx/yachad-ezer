@@ -133,6 +133,8 @@ console.log("== Site web ==");
     ok((hd.get("x-content-type-options") || "") === "nosniff", "en-tête : X-Content-Type-Options nosniff");
     const dev = await fetch(SITE + "supabase/schema.sql", { redirect: "manual" });
     ok(dev.status !== 200, `les dossiers de travail ne sont pas servis (HTTP ${dev.status})`);
+    const worker = await fetch(SITE + "cloudflare/courriel-entrant/wrangler.toml", { redirect: "manual" });
+    ok(worker.status !== 200, `le programme des courriels reçus n'est pas servi (HTTP ${worker.status})`);
   }
 }
 
