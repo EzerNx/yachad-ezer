@@ -77,7 +77,7 @@ function dessiner() {
 
   // Étincelles qui montent (positions fixes : la vidéo est identique à chaque génération)
   const sparks = document.getElementById("sparks");
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; sparks && i < 26; i++) {
     const s = document.createElement("i");
     s.className = "spark";
     s.style.left = 60 + ((i * 397) % 960) + "px";
@@ -89,6 +89,7 @@ function dessiner() {
 
   // La foule : visible au début, discrète pendant les écrans, revient à la fin
   const foule = document.getElementById("praise");
+  if (!foule) return;   // certaines vidéos n'ont pas la foule
   [120, 300, 480, 660, 840, 1000].forEach((x, i) => foule.append(personne(x, 470, 1.9, true, -i * 0.7)));
   [40, 220, 400, 580, 760, 940, 1080].forEach((x, i) => foule.append(personne(x, 540, 2.5, false, -i * 0.45)));
   foule.animate(

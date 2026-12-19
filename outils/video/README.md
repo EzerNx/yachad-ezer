@@ -79,3 +79,23 @@ Pour vérifier le minutage **avant** d'enregistrer : `--voix-auto` lit les phras
 robotique de test (demande `espeak-ng`). Ne publie jamais cette version.
 
 Les sous-titres (`.srt` pour les réseaux sociaux, `.vtt` pour le site) sont écrits à partir de la même liste.
+
+## Série réseaux sociaux (décembre 2026)
+
+Scripts : document « Scripts vidéo pour les réseaux sociaux (pour Astra) ».
+
+| Vidéo | Scène | Textes | Commande |
+| --- | --- | --- | --- |
+| 01 « Tu n'as pas à le porter seul » (30 s) | `scene-porter.html` + `porter.css` + `porter.js` | `contenu/fr.porter.json` | `node generer.mjs --video porter --musique musique/piano-re-doux.m4a` |
+
+Les sous-titres sont incrustés dans l'image (tirés de `voix`), car la plupart des gens regardent sans le son.
+
+### La musique au piano
+
+`musique/piano.py` fabrique un piano doux à partir d'accords, sans échantillon à télécharger :
+
+```
+python3 musique/piano.py musique/ma-musique.wav 30 "D:Bm:G:A" 64
+```
+
+Arguments : fichier de sortie, durée en secondes, accords séparés par « : » (lettre, `#` ou `b`, `m` pour mineur), tempo.

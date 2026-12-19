@@ -1,0 +1,27 @@
+/* Vidéo réseaux 01 « Tu n'as pas à le porter seul » : illustrations propres à cette vidéo. */
+.illu { width: 900px; height: auto; margin-top: 40px; overflow: visible; }
+.scene h1 { font-size: 96px; }
+
+/* Chambre la nuit */
+.room-glow { animation: glowPulse 2.4s ease-in-out infinite alternate both; }
+@keyframes glowPulse { from { opacity: .55 } to { opacity: .9 } }
+
+/* Téléphone tenu dans les mains */
+.screen-gold { opacity: 0; animation: sIn 1.6s ease calc((var(--s) + var(--d, 0)) * 1s) both; }
+.phone-flame { transform-origin: 300px 520px; animation: pop .7s cubic-bezier(.3,1.6,.5,1) calc((var(--s) + var(--d, 0)) * 1s) both; }
+
+/* Ville : bougies qui s'allument */
+.win { fill: #1B2350; }
+.candle { opacity: 0; animation: candleOn .8s ease calc((var(--s) + var(--d, 0)) * 1s) both; }
+@keyframes candleOn { from { opacity: 0; transform: scale(.4) } to { opacity: 1; transform: none } }
+.candle .halo { fill: url(#halo); }
+.candle .fl { fill: #FFD98F; transform-box: fill-box; transform-origin: 50% 100%; animation: flick 1.3s ease-in-out infinite alternate; }
+
+/* Aube : la tête se relève */
+.head-up { transform-box: fill-box; transform-origin: 50% 100%; animation: headUp 1.6s cubic-bezier(.3,.8,.3,1) calc((var(--s) + var(--d, 0)) * 1s) both; }
+@keyframes headUp { from { transform: translate(0, 26px) rotate(18deg) } to { transform: none } }
+
+/* Sous-titres de la voix off (zone sûre TikTok) */
+.caption { position: absolute; left: 90px; right: 90px; top: 1500px; text-align: center; }
+.caption span { display: inline; font-size: 42px; line-height: 1.5; font-weight: 600; color: #fff; background: rgba(10,15,36,.72);
+  box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 6px 18px; border-radius: 12px; }

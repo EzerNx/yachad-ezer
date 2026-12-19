@@ -1,0 +1,55 @@
+{
+  "langue": "fr",
+  "s1": {
+    "titre": "Tu portes quelque chose de {lourd} ?"
+  },
+  "s3": {
+    "titre": "Confie-le, {sans donner ton nom}",
+    "champ": "Ta demande de prière",
+    "texte1": "Priez pour ma famille,",
+    "texte2": "s'il vous plaît…",
+    "bouton": "Envoyer"
+  },
+  "s4": {
+    "titre": "Des intercesseurs {prient pour toi}"
+  },
+  "s5": {
+    "titre": "Tu n'es {pas seul}"
+  },
+  "fin": {
+    "lien": "yachadezer.com",
+    "ligne": "Confidentiel · Gratuit · 10 langues"
+  },
+  "voix": [
+    {
+      "t": 0.4,
+      "fin": 3.0,
+      "texte": "Tu portes quelque chose de lourd ?"
+    },
+    {
+      "t": 3.3,
+      "fin": 8.8,
+      "texte": "Une inquiétude, une maladie, une famille qui se déchire…"
+    },
+    {
+      "t": 9.2,
+      "fin": 14.8,
+      "texte": "Sur Yachad Ezer, tu peux confier ta demande de prière, sans donner ton nom."
+    },
+    {
+      "t": 15.2,
+      "fin": 22.6,
+      "texte": "Quelque part, des intercesseurs reçoivent ta demande et prient pour toi."
+    },
+    {
+      "t": 23.1,
+      "fin": 26.8,
+      "texte": "Tu n'as pas à le porter seul."
+    },
+    {
+      "t": 27.2,
+      "fin": 29.8,
+      "texte": "yachadezer.com"
+    }
+  ]
+}

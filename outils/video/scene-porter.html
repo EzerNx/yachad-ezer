@@ -1,0 +1,143 @@
+<!doctype html>
+<!--
+  Série réseaux sociaux · vidéo 01 « Tu n'as pas à le porter seul » (30 s).
+  Script : document « Scripts vidéo pour les réseaux sociaux (pour Astra) », vidéo 1.
+  Même moteur que scene.html : textes dans contenu/<langue>.porter.json,
+  --s / --e = début et fin d'une scène (secondes), --d = retard d'un élément dans sa scène.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Yachad Ezer · réseaux 01</title>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="porter.css">
+</head>
+<body data-duree="30" data-apercu="1.8 6 11.5 13.8 18 22 25.5 29">
+<div class="sky"></div>
+<div class="dawn"></div>
+<div id="sparks"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="halo"><stop offset="0" stop-color="#FFD98F" stop-opacity=".95"/><stop offset=".35" stop-color="#E9A94F" stop-opacity=".45"/><stop offset="1" stop-color="#E9A94F" stop-opacity="0"/></radialGradient>
+    <radialGradient id="blue"><stop offset="0" stop-color="#7FA8FF" stop-opacity=".75"/><stop offset="1" stop-color="#7FA8FF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gold"><stop offset="0" stop-color="#FFE3A3" stop-opacity=".95"/><stop offset=".5" stop-color="#E7B85A" stop-opacity=".55"/><stop offset="1" stop-color="#E7B85A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6E2"/><stop offset="1" stop-color="#FBE6B8"/></linearGradient>
+    <g id="flamme"><path d="M32 7c7 11 16 19 15 33-1 10-7 17-15 17s-15-7-15-17c0-9 7-14 10-24 2 5 4 7 5 9 1-6 1-12 0-18z" fill="#E7B85A"/><path d="M32 30c4 6 8 10 7 16-1 5-4 8-7 8s-7-3-7-8c0-5 4-8 7-16z" fill="#FBF1DC"/></g>
+  </defs>
+</svg>
+
+<!-- 1 · La nuit : quelqu'un porte un poids (0–3 s) -->
+<section class="scene" style="--s:0; --e:3.4">
+  <h1 class="up" style="--d:.2" data-k="s1.titre"></h1>
+  <svg class="illu fade" style="--d:0" viewBox="0 0 900 720" aria-hidden="true">
+    <rect x="600" y="40" width="220" height="250" rx="10" fill="#18204A" stroke="#2A3463" stroke-width="6"/>
+    <line x1="710" y1="40" x2="710" y2="290" stroke="#2A3463" stroke-width="5"/><line x1="600" y1="165" x2="820" y2="165" stroke="#2A3463" stroke-width="5"/>
+    <circle cx="770" cy="95" r="22" fill="#FBF1DC" opacity=".85"/><circle cx="640" cy="80" r="3" fill="#fff"/><circle cx="665" cy="210" r="2.5" fill="#fff"/><circle cx="790" cy="230" r="3" fill="#fff"/>
+    <rect x="90" y="470" width="720" height="70" rx="18" fill="#141B3F"/><rect x="90" y="530" width="720" height="40" rx="10" fill="#0E1430"/>
+    <rect x="80" y="380" width="40" height="190" rx="12" fill="#141B3F"/>
+    <circle class="room-glow" style="--s:0" cx="650" cy="470" r="150" fill="url(#blue)"/>
+    <rect x="628" y="458" width="46" height="14" rx="4" fill="#9EC0FF"/>
+    <g transform="translate(520 470) scale(1.35) translate(-520 -470)">
+      <g fill="#070B1C" stroke="#4A5BA0" stroke-width="3" stroke-linejoin="round">
+        <path d="M545 470 L522 382 L474 334 L436 350 L452 420 L470 470 Z"/>
+        <path d="M545 446 L378 452 L378 500 L545 500 Z"/>
+        <path d="M400 480 L382 640 L330 640 L330 618 L360 614 L372 478 Z"/>
+        <circle cx="404" cy="362" r="38"/>
+      </g>
+      <path d="M458 352 L396 456 L392 390" fill="none" stroke="#4A5BA0" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M458 352 L396 456 L392 390" fill="none" stroke="#070B1C" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+</section>
+
+<!-- 2 · Le téléphone, puis la demande (3–15 s) -->
+<section class="scene" style="--s:3; --e:15.2">
+  <h1 class="up" style="--d:6.2; font-size:84px" data-k="s3.titre"></h1>
+  <svg class="illu fade" style="--d:0; width:820px" viewBox="0 0 600 860" aria-hidden="true">
+    <circle class="screen-gold" style="--d:1" cx="300" cy="400" r="330" fill="url(#gold)"/>
+    <rect x="150" y="40" width="300" height="640" rx="48" fill="#0A0F24" stroke="#2A3463" stroke-width="6"/>
+    <rect x="168" y="70" width="264" height="580" rx="32" fill="#141B3F"/>
+    <rect class="screen-gold" style="--d:1" x="168" y="70" width="264" height="580" rx="32" fill="url(#screen)"/>
+    <g class="fade" style="--d:5.8">
+      <text x="190" y="140" font-family="Figtree, sans-serif" font-size="22" font-weight="600" fill="#141B33" data-k="s3.champ"></text>
+      <rect x="186" y="160" width="228" height="170" rx="16" fill="#fff" stroke="#E1E5EE" stroke-width="3"/>
+      <text x="200" y="205" font-family="Frank Ruhl Libre, serif" font-size="22" fill="#141B33"><tspan class="type" data-t0="9.4" data-cps="14" data-k="s3.texte1"></tspan></text>
+      <text x="200" y="240" font-family="Frank Ruhl Libre, serif" font-size="22" fill="#141B33"><tspan class="type" data-t0="11.1" data-cps="14" data-k="s3.texte2"></tspan></text>
+      <g class="press" style="--d:9.6"><rect x="186" y="360" width="228" height="56" rx="28" fill="#E7B85A"/>
+      <text x="300" y="396" text-anchor="middle" font-family="Figtree, sans-serif" font-size="22" font-weight="600" fill="#0E1430" data-k="s3.bouton"></text></g>
+      <g class="phone-flame" style="--d:10.1"><circle cx="300" cy="520" r="80" fill="url(#halo)"/><use href="#flamme" transform="translate(264 470) scale(1.15)"/></g>
+    </g>
+    <g fill="#C79A7A" stroke="#8A6248" stroke-width="3">
+      <path d="M130 520 Q110 640 160 760 L250 860 L120 860 Q70 720 95 560 Q105 515 130 520 Z"/>
+      <path d="M470 500 Q500 640 440 760 L350 860 L480 860 Q535 720 505 545 Q495 495 470 500 Z"/>
+      <rect x="128" y="455" width="40" height="70" rx="20"/><rect x="432" y="440" width="40" height="76" rx="20"/>
+    </g>
+  </svg>
+</section>
+
+<!-- 3 · La ville : des bougies s'allument (15–23 s) -->
+<section class="scene" style="--s:15; --e:23.4">
+  <h1 class="up" style="--d:.3; font-size:88px" data-k="s4.titre"></h1>
+  <svg class="illu fade" style="--d:0" viewBox="0 0 900 820" aria-hidden="true">
+    <g fill="#0B1029">
+      <rect x="20" y="300" width="160" height="520"/><rect x="200" y="160" width="190" height="660"/><rect x="410" y="250" width="150" height="570"/>
+      <rect x="580" y="120" width="170" height="700"/><rect x="770" y="330" width="120" height="490"/>
+    </g>
+    <g class="wins">
+      <rect class="win" x="50" y="350" width="40" height="52"/><rect class="win" x="110" y="350" width="40" height="52"/><rect class="win" x="50" y="460" width="40" height="52"/><rect class="win" x="110" y="570" width="40" height="52"/>
+      <rect class="win" x="230" y="210" width="44" height="56"/><rect class="win" x="310" y="210" width="44" height="56"/><rect class="win" x="230" y="330" width="44" height="56"/><rect class="win" x="310" y="450" width="44" height="56"/><rect class="win" x="230" y="570" width="44" height="56"/><rect class="win" x="310" y="690" width="44" height="56"/>
+      <rect class="win" x="440" y="300" width="40" height="52"/><rect class="win" x="500" y="410" width="40" height="52"/><rect class="win" x="440" y="520" width="40" height="52"/><rect class="win" x="500" y="630" width="40" height="52"/>
+      <rect class="win" x="610" y="170" width="44" height="56"/><rect class="win" x="680" y="290" width="44" height="56"/><rect class="win" x="610" y="410" width="44" height="56"/><rect class="win" x="680" y="530" width="44" height="56"/><rect class="win" x="610" y="650" width="44" height="56"/>
+      <rect class="win" x="795" y="380" width="40" height="52"/><rect class="win" x="795" y="500" width="40" height="52"/><rect class="win" x="840" y="620" width="36" height="52"/>
+    </g>
+    <g class="candle" style="--d:.9"><rect x="310" y="210" width="44" height="56" fill="#E9A94F"/><circle class="halo" cx="332" cy="238" r="70"/><path class="fl" d="M332 222 q8 12 0 22 q-8 -10 0 -22z"/></g>
+    <g class="candle" style="--d:1.7"><rect x="50" y="460" width="40" height="52" fill="#E9A94F"/><circle class="halo" cx="70" cy="486" r="66"/><path class="fl" d="M70 470 q8 12 0 22 q-8 -10 0 -22z"/></g>
+    <g class="candle" style="--d:2.4"><rect x="680" y="290" width="44" height="56" fill="#E9A94F"/><circle class="halo" cx="702" cy="318" r="70"/><path class="fl" d="M702 302 q8 12 0 22 q-8 -10 0 -22z"/></g>
+    <g class="candle" style="--d:3.0"><rect x="500" y="410" width="40" height="52" fill="#E9A94F"/><circle class="halo" cx="520" cy="436" r="66"/><path class="fl" d="M520 420 q8 12 0 22 q-8 -10 0 -22z"/></g>
+    <g class="candle" style="--d:3.6"><rect x="230" y="570" width="44" height="56" fill="#E9A94F"/><circle class="halo" cx="252" cy="598" r="70"/><path class="fl" d="M252 582 q8 12 0 22 q-8 -10 0 -22z"/></g>
+    <g class="candle" style="--d:4.1"><rect x="795" y="500" width="40" height="52" fill="#E9A94F"/><circle class="halo" cx="815" cy="526" r="66"/><path class="fl" d="M815 510 q8 12 0 22 q-8 -10 0 -22z"/></g>
+    <g class="candle" style="--d:4.6"><rect x="610" y="650" width="44" height="56" fill="#E9A94F"/><circle class="halo" cx="632" cy="678" r="70"/><path class="fl" d="M632 662 q8 12 0 22 q-8 -10 0 -22z"/></g>
+    <g class="candle" style="--d:5.0"><rect x="110" y="350" width="40" height="52" fill="#E9A94F"/><circle class="halo" cx="130" cy="376" r="66"/><path class="fl" d="M130 360 q8 12 0 22 q-8 -10 0 -22z"/></g>
+    <g class="candle" style="--d:5.4"><rect x="440" y="520" width="40" height="52" fill="#E9A94F"/><circle class="halo" cx="460" cy="546" r="66"/><path class="fl" d="M460 530 q8 12 0 22 q-8 -10 0 -22z"/></g>
+    <g class="candle" style="--d:5.8"><rect x="610" y="170" width="44" height="56" fill="#E9A94F"/><circle class="halo" cx="632" cy="198" r="70"/><path class="fl" d="M632 182 q8 12 0 22 q-8 -10 0 -22z"/></g>
+  </svg>
+</section>
+
+<!-- 4 · L'aube : la tête se relève (23–27 s) -->
+<section class="scene" style="--s:23; --e:27.4">
+  <h1 class="up" style="--d:.9" data-k="s5.titre"></h1>
+  <svg class="illu fade" style="--d:0" viewBox="0 0 900 720" aria-hidden="true">
+    <circle cx="710" cy="200" r="520" fill="url(#halo)" opacity=".55"/>
+    <rect x="600" y="40" width="220" height="250" rx="10" fill="#F6C979" stroke="#B9874A" stroke-width="6"/>
+    <circle cx="710" cy="230" r="120" fill="url(#halo)"/>
+    <line x1="710" y1="40" x2="710" y2="290" stroke="#B9874A" stroke-width="5"/><line x1="600" y1="165" x2="820" y2="165" stroke="#B9874A" stroke-width="5"/>
+    <rect x="90" y="470" width="720" height="70" rx="18" fill="#3A3560"/><rect x="90" y="530" width="720" height="40" rx="10" fill="#2A2850"/>
+    <rect x="80" y="380" width="40" height="190" rx="12" fill="#3A3560"/>
+    <g transform="translate(520 470) scale(1.35) translate(-520 -470)">
+      <g fill="#26305E" stroke="#F2C46B" stroke-width="3" stroke-linejoin="round">
+        <path d="M545 470 L536 336 L494 318 L456 334 L462 470 Z"/>
+        <path d="M545 446 L378 452 L378 500 L545 500 Z"/>
+        <path d="M400 480 L382 640 L330 640 L330 618 L360 614 L372 478 Z"/>
+        <circle class="head-up" style="--d:.2" cx="496" cy="282" r="38"/>
+      </g>
+      <path d="M470 348 L430 420 L402 466" fill="none" stroke="#F2C46B" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M470 348 L430 420 L402 466" fill="none" stroke="#26305E" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+</section>
+
+<!-- 5 · Fin (27–30 s) -->
+<section class="scene last" style="--s:27; --e:30">
+  <svg class="logo pop" style="--d:.1; width:200px; height:200px" viewBox="0 0 64 64" data-logo></svg>
+  <h2 class="up" style="--d:.4; font-size:104px">Yachad Ezer</h2>
+  <div class="url pop" style="--d:.9" data-k="fin.lien"></div>
+  <p class="small up" style="--d:1.3" data-k="fin.ligne"></p>
+</section>
+
+<div class="caption"><span></span></div>
+<script src="scene.js"></script>
+<script src="porter.js"></script>
+</body>
+</html>

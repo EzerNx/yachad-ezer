@@ -41,6 +41,8 @@ const ICI = dirname(fileURLToPath(import.meta.url));
 const VIDEOS = {
   presentation: { scene: "scene.html",           suffixe: "",           sortie: (l) => `yachad-ezer-${l}` },
   confiance:    { scene: "scene-confiance.html", suffixe: ".confiance", sortie: (l) => `yachad-ezer-confiance-${l}` },
+  // Série réseaux sociaux (scripts « pour Astra », décembre 2026)
+  porter:       { scene: "scene-porter.html",    suffixe: ".porter",    sortie: (l) => `reseaux-01-porter-${l}` },
 };
 // Voix de test espeak-ng (robotique, seulement pour régler le rythme)
 const VOIX_TEST = { fr: "fr-fr", en: "en-us", es: "es", pt: "pt-br", sw: "sw", ht: "ht", de: "de", ru: "ru", zh: "cmn", ko: "ko" };
