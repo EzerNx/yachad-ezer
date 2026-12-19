@@ -62,7 +62,15 @@ export default {
     const raw = message.rawSize <= MAX_RAW ? await new Response(message.raw).arrayBuffer() : null;
 
     // 1. La copie Gmail d'abord : c'est la garantie de ne rien perdre.
-    await message.forward(env.FORWARD_TO);
+    //    Si elle échoue (ex. FORWARD_TO mal réglé), on continue : le dépôt dans le portail
+    //    garde le courriel. On ne refuse le courriel que si les DEUX échouent.
+    let copied = false, stored = false;
+    try {
+      await message.forward(env.FORWARD_TO);
+      copied = true;
+    } catch (e) {
+      console.error("Copie vers Gmail impossible (vérifier le secret FORWARD_TO) :", e && e.message);
+    }
 
     // 2. Le dépôt dans Supabase. Une erreur ici n'empêche pas la copie Gmail.
     try {
@@ -74,9 +82,14 @@ export default {
         headers: { "content-type": "application/json", "x-inbound-secret": env.INBOUND_SECRET },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) console.error("Supabase a refusé le dépôt :", res.status, await res.text());
+      if (res.ok) stored = true;
+      else console.error("Supabase a refusé le dépôt :", res.status, await res.text());
     } catch (e) {
       console.error("Dépôt impossible :", e && e.message);
     }
+
+    // Ni copie ni dépôt : on refuse, pour que l'expéditeur reçoive un avis d'échec
+    // au lieu de croire son courriel arrivé.
+    if (!copied && !stored) message.setReject("Message non distribué, réessayez plus tard.");
   },
 };

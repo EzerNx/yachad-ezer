@@ -4,6 +4,10 @@ name = "courriel-entrant"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 
+# Journaux du Worker (Workers > courriel-entrant > Observability) : gardés à chaque déploiement.
+[observability]
+enabled = true
+
 [vars]
 SUPABASE_FUNCTION_URL = "https://kklvokzhptyogutwakol.supabase.co/functions/v1/courriel-entrant"
 
