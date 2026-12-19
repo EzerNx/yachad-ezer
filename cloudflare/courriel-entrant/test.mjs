@@ -68,6 +68,22 @@ await worker.email(m3, env);
 console.error = err;
 verif(m3.forwarded.length === 1, "Supabase en panne : la copie Gmail part quand même");
 
+appels = []; reponseSupabase = 200;
+const m5 = faux("contact@yachadezer.com", brut());
+m5.forward = async () => { throw new Error("destination address is invalid: Missing domain or user"); };
+console.error = () => {};
+await worker.email(m5, env);
+console.error = err;
+verif(appels.length === 1 && !m5.rejected, "FORWARD_TO mal réglé : le courriel est quand même déposé dans le portail");
+
+appels = []; reponseSupabase = 500;
+const m6 = faux("contact@yachadezer.com", brut());
+m6.forward = async () => { throw new Error("invalide"); };
+console.error = () => {};
+await worker.email(m6, env);
+console.error = err;
+verif(!!m6.rejected, "copie ET dépôt impossibles : le courriel est refusé (l'expéditeur est prévenu)");
+
 const m4 = faux("inconnu@yachadezer.com", brut());
 appels = [];
 await worker.email(m4, env);
