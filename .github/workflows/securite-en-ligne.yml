@@ -10,7 +10,7 @@ on:
     inputs:
       site:
         description: "Adresse du site à tester"
-        default: "https://ezernx.github.io/yachad-ezer/"
+        default: "https://yachadezer.com/"
 
 permissions:
   contents: read
@@ -26,4 +26,4 @@ jobs:
       - name: Sondes de sécurité (visiteur anonyme)
         run: node tests/live-security.mjs
         env:
-          SITE_URL: ${{ inputs.site || 'https://ezernx.github.io/yachad-ezer/' }}
+          SITE_URL: ${{ inputs.site || 'https://yachadezer.com/' }}

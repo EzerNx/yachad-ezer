@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 const cfg = readFileSync(new URL("../js/config.js", import.meta.url), "utf8");
 const URL_ = cfg.match(/SUPABASE_URL\s*=\s*"([^"]+)"/)[1];
 const KEY = cfg.match(/SUPABASE_PUBLISHABLE_KEY\s*=\s*\n?\s*"([^"]+)"/)[1];
-const SITE = process.env.SITE_URL || "https://ezernx.github.io/yachad-ezer/";
+const SITE = process.env.SITE_URL || "https://yachadezer.com/";
 const H = { apikey: KEY, "content-type": "application/json" };
 
 let pass = 0, fail = 0;
