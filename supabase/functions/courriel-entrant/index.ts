@@ -33,8 +33,14 @@ export function cleanInbound(b: Record<string, unknown>) {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false, error: "method" }, 405);
-  const secret = Deno.env.get("INBOUND_SECRET") ?? "";
-  if (!secret || !safeEqual(req.headers.get("x-inbound-secret") ?? "", secret)) return json({ ok: false, error: "forbidden" }, 403);
+  // .trim() : un espace ou un retour à la ligne collé avec le secret (tableau de bord, terminal)
+  // ne doit pas tout bloquer. Les longueurs (jamais la valeur) aident à comprendre un refus.
+  const secret = (Deno.env.get("INBOUND_SECRET") ?? "").trim();
+  const given = (req.headers.get("x-inbound-secret") ?? "").trim();
+  if (!secret) return json({ ok: false, error: "forbidden", detail: "INBOUND_SECRET absent côté Supabase" }, 403);
+  if (!safeEqual(given, secret)) {
+    return json({ ok: false, error: "forbidden", detail: `secret différent (reçu ${given.length} caractères, attendu ${secret.length})` }, 403);
+  }
 
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return json({ ok: false, error: "bad json" }, 400); }

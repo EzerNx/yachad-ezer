@@ -64,6 +64,13 @@ const mail = { mailbox: "contact", from_email: "Marie@Example.com", from_name: "
 verif((await poste(entrant, {}, mail)).status === 403, "courriel-entrant sans secret : refusé");
 verif((await poste(entrant, { "x-inbound-secret": "mauvais" }, mail)).status === 403, "courriel-entrant avec un mauvais secret : refusé");
 verif((await poste(entrant, { "x-inbound-secret": "secret-entrant" }, { ...mail, mailbox: "admin" })).status === 400, "une boîte inconnue : refusée");
+const mauvais = await poste(entrant, { "x-inbound-secret": "autre-secret" }, mail);
+verif(mauvais.status === 403 && /reçu 12 caractères, attendu 14/.test(mauvais.detail) && !JSON.stringify(mauvais).includes("secret-entrant"), "refus expliqué par les longueurs, jamais par la valeur");
+Deno.env.set("INBOUND_SECRET", "secret-entrant\n");
+const d0 = await poste(entrant, { "x-inbound-secret": " secret-entrant " }, { ...mail, message_id: "<espace@example.com>" });
+verif(d0.ok, "un espace ou un retour à la ligne autour du secret ne bloque plus");
+courriels.length = 0;
+Deno.env.set("INBOUND_SECRET", "secret-entrant");
 const d1 = await poste(entrant, { "x-inbound-secret": "secret-entrant" }, mail);
 verif(d1.ok && courriels.length === 1 && courriels[0].from_email === "marie@example.com" && courriels[0].has_attachments === true, "le courriel est déposé (adresse en minuscules, pièce jointe signalée)");
 const d2 = await poste(entrant, { "x-inbound-secret": "secret-entrant" }, mail);
