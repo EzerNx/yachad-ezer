@@ -79,7 +79,7 @@ export default {
         : { mailbox, from_email: message.from, subject: message.headers.get("subject") || "", body: "(Courriel trop volumineux : lisez-le dans Gmail.)", message_id: message.headers.get("message-id"), has_attachments: true };
       const res = await fetch(env.SUPABASE_FUNCTION_URL, {
         method: "POST",
-        headers: { "content-type": "application/json", "x-inbound-secret": env.INBOUND_SECRET },
+        headers: { "content-type": "application/json", "x-inbound-secret": String(env.INBOUND_SECRET || "").trim() },
         body: JSON.stringify(payload),
       });
       if (res.ok) stored = true;
