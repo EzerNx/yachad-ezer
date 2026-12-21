@@ -1,0 +1,46 @@
+/* Vue d'ensemble des deux systèmes (Yachad Ezer + Ezer) */
+.sys { width: 920px; border-radius: 40px; padding: 44px 48px; text-align: left; box-shadow: 0 30px 80px -30px rgba(0,0,0,.6); }
+.sys.ye { background: linear-gradient(160deg, #1E2A55, #141B3F); border: 2px solid rgba(231,184,90,.55); }
+.sys.ez { background: linear-gradient(160deg, #2A2148, #1A1534); border: 2px solid rgba(169,150,255,.5); }
+.sys-head { display: flex; align-items: center; gap: 26px; margin-bottom: 26px; }
+.sys-ico { width: 104px; height: 104px; border-radius: 28px; display: grid; place-items: center; flex: none; }
+.ye .sys-ico { background: #E7B85A; } .ez .sys-ico { background: #A996FF; }
+.sys-ico svg { width: 64px; height: 64px; }
+.sys-name { font-family: "Frank Ruhl Libre", serif; font-size: 64px; font-weight: 600; color: #FBF1DC; line-height: 1; }
+.sys-type { font-size: 32px; color: #B8C0DA; margin-top: 8px; }
+.sys-pill { display: inline-block; font-size: 28px; font-weight: 600; padding: 8px 22px; border-radius: 999px; margin-bottom: 24px; }
+.ye .sys-pill { background: rgba(110,200,140,.18); color: #9FE0B4; }
+.ez .sys-pill { background: rgba(169,150,255,.18); color: #CFC4FF; }
+.sys ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.sys li { font-size: 36px; color: #EEF1FA; display: flex; gap: 18px; align-items: baseline; line-height: 1.25; }
+.sys li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; flex: none; transform: translateY(-4px); }
+.ye li::before { background: #E7B85A; } .ez li::before { background: #A996FF; }
+
+/* Scène des liens : deux cartes compactes et les liens au milieu */
+.mini { width: 920px; border-radius: 30px; padding: 26px 36px; display: flex; align-items: center; gap: 22px; }
+.mini .sys-ico { width: 80px; height: 80px; border-radius: 22px; } .mini .sys-ico svg { width: 48px; height: 48px; }
+.mini .sys-name { font-size: 52px; }
+.links { width: 920px; display: grid; gap: 18px; margin: 26px 0; }
+.rel { display: flex; align-items: center; gap: 22px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+  border-radius: 24px; padding: 20px 28px; text-align: left; }
+.rel .arr { flex: none; width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(180deg, #E7B85A, #A996FF); }
+.rel .arr svg { width: 38px; height: 38px; }
+.rel span { font-size: 34px; color: #EEF1FA; line-height: 1.25; }
+.note { font-size: 30px; color: #E7B85A; letter-spacing: .04em; }
+
+/* Socle commun */
+.base { width: 920px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 40px; }
+.tile { border-radius: 28px; padding: 30px; background: rgba(255,255,255,.07); border: 1px solid rgba(231,184,90,.35); text-align: left; }
+.tile b { display: block; font-size: 52px; margin-bottom: 10px; }
+.tile span { font-size: 32px; color: #EEF1FA; line-height: 1.25; }
+.foundation { width: 920px; height: 26px; border-radius: 13px; margin-top: 34px; background: linear-gradient(90deg, #E7B85A, #A996FF); }
+
+.caption { position: absolute; left: 90px; right: 90px; top: 1560px; text-align: center; }
+.caption span { display: inline; font-size: 38px; line-height: 1.5; font-weight: 600; color: #fff; background: rgba(10,15,36,.72);
+  box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 6px 18px; border-radius: 12px; }
+.eyebrow { font-size: 34px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #E7B85A; margin: 30px 0 10px; }
+.grow { transform-origin: left center; animation: growX 1.2s cubic-bezier(.3,.8,.3,1) calc((var(--s) + var(--d, 0)) * 1s) both; }
+@keyframes growX { from { transform: scaleX(0) } to { transform: none } }
+.scene .sys, .scene .base { margin-top: 0; }
+.tile svg { display: block; margin-bottom: 14px; }
