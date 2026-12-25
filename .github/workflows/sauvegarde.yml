@@ -1,0 +1,51 @@
+# Sauvegarde chiffrée de la base, chaque dimanche.
+# Le fichier chiffré est gardé 90 jours dans l'onglet Actions (artefact « sauvegarde-AAAA-MM-JJ »).
+# Secrets GitHub nécessaires (Settings > Secrets and variables > Actions) :
+#   SUPABASE_DB_URL     Supabase > Connect > « Session pooler » (adresse avec le mot de passe de la base)
+#   BACKUP_PASSPHRASE   la phrase de chiffrement (40 caractères), gardée aussi dans Bitwarden
+# Restauration : docs/sauvegarde.md
+name: Sauvegarde de la base
+
+on:
+  schedule:
+    - cron: "23 6 * * 0"   # dimanche, 6 h 23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Vérifier les secrets
+        id: secrets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "Secrets SUPABASE_DB_URL ou BACKUP_PASSPHRASE absents : pas de sauvegarde."; echo "ok=false" >> "$GITHUB_OUTPUT"
+          else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Installer pg_dump 17 (doit être au moins aussi récent que la base)
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          sudo apt-get install -y -q postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - name: Sauvegarder et chiffrer
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: bash outils/sauvegarde/sauvegarder.sh sauvegarde
+      - name: Garder le fichier chiffré 90 jours
+        if: steps.secrets.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sauvegarde-${{ github.run_number }}
+          path: sauvegarde/
+          retention-days: 90
+          if-no-files-found: error
