@@ -851,3 +851,39 @@ select t.ok((select public.request_export('jeton-reseaux-0123456789abcdefghij'):
 select t.ok((select count(*) = 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
              where n.nspname = 'public' and p.proname = 'add_testimony'),
   'Une seule version de add_testimony reste (l''ancienne est supprimée)');
+
+\echo
+\echo '== Anti-robots Turnstile (migration 016) =='
+select t.as('postgres');
+delete from private.rate_events;
+-- Interrupteur éteint (par défaut) : une demande sans laissez-passer passe encore
+select t.as('anon', '', '10.0.0.91');
+select t.ok(t.w('insert into public.prayer_requests (body, age_confirmed) values (''Demande sans laissez-passer'', true)') = 1,
+  'Interrupteur éteint : une demande sans laissez-passer passe (rien ne casse pendant l''installation)');
+select t.ok(t.fails('select public.issue_human_pass(''' || repeat('a', 64) || ''')'),
+  'Un visiteur ne peut pas fabriquer un laissez-passer');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1');
+select t.ok(t.fails('select public.issue_human_pass(''' || repeat('a', 64) || ''')'),
+  'Même l''admin ne peut pas fabriquer un laissez-passer');
+select t.as('service_role');
+select public.issue_human_pass(encode(sha256(convert_to('laissez-passer-valide-0123456789', 'UTF8')), 'hex'));
+select public.issue_human_pass(encode(sha256(convert_to('laissez-passer-perime-0123456789', 'UTF8')), 'hex'));
+select t.as('postgres');
+update private.human_passes set created_at = now() - interval '11 minutes'
+ where hash = encode(sha256(convert_to('laissez-passer-perime-0123456789', 'UTF8')), 'hex');
+update public.app_settings set require_human = true where id = 1;
+select t.as('anon', '', '10.0.0.92');
+select t.ok(t.fails('insert into public.prayer_requests (body, age_confirmed) values (''Robot sans laissez-passer'', true)'),
+  'Interrupteur allumé : sans laissez-passer, la demande est refusée');
+select t.ok(t.fails('insert into public.prayer_requests (body, age_confirmed, human_pass) values (''Robot inventé'', true, ''faux-laissez-passer-0123456789'')'),
+  'Un laissez-passer inventé est refusé');
+select t.ok(t.fails('insert into public.prayer_requests (body, age_confirmed, human_pass) values (''Trop tard'', true, ''laissez-passer-perime-0123456789'')'),
+  'Un laissez-passer de plus de 10 minutes est refusé');
+select t.ok(t.w('insert into public.prayer_requests (body, age_confirmed, human_pass) values (''Vraie personne'', true, ''laissez-passer-valide-0123456789'')') = 1,
+  'Avec un laissez-passer valide, la demande passe');
+select t.ok(t.fails('insert into public.prayer_requests (body, age_confirmed, human_pass) values (''Deuxième fois'', true, ''laissez-passer-valide-0123456789'')'),
+  'Un laissez-passer ne sert qu''une seule fois');
+select t.as('postgres');
+select t.ok(not exists (select 1 from public.prayer_requests where human_pass is not null),
+  'Le laissez-passer n''est jamais enregistré avec la demande');
+update public.app_settings set require_human = false where id = 1;

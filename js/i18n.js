@@ -128,6 +128,7 @@
     "f.age": ["J’ai 14 ans ou plus, ou l’âge minimum de mon pays s’il est plus élevé. <span class=\"hint\">Moins de 14 ans : demande à un parent de remplir ce formulaire avec toi.</span>", "I am 14 or older, or the minimum age in my country if it is higher. <span class=\"hint\">Under 14: ask a parent to fill in this form with you.</span>"],
     "f.age.err": ["Confirmez votre âge, ou demandez l’aide d’un parent.", "Please confirm your age, or ask a parent for help."],
     "f.submit": ["Confier ma demande", "Send my request"],
+    "f.human.err": ["La vérification anti-robots n’est pas terminée. Patientez quelques secondes, cochez la case si elle apparaît, puis réessayez.", "The anti-robot check isn’t finished. Wait a few seconds, tick the box if it appears, then try again."],
     "f.send.err": ["L’envoi n’a pas fonctionné. Vérifiez votre connexion puis réessayez.", "Sending didn’t work. Check your connection and try again."],
     "f.notconfigured": ["Le site n’est pas encore relié à Supabase.", "This site isn’t connected to Supabase yet."],
     "thanks.title": ["Votre demande est entre de bonnes mains.", "Your request is in good hands."],
@@ -778,7 +779,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "21";
+  var VERSION = "22";
 
   function pick(code) {
     if (code && LANGS[code]) return code;

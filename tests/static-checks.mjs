@@ -35,7 +35,7 @@ for (const f of html) {
   const s = readFileSync(f, "utf8");
   const name = f.replace(root, "");
   const csp = (s.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || "";
-  ok(csp.includes("script-src 'self';") && csp.includes("object-src 'none'") && csp.includes("base-uri 'self'"), `${name} : politique de sécurité (CSP) stricte`);
+  ok((csp.includes("script-src 'self';") || (name === "index.html" && csp.includes("script-src 'self' https://challenges.cloudflare.com;"))) && csp.includes("object-src 'none'") && csp.includes("base-uri 'self'"), `${name} : politique de sécurité (CSP) stricte`);
   ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(s), `${name} : aucun script en ligne`);
   ok(!/(src|href)="https?:\/\/(?!ezernx\.github\.io|yachadezer\.com)/i.test(s.replace(/<meta[^>]*>/g, "").replace(/<link rel="canonical"[^>]*>/g, "")), `${name} : aucun fichier chargé depuis un autre site`);
   ok(/<meta name="referrer"/.test(s), `${name} : politique de référent définie`);

@@ -109,6 +109,7 @@
   "f.age": "Ich bin 14 Jahre oder älter, oder so alt wie das Mindestalter in meinem Land, falls es höher ist. <span class=\"hint\">Unter 14: Bitte einen Elternteil, dieses Formular mit dir auszufüllen.</span>",
   "f.age.err": "Bitte bestätige dein Alter oder bitte einen Elternteil um Hilfe.",
   "f.submit": "Mein Anliegen senden",
+  "f.human.err": "Die Anti-Roboter-Prüfung ist noch nicht abgeschlossen. Warte einige Sekunden, kreuze das Kästchen an, falls es erscheint, und versuche es erneut.",
   "f.send.err": "Das Senden hat nicht geklappt. Prüfe deine Verbindung und versuche es erneut.",
   "f.notconfigured": "Diese Website ist noch nicht mit Supabase verbunden.",
   "crisis.t": "In Gefahr?",

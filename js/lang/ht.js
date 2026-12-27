@@ -99,6 +99,7 @@
   "f.age": "Mwen gen 14 an oswa plis, oswa laj minimòm peyi m si li pi wo. <span class=\"hint\">Mwens pase 14 an: mande yon paran ranpli fòm sa a avè w.</span>",
   "f.age.err": "Konfime laj ou, oswa mande yon paran ede w.",
   "f.submit": "Voye demann mwen",
+  "f.human.err": "Verifikasyon kont robo a poko fini. Tann kèk segonn, tcheke bwat la si li parèt, epi eseye ankò.",
   "f.send.err": "Voye a pa mache. Verifye koneksyon ou epi eseye ankò.",
   "f.notconfigured": "Sit sa a poko konekte ak Supabase.",
   "crisis.t": "Ou an danje?",
