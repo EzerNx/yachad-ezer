@@ -760,6 +760,32 @@
     "a.ct.saved": ["Statut mis à jour.", "Status updated."],
     "a.ct.deleted": ["Message supprimé.", "Message deleted."],
     "a.ct.migration": ["Exécutez la migration 005 dans Supabase pour recevoir les messages.", "Run migration 005 in Supabase to receive messages."],
+    "nav.terms": ["Conditions d’utilisation", "Terms of use"],
+    "terms.title": ["Conditions d’utilisation · Yachad Ezer", "Terms of use · Yachad Ezer"],
+    "terms.h1": ["Les règles simples de Yachad Ezer", "Yachad Ezer’s simple rules"],
+    "terms.updated": ["Dernière mise à jour : 26 décembre 2026", "Last updated: December 26, 2026"],
+    "terms.intro": ["En utilisant Yachad Ezer, vous acceptez ces conditions. Elles complètent notre politique de confidentialité (Loi 25 et RGPD), sur la page d’accueil.", "By using Yachad Ezer, you accept these terms. They complete our privacy policy (Quebec Law 25 and GDPR), on the home page."],
+    "terms.1.s": ["Le service", "The service"],
+    "terms.1.b": ["Yachad Ezer est un service de prière gratuit et bénévole : vous confiez un sujet de prière, et une équipe d’intercesseurs prie pour vous. Il n’y a rien à payer, et personne ne doit vous demander d’argent.", "Yachad Ezer is a free, volunteer prayer service: you share a prayer request, and a team of intercessors prays for you. There is nothing to pay, and no one should ask you for money."],
+    "terms.2.s": ["Ce que nous ne sommes pas", "What we are not"],
+    "terms.2.b": ["Yachad Ezer n’est pas un service médical, psychologique, juridique ou financier, ni un service d’urgence. La prière ne remplace pas l’avis d’un professionnel. En cas de danger, appelez tout de suite les services d’urgence de votre pays (911 au Canada et aux États-Unis, 112 en Europe).", "Yachad Ezer is not a medical, psychological, legal or financial service, nor an emergency service. Prayer does not replace professional advice. If you are in danger, call your country’s emergency services right away (911 in Canada and the United States, 112 in Europe)."],
+    "terms.3.s": ["Âge", "Age"],
+    "terms.3.b": ["Le service est ouvert aux personnes de 14 ans ou plus, ou de l’âge plus élevé prévu par la loi de votre pays. Une personne plus jeune peut demander à un parent de remplir le formulaire avec elle. Pour devenir intercesseur, il faut avoir 18 ans ou plus.", "The service is open to people aged 14 or older, or the higher age set by the law of your country. A younger person can ask a parent to fill in the form with them. To become an intercessor, you must be 18 or older."],
+    "terms.4.s": ["Ce qui est interdit", "What is not allowed"],
+    "terms.4.b": ["<ul><li>Envoyer un contenu haineux, violent, illégal ou à caractère sexuel.</li><li>Demander ou proposer de l’argent, des dons personnels ou des services payants.</li><li>Faire de la publicité ou des envois automatisés (robots).</li><li>Vous faire passer pour quelqu’un d’autre, ou révéler des renseignements sur une personne sans son accord.</li></ul>", "<ul><li>Sending hateful, violent, illegal or sexual content.</li><li>Asking for or offering money, personal donations or paid services.</li><li>Advertising or sending automated messages (bots).</li><li>Pretending to be someone else, or revealing information about a person without their consent.</li></ul>"],
+    "terms.5.s": ["Vos demandes et vos témoignages", "Your requests and testimonies"],
+    "terms.5.b": ["Vos demandes restent confidentielles : elles ne sont jamais publiées. Un témoignage n’est publié sur le site que si vous l’acceptez, et sur nos réseaux sociaux seulement si vous cochez la case prévue. Vous pouvez demander son retrait en tout temps. Nous pouvons refuser ou retirer un contenu qui ne respecte pas ces règles.", "Your requests stay confidential: they are never published. A testimony is published on the website only if you agree, and on our social media only if you tick the box for it. You can ask for it to be removed at any time. We may refuse or remove content that does not follow these rules."],
+    "terms.6.s": ["Les intercesseurs", "Intercessors"],
+    "terms.6.b": ["Les intercesseurs sont des bénévoles approuvés par l’administrateur. Chacun signe un engagement de confidentialité. Un compte peut être suspendu ou retiré si ces conditions ou cet engagement ne sont pas respectés.", "Intercessors are volunteers approved by the administrator. Each one signs a confidentiality agreement. An account may be suspended or removed if these terms or that agreement are not respected."],
+    "terms.7.s": ["Responsabilité", "Liability"],
+    "terms.7.b": ["Nous faisons de notre mieux pour que le service fonctionne et protège vos renseignements, mais il est offert tel quel, sans garantie de disponibilité ni de résultat. Dans les limites permises par la loi, Yachad Ezer n’est pas responsable des décisions que vous prenez à la suite d’un échange sur la plateforme.", "We do our best to keep the service running and to protect your information, but it is provided as is, with no guarantee of availability or results. To the extent permitted by law, Yachad Ezer is not responsible for decisions you make following an exchange on the platform."],
+    "terms.8.s": ["Changements", "Changes"],
+    "terms.8.b": ["Ces conditions peuvent évoluer. La date de mise à jour est indiquée en haut de la page. Si un changement important vous concerne, nous l’annoncerons sur le site.", "These terms may change. The date of the last update is shown at the top of the page. If an important change affects you, we will announce it on the website."],
+    "terms.9.s": ["Droit applicable", "Governing law"],
+    "terms.9.b": ["Ces conditions sont régies par les lois du Québec et du Canada. Elles sont traduites pour vous aider à les lire ; en cas de différence, la version française fait foi.", "These terms are governed by the laws of Quebec and Canada. They are translated to help you read them; if there is any difference, the French version prevails."],
+    "terms.10.s": ["Nous joindre", "Contact us"],
+    "terms.10.b": ["Pour toute question sur ces conditions ou sur vos renseignements personnels, écrivez à l’administrateur de la plateforme, responsable de la protection des renseignements personnels :", "For any question about these terms or your personal information, write to the platform administrator, who is responsible for protecting personal information:"],
+    "privacy.officer.title": ["Administrateur de la plateforme Yachad Ezer", "Yachad Ezer platform administrator"],
     "privacy.officer.missing": ["À compléter par l’administrateur", "To be completed by the administrator"]
   };
 
@@ -779,7 +805,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "22";
+  var VERSION = "23";
 
   function pick(code) {
     if (code && LANGS[code]) return code;

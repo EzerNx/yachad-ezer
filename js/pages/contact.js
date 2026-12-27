@@ -5,7 +5,7 @@
 //  · personne ne peut relire les messages, sauf l'admin ;
 //  · les infos techniques (navigateur, appareil) ne partent QUE si la case est cochée,
 //    et la personne voit exactement ce qui sera envoyé.
-import { sb, t, lang, explain, isRateLimited, onLangChange } from "../app.js?v=22";
+import { sb, t, lang, explain, isRateLimited, onLangChange } from "../app.js?v=23";
 
 const $ = (id) => document.getElementById(id);
 const kind = () => document.querySelector('input[name="c-kind"]:checked')?.value || "bug";
@@ -40,7 +40,7 @@ counter();
 
 // La page d'où vient la personne, si elle a suivi un lien « Nous contacter » (ex. contact.html?page=membre).
 // Seuls des noms connus sont acceptés : un lien piégé ne peut rien glisser dans le formulaire.
-const PAGES = { membre: "membre.html", suivi: "suivi.html", connexion: "connexion.html", candidature: "devenir-intercesseur.html" };
+const PAGES = { membre: "membre.html", suivi: "suivi.html", connexion: "connexion.html", candidature: "devenir-intercesseur.html", conditions: "conditions.html" };
 const from = new URLSearchParams(location.search).get("page");
 if (from && Object.hasOwn(PAGES, from)) $("c-page").value = PAGES[from];
 

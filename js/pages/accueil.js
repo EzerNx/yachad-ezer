@@ -1,8 +1,8 @@
 // Script de la page index.html (page publique)
 import { sb, configured, showConfigWarning, t, lang, onLangChange, h, relDate,
-         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=22";
-import { setupInstall } from "../installer.js?v=22";
-import { setupHumanCheck, getHumanPass, isHumanCheckError } from "../humain.js?v=22";
+         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=23";
+import { setupInstall } from "../installer.js?v=23";
+import { setupHumanCheck, getHumanPass, isHumanCheckError } from "../humain.js?v=23";
 
 const $ = (id) => document.getElementById(id);
 const loadedAt = Date.now();
@@ -14,8 +14,9 @@ setupHumanCheck($("f-human"));
 function renderOfficer() {
   const box = $("officer");
   box.textContent = "";
-  if (PRIVACY_OFFICER.name && PRIVACY_OFFICER.email) {
-    box.append(h("b", {}, PRIVACY_OFFICER.name), " · ", h("b", {}, PRIVACY_OFFICER.email));
+  if (PRIVACY_OFFICER.email) {
+    box.append(h("b", {}, PRIVACY_OFFICER.name || t("privacy.officer.title")), " · ",
+      h("a", { href: "mailto:" + PRIVACY_OFFICER.email }, PRIVACY_OFFICER.email));
   } else {
     box.append(h("b", {}, t("privacy.officer.missing")));
   }

@@ -5,7 +5,7 @@
 // 2. À l'envoi, on échange son jeton contre un « laissez-passer » auprès de
 //    notre fonction « verifier-humain » (qui seule connaît la clé secrète).
 // 3. La demande part avec ce laissez-passer ; la base le consomme (migration 016).
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, TURNSTILE_SITE_KEY } from "./config.js?v=22";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, TURNSTILE_SITE_KEY } from "./config.js?v=23";
 
 export const humanCheckEnabled = !!TURNSTILE_SITE_KEY;
 let widgetId = null;
