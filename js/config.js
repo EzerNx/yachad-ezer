@@ -13,9 +13,11 @@ export const SUPABASE_PUBLISHABLE_KEY =
 
 // 2. Loi 25 : la personne responsable de la protection des renseignements
 //    personnels. Son nom et un courriel de contact s'affichent sur la page publique.
+//    Nom vide = le titre « Administrateur de la plateforme Yachad Ezer » s'affiche
+//    (traduit dans chaque langue). La loi permet d'afficher le titre plutôt que le nom.
 export const PRIVACY_OFFICER = {
-  name: "", // ex. : "Jean Dupont"
-  email: "", // ex. : "confidentialite@exemple.com"
+  name: "", // ex. : "Jean Dupont" (facultatif)
+  email: "contact@yachadezer.com",
 };
 
 // 3. Courriels automatiques (voir docs/courriels.md).

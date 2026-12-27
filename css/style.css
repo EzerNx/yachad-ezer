@@ -659,3 +659,10 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100
 /* Anti-robots Cloudflare : invisible tant que Cloudflare n'a pas de doute */
 .human-check:empty { display: none; }
 .human-check { min-height: 0; }
+
+/* Page « Conditions d'utilisation » */
+.terms { display: grid; gap: 28px; max-width: 760px; }
+.terms-sec h2 { font-size: 1.3rem; margin: 0 0 8px; }
+.terms-sec p, .terms-sec ul { margin: 0; line-height: 1.65; }
+.terms-sec ul { padding-left: 1.2em; display: grid; gap: 6px; }
+.terms-contact { margin-top: 12px !important; }
