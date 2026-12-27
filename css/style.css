@@ -655,3 +655,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100
 /* Courriels reçus (admin, migration 014) */
 .mail-subject { font-weight: 600; margin: 0; }
 .mail-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Anti-robots Cloudflare : invisible tant que Cloudflare n'a pas de doute */
+.human-check:empty { display: none; }
+.human-check { min-height: 0; }

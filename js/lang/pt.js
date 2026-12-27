@@ -109,6 +109,7 @@
   "f.age": "Tenho 14 anos ou mais, ou a idade mínima do meu país, se for maior. <span class=\"hint\">Menos de 14 anos: peça a um responsável que preencha este formulário com você.</span>",
   "f.age.err": "Confirme sua idade ou peça ajuda a um responsável.",
   "f.submit": "Enviar meu pedido",
+  "f.human.err": "A verificação anti-robôs ainda não terminou. Aguarde alguns segundos, marque a caixa se ela aparecer e tente novamente.",
   "f.send.err": "O envio não funcionou. Verifique sua conexão e tente novamente.",
   "f.notconfigured": "Este site ainda não está conectado ao Supabase.",
   "crisis.t": "Em perigo?",

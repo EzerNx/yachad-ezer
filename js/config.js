@@ -21,3 +21,9 @@ export const PRIVACY_OFFICER = {
 // 3. Courriels automatiques (voir docs/courriels.md).
 //    Mets true seulement APRÈS avoir déployé la fonction « send-reply ».
 export const EMAIL_REPLIES_ENABLED = true;
+
+// 4. Anti-robots Cloudflare Turnstile (voir docs/turnstile.md).
+//    La « clé de site » est PUBLIQUE : elle peut être ici.
+//    La « clé secrète » va SEULEMENT dans Supabase (secret TURNSTILE_SECRET).
+//    Vide = pas de vérification (le site fonctionne comme avant).
+export const TURNSTILE_SITE_KEY = "0x4AAAAAAHDaNakd1EBVWOPt";

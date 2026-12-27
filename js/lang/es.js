@@ -109,6 +109,7 @@
   "f.age": "Tengo 14 años o más, o la edad mínima de mi país si es mayor. <span class=\"hint\">Menos de 14 años: pide a uno de tus padres que llene este formulario contigo.</span>",
   "f.age.err": "Confirma tu edad o pide ayuda a uno de tus padres.",
   "f.submit": "Enviar mi petición",
+  "f.human.err": "La verificación antirrobots no ha terminado. Espera unos segundos, marca la casilla si aparece y vuelve a intentarlo.",
   "f.send.err": "El envío no funcionó. Revisa tu conexión e inténtalo de nuevo.",
   "f.notconfigured": "Este sitio aún no está conectado a Supabase.",
   "crisis.t": "¿En peligro?",

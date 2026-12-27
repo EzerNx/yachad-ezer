@@ -99,6 +99,7 @@
   "f.age": "Nina umri wa miaka 14 au zaidi, au umri wa chini wa nchi yangu ikiwa ni mkubwa zaidi. <span class=\"hint\">Chini ya miaka 14: mwombe mzazi ajaze fomu hii pamoja nawe.</span>",
   "f.age.err": "Thibitisha umri wako, au mwombe mzazi msaada.",
   "f.submit": "Tuma ombi langu",
+  "f.human.err": "Ukaguzi wa kuzuia roboti haujakamilika. Subiri sekunde chache, weka alama kwenye kisanduku kikitokea, kisha ujaribu tena.",
   "f.send.err": "Kutuma hakukufanikiwa. Angalia muunganisho wako kisha ujaribu tena.",
   "f.notconfigured": "Tovuti hii bado haijaunganishwa na Supabase.",
   "crisis.t": "Uko hatarini?",

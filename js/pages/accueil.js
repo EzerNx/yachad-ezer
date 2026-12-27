@@ -1,12 +1,14 @@
 // Script de la page index.html (page publique)
 import { sb, configured, showConfigWarning, t, lang, onLangChange, h, relDate,
-         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=21";
-import { setupInstall } from "../installer.js?v=21";
+         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=22";
+import { setupInstall } from "../installer.js?v=22";
+import { setupHumanCheck, getHumanPass, isHumanCheckError } from "../humain.js?v=22";
 
 const $ = (id) => document.getElementById(id);
 const loadedAt = Date.now();
 let lastWantsContact = null;
 showConfigWarning($("prayerForm"));
+setupHumanCheck($("f-human"));
 
 // ---------- Responsable Loi 25 (vient de config.js) ----------
 function renderOfficer() {
@@ -121,6 +123,10 @@ $("prayerForm").addEventListener("submit", async (e) => {
   const btn = $("submitBtn");
   btn.disabled = true; btn.textContent = t("sending");
   try {
+    // Anti-robots Cloudflare (si la clé de site est dans config.js)
+    const human = await getHumanPass();
+    if (human.missing) { sendError("f.human.err"); return; }
+
     // On crée l'identifiant ici pour pouvoir y rattacher l'identité juste après.
     const id = crypto.randomUUID();
     const needs = [...document.querySelectorAll('input[name="need"]:checked')].map((i) => i.value);
@@ -139,8 +145,14 @@ $("prayerForm").addEventListener("submit", async (e) => {
       follow_hash: followHash,
       category: $("f-cat").value || "autre",
     };
+    if (human.pass) row.human_pass = human.pass;
     let { error } = await sb.from("prayer_requests").insert(row);
     let followUrl = new URL("suivi.html#t=" + token, location.href).href;
+    // Si la migration 016 n'est pas encore faite, on envoie sans le laissez-passer.
+    if (error && error.code === "PGRST204" && /human_pass/.test(error.message || "")) {
+      delete row.human_pass;
+      ({ error } = await sb.from("prayer_requests").insert(row));
+    }
     // Si la migration 002 n'est pas encore faite, on envoie sans les nouvelles colonnes.
     // Si la migration 010 n'est pas encore faite, on envoie sans la catégorie.
     if (error && error.code === "PGRST204" && /category/.test(error.message || "")) {
@@ -168,7 +180,7 @@ $("prayerForm").addEventListener("submit", async (e) => {
     finish(wants, followUrl);
   } catch (err) {
     console.error(err);
-    sendError(isRateLimited(err) ? "err.spam" : "f.send.err");
+    sendError(isRateLimited(err) ? "err.spam" : isHumanCheckError(err) ? "f.human.err" : "f.send.err");
   } finally {
     btn.disabled = false; btn.textContent = t("f.submit");
   }
