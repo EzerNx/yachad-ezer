@@ -26,4 +26,4 @@ export const EMAIL_REPLIES_ENABLED = true;
 //    La « clé de site » est PUBLIQUE : elle peut être ici.
 //    La « clé secrète » va SEULEMENT dans Supabase (secret TURNSTILE_SECRET).
 //    Vide = pas de vérification (le site fonctionne comme avant).
-export const TURNSTILE_SITE_KEY = "";
+export const TURNSTILE_SITE_KEY = "0x4AAAAAAHDaNakd1EBVWOPt";
