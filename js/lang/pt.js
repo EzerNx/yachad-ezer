@@ -254,6 +254,7 @@
   "s.t.body": "Seu testemunho",
   "s.t.name": "Primeiro nome a exibir <span class=\"hint\">· opcional; senão, “Anônimo”</span>",
   "s.t.consent": "Aceito que este testemunho seja publicado no site da Yachad Ezer. Posso pedir que seja retirado a qualquer momento.",
+  "s.t.social": "Opcional: também aceito que seja partilhado nas redes sociais do Yachad Ezer (Facebook, Instagram, TikTok, YouTube), apenas com o nome indicado acima.",
   "s.t.send": "Enviar meu testemunho",
   "s.t.sent": "Obrigado! Seu testemunho será revisado e depois publicado.",
   "s.t.errBody": "Escreva pelo menos algumas palavras.",

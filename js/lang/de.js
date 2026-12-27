@@ -254,6 +254,7 @@
   "s.t.body": "Dein Zeugnis",
   "s.t.name": "Angezeigter Vorname <span class=\"hint\">· freiwillig, sonst „Anonym“</span>",
   "s.t.consent": "Ich bin einverstanden, dass dieses Zeugnis auf der Website von Yachad Ezer veröffentlicht wird. Ich kann jederzeit verlangen, dass es entfernt wird.",
+  "s.t.social": "Freiwillig: Ich bin auch einverstanden, dass es in den sozialen Netzwerken von Yachad Ezer (Facebook, Instagram, TikTok, YouTube) geteilt wird, nur mit dem oben angegebenen Vornamen.",
   "s.t.send": "Mein Zeugnis senden",
   "s.t.sent": "Danke! Dein Zeugnis wird gelesen und dann veröffentlicht.",
   "s.t.errBody": "Bitte schreib wenigstens ein paar Worte.",

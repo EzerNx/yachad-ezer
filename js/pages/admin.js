@@ -1,9 +1,9 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=20";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=20";
-import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=20";
-import { translateButton } from "../traduire.js?v=20";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=21";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=21";
+import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=21";
+import { translateButton } from "../traduire.js?v=21";
 
 const me = await requireRole(["admin"]);
 // Niveau de connexion : sans le code à 6 chiffres (aal1), la base refuse les données
@@ -22,6 +22,7 @@ const mailDrafts = {};     // réponses en cours aux courriels reçus
 const loadingLangs = new Set();   // langues de réponse en cours de chargement
 let loaded = false;
 let loadFailed = false;
+const TST_COLS = "id, body, display_name, lang, status, created_at, published_at";
 const state = { requests: [], members: [], observations: [], testimonies: [], settings: null, availability: [], contact: [], contactMissing: false,
   categories: null, verses: [], versesMissing: false };
 const replyDrafts = {};   // réponses modifiées à la main, gardées si la page se redessine
@@ -56,7 +57,7 @@ async function loadRequests() {
 
 async function loadAll() {
   const PROFILE_COLS = "id, display_name, church, motivation, role, active, created_at, approved_at, engagement_at";
-  const [r, m0, o, s, tst, av, ct, cat, vs, ib] = await Promise.all([
+  const [r, m0, o, s, tst0, av, ct, cat, vs, ib] = await Promise.all([
     loadRequests(),
     sb.from("profiles").select(PROFILE_COLS + ", languages, country, timezone").order("created_at"),
     sb.from("observations")
@@ -64,7 +65,7 @@ async function loadAll() {
       .order("created_at", { ascending: false }),
     sb.from("app_settings").select("auto_assign, per_request").eq("id", 1).maybeSingle(),
     sb.from("testimonies")
-      .select("id, body, display_name, lang, status, created_at, published_at")
+      .select(TST_COLS + ", social_consent_at")
       .order("created_at", { ascending: false }),
     sb.from("availability").select("member_id, weekday, start_min, end_min").order("weekday").order("start_min"),
     sb.from("contact_messages").select("id, kind, body, email, page, tech, lang, member_id, status, created_at").order("created_at", { ascending: false }),
@@ -76,6 +77,8 @@ async function loadAll() {
   ]);
   // Avant la migration 004, les colonnes langues/pays/fuseau n'existent pas : on relit sans elles
   const m = m0.error ? await sb.from("profiles").select(PROFILE_COLS).order("created_at") : m0;
+  // Avant la migration 015, la colonne social_consent_at n'existe pas : on relit sans elle
+  const tst = tst0.error ? await sb.from("testimonies").select(TST_COLS).order("created_at", { ascending: false }) : tst0;
   const err = r.error || m.error || o.error || s.error;
   if (err) { console.error(err); loadFailed = true; render(); return; }
   state.requests = r.data;
@@ -497,6 +500,7 @@ function viewTestimonies() {
       h("div", { class: "item-head" },
         h("span", { class: x.status === "publie" ? "pill ok" : x.status === "refuse" ? "pill" : "pill new" }, t("a.tst.st." + x.status)),
         h("span", { class: "pill plain" }, (x.lang || "fr").toUpperCase()),
+        h("span", { class: x.social_consent_at ? "pill ok" : "pill plain" }, t(x.social_consent_at ? "a.tst.social" : "a.tst.noSocial")),
         h("span", { class: "meta" }, t("a.tst.by", { name: x.display_name || t("tst.anon"), when: relDate(x.created_at) }))),
       h("p", { class: "body" }, x.body),
       h("div", { class: "item-foot" },
@@ -506,6 +510,7 @@ function viewTestimonies() {
   };
   return h("div", { class: "stack", style: "gap:24px" },
     pageHead(t("a.nav.tst"), t("a.tst.sub")),
+    h("p", { class: "hint" }, t("a.tst.socialHint")),
     h("div", { class: "toolbar" },
       segmented(t("a.nav.tst"), [["en_attente", t("a.tst.f.pending")], ["publie", t("a.tst.f.published")], ["refuse", t("a.tst.f.refused")]],
         tstFilter, (v) => { tstFilter = v; render(); })),

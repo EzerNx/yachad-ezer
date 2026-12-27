@@ -254,6 +254,7 @@
   "s.t.body": "Tu testimonio",
   "s.t.name": "Nombre de pila para mostrar <span class=\"hint\">· opcional; si no, «Anónimo»</span>",
   "s.t.consent": "Acepto que este testimonio se publique en el sitio de Yachad Ezer. Puedo pedir que se retire en cualquier momento.",
+  "s.t.social": "Opcional: también acepto que se comparta en las redes sociales de Yachad Ezer (Facebook, Instagram, TikTok, YouTube), solo con el nombre indicado arriba.",
   "s.t.send": "Enviar mi testimonio",
   "s.t.sent": "¡Gracias! Tu testimonio será revisado y luego publicado.",
   "s.t.errBody": "Escribe al menos unas palabras.",

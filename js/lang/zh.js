@@ -254,6 +254,7 @@
   "s.t.body": "您的见证",
   "s.t.name": "显示的名字 <span class=\"hint\">· 可选，否则显示“匿名”</span>",
   "s.t.consent": "我同意此见证发布在 Yachad Ezer 网站上。我可以随时要求撤下。",
+  "s.t.social": "可选：我也同意在 Yachad Ezer 的社交媒体（Facebook、Instagram、TikTok、YouTube）上分享，仅显示上面填写的名字。",
   "s.t.send": "提交我的见证",
   "s.t.sent": "谢谢！您的见证经审阅后会被发布。",
   "s.t.errBody": "请至少写几个字。",

@@ -254,6 +254,7 @@
   "s.t.body": "간증",
   "s.t.name": "표시할 이름 <span class=\"hint\">· 선택, 없으면 「익명」</span>",
   "s.t.consent": "이 간증이 Yachad Ezer 사이트에 게시되는 것에 동의합니다. 언제든지 삭제를 요청할 수 있습니다.",
+  "s.t.social": "선택 사항: Yachad Ezer의 소셜 미디어(Facebook, Instagram, TikTok, YouTube)에 공유하는 것에도 동의합니다. 위에 적은 이름만 표시됩니다.",
   "s.t.send": "간증 보내기",
   "s.t.sent": "감사합니다! 간증은 검토 후 게시됩니다.",
   "s.t.errBody": "몇 마디라도 적어 주세요.",

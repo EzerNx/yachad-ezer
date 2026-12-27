@@ -522,6 +522,10 @@
     "s.t.send": ["Envoyer mon témoignage", "Send my testimony"],
     "s.t.sent": ["Merci ! Votre témoignage sera relu puis publié.", "Thank you! Your testimony will be reviewed and then published."],
     "s.t.errBody": ["Écrivez au moins quelques mots.", "Please write at least a few words."],
+    "s.t.social": ["Facultatif : j’accepte aussi qu’il soit partagé sur les réseaux sociaux de Yachad Ezer (Facebook, Instagram, TikTok, YouTube), avec le prénom choisi ci-dessus seulement.", "Optional: I also agree that it may be shared on Yachad Ezer’s social media (Facebook, Instagram, TikTok, YouTube), with only the name given above."],
+    "a.tst.social": ["✓ Réseaux sociaux OK", "✓ Social media OK"],
+    "a.tst.noSocial": ["Site seulement", "Website only"],
+    "a.tst.socialHint": ["Seuls les témoignages marqués « Réseaux sociaux OK » peuvent servir dans une vidéo ou un réseau social.", "Only testimonies marked “Social media OK” may be used in a video or on social media."],
     "s.t.errConsent": ["Votre accord est nécessaire pour publier.", "Your agreement is needed to publish."],
     "s.del.h": ["Supprimer ma demande", "Delete my request"],
     "s.del.p": ["Votre demande, votre prénom, vos coordonnées et les notes des intercesseurs seront effacés définitivement.", "Your request, first name, contact details and the intercessors’ notes will be permanently erased."],
@@ -774,7 +778,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "20";
+  var VERSION = "21";
 
   function pick(code) {
     if (code && LANGS[code]) return code;

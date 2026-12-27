@@ -244,6 +244,7 @@
   "s.t.body": "Temwayaj ou",
   "s.t.name": "Premye non pou montre <span class=\"hint\">· si ou vle, sinon « San non »</span>",
   "s.t.consent": "Mwen dakò pou yo pibliye temwayaj sa a sou sit Yachad Ezer. Mwen ka mande pou yo retire l nenpòt ki lè.",
+  "s.t.social": "Si ou vle: mwen dakò tou pou yo pataje l sou rezo sosyal Yachad Ezer yo (Facebook, Instagram, TikTok, YouTube), ak sèlman non mwen ekri anlè a.",
   "s.t.send": "Voye temwayaj mwen",
   "s.t.sent": "Mèsi! Y ap li temwayaj ou epi y ap pibliye l.",
   "s.t.errBody": "Ekri omwen kèk mo.",

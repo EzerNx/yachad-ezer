@@ -1,7 +1,7 @@
 // Script de la page suivi.html (lien privé de la personne qui a demandé la prière)
 // Le jeton est dans l'adresse après « #t= ». La partie après # n'est jamais
 // envoyée au serveur de GitHub : seul ce script la lit, puis la passe à Supabase.
-import { sb, t, lang, h, relDate, fmtDate, onLangChange, isRateLimited, downloadJson } from "../app.js?v=20";
+import { sb, t, lang, h, relDate, fmtDate, onLangChange, isRateLimited, downloadJson } from "../app.js?v=21";
 
 const $ = (id) => document.getElementById(id);
 const token = new URLSearchParams(location.hash.slice(1)).get("t") || "";
@@ -46,7 +46,11 @@ $("tstForm").addEventListener("submit", async (e) => {
   if (!$("t-consent").checked) { err.textContent = t("s.t.errConsent"); err.hidden = false; return; }
   const btn = $("t-btn");
   btn.disabled = true;
-  const { error } = await sb.rpc("add_testimony", { p_token: token, p_body: body, p_name: $("t-name").value.trim(), p_lang: lang() });
+  const args = { p_token: token, p_body: body, p_name: $("t-name").value.trim(), p_lang: lang() };
+  let { error } = await sb.rpc("add_testimony", { ...args, p_social: $("t-social").checked });
+  // Migration 015 pas encore faite : la fonction n'a que 4 paramètres → on réessaie sans
+  // (le consentement réseaux n'est alors pas gardé, donc jamais supposé).
+  if (error && error.code === "PGRST202") ({ error } = await sb.rpc("add_testimony", args));
   btn.disabled = false;
   if (error) { err.textContent = t(isRateLimited(error) ? "err.spam" : "s.err"); err.hidden = false; return; }
   $("tstForm").hidden = true;
