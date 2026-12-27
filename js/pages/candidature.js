@@ -1,6 +1,6 @@
 // Script de la page devenir-intercesseur.html
-import { sb, showConfigWarning, explain, t, lang, onLangChange } from "../app.js?v=20";
-import { languagePicker, countrySelect, availabilityEditor, deviceTimezone, guessCountry } from "../profil.js?v=20";
+import { sb, showConfigWarning, explain, t, lang, onLangChange } from "../app.js?v=21";
+import { languagePicker, countrySelect, availabilityEditor, deviceTimezone, guessCountry } from "../profil.js?v=21";
 const $ = (id) => document.getElementById(id);
 showConfigWarning($("joinForm"));
 

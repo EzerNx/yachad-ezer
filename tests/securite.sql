@@ -819,3 +819,35 @@ select t.ok(not exists (select 1 from public.inbound_emails where id = '7c7c7c7c
   and exists (select 1 from public.inbound_emails where id = '7c7c7c7c-7c7c-7c7c-7c7c-7c7c7c7c7c71'),
   'Loi 25 : un courriel de plus de 12 mois est effacé, les récents restent');
 delete from public.inbound_emails;
+
+\echo
+\echo '== Consentement réseaux sociaux (migration 015) =='
+select t.as('postgres');
+delete from private.rate_events;
+select t.as('anon', '', '10.0.0.88');
+insert into public.prayer_requests (body, age_confirmed, lang, follow_hash)
+values ('Merci de prier pour ma famille', true, 'fr', encode(sha256(convert_to('jeton-reseaux-0123456789abcdefghij', 'UTF8')), 'hex'));
+select public.add_testimony('jeton-reseaux-0123456789abcdefghij', 'Témoignage sans la case cochée', 'Marc', 'fr');
+select public.add_testimony('jeton-reseaux-0123456789abcdefghij', 'Témoignage avec la case cochée', 'Marc', 'fr', true);
+select public.add_testimony('jeton-reseaux-0123456789abcdefghij', 'Témoignage ancien appel', 'Marc');
+select t.ok(t.fails('select social_consent_at from public.testimonies'),
+  'Le public ne voit pas la colonne de consentement réseaux');
+select t.as('postgres');
+select t.ok((select social_consent_at is null from public.testimonies where body = 'Témoignage sans la case cochée'),
+  'Case non cochée : aucun consentement réseaux');
+select t.ok((select social_consent_at is null from public.testimonies where body = 'Témoignage ancien appel'),
+  'Appel sans le 5e paramètre (ancien site) : aucun consentement réseaux');
+select t.ok((select social_consent_at is not null from public.testimonies where body = 'Témoignage avec la case cochée'),
+  'Case cochée : la date du consentement est gardée');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1');
+update public.testimonies set social_consent_at = now() where body = 'Témoignage sans la case cochée';
+update public.testimonies set social_consent_at = null where body = 'Témoignage avec la case cochée';
+select t.as('postgres');
+select t.ok((select social_consent_at is null from public.testimonies where body = 'Témoignage sans la case cochée')
+  and (select social_consent_at is not null from public.testimonies where body = 'Témoignage avec la case cochée'),
+  'Même l''admin ne peut ni inventer ni effacer un consentement réseaux');
+select t.ok((select public.request_export('jeton-reseaux-0123456789abcdefghij')::text like '%social_consent_at%'),
+  'Le fichier « mes données » montre le consentement réseaux');
+select t.ok((select count(*) = 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+             where n.nspname = 'public' and p.proname = 'add_testimony'),
+  'Une seule version de add_testimony reste (l''ancienne est supprimée)');

@@ -43,7 +43,7 @@ jobs:
         run: bash outils/sauvegarde/sauvegarder.sh sauvegarde
       - name: Garder le fichier chiffré 90 jours
         if: steps.secrets.outputs.ok == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: sauvegarde-${{ github.run_number }}
           path: sauvegarde/

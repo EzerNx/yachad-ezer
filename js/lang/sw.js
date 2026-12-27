@@ -244,6 +244,7 @@
   "s.t.body": "Ushuhuda wako",
   "s.t.name": "Jina la kuonyesha <span class=\"hint\">· hiari, vinginevyo «Bila jina»</span>",
   "s.t.consent": "Ninakubali ushuhuda huu uchapishwe kwenye tovuti ya Yachad Ezer. Ninaweza kuomba uondolewe wakati wowote.",
+  "s.t.social": "Si lazima: ninakubali pia ushirikiwe kwenye mitandao ya kijamii ya Yachad Ezer (Facebook, Instagram, TikTok, YouTube), kwa jina nililoandika hapo juu tu.",
   "s.t.send": "Tuma ushuhuda wangu",
   "s.t.sent": "Asante! Ushuhuda wako utasomwa kisha kuchapishwa.",
   "s.t.errBody": "Andika angalau maneno machache.",

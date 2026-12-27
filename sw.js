@@ -7,20 +7,20 @@
 //   · on ne touche JAMAIS aux appels vers Supabase (les données restent privées)
 //   · les pages sont toujours redemandées au réseau d'abord (version la plus récente)
 // =====================================================================
-const CACHE = "yachad-ezer-v20";   // les vidéos (videos/) ne sont jamais mises en cache : trop lourdes
+const CACHE = "yachad-ezer-v21";   // les vidéos (videos/) ne sont jamais mises en cache : trop lourdes
 const ASSETS = [
   // Les pages sont gardées SANS « .html » : Cloudflare Pages sert /contact directement,
   // alors que /contact.html y renvoie une redirection, qu'un service worker ne peut pas
   // resservir depuis son cache. GitHub Pages accepte aussi les adresses sans « .html ».
   "./", "suivi", "connexion", "devenir-intercesseur", "mot-de-passe",
   "membre", "admin", "contact", "comment-ca-marche",
-  "css/style.css?v=20", "css/fonts.css?v=20",
-  "js/boot.js?v=20", "js/i18n.js?v=20", "js/app.js?v=20", "js/config.js?v=20", "js/vendor/supabase-2.117.3.js",
-  "js/pages/accueil.js?v=20", "js/pages/suivi.js?v=20", "js/pages/connexion.js?v=20", "js/pages/candidature.js?v=20",
-  "js/pages/mot-de-passe.js?v=20", "js/pages/contact.js?v=20", "js/pages/comment.js?v=20", "js/pages/membre.js?v=20", "js/pages/admin.js?v=20",
-  "js/profil.js?v=20", "js/traduire.js?v=20", "js/partage.js?v=20", "js/categories.js?v=20", "js/mes-categories.js?v=20", "js/installer.js?v=20",
+  "css/style.css?v=21", "css/fonts.css?v=21",
+  "js/boot.js?v=21", "js/i18n.js?v=21", "js/app.js?v=21", "js/config.js?v=21", "js/vendor/supabase-2.117.3.js",
+  "js/pages/accueil.js?v=21", "js/pages/suivi.js?v=21", "js/pages/connexion.js?v=21", "js/pages/candidature.js?v=21",
+  "js/pages/mot-de-passe.js?v=21", "js/pages/contact.js?v=21", "js/pages/comment.js?v=21", "js/pages/membre.js?v=21", "js/pages/admin.js?v=21",
+  "js/profil.js?v=21", "js/traduire.js?v=21", "js/partage.js?v=21", "js/categories.js?v=21", "js/mes-categories.js?v=21", "js/installer.js?v=21",
   // Les 8 langues supplémentaires : petites, gardées pour l'usage hors ligne
-  ...["es", "pt", "sw", "ht", "de", "ru", "zh", "ko"].map((c) => "js/lang/" + c + ".js?v=20"),
+  ...["es", "pt", "sw", "ht", "de", "ru", "zh", "ko"].map((c) => "js/lang/" + c + ".js?v=21"),
   "favicon.svg", "icons/icon-192.png", "icons/icon-512.png",
 ];
 
