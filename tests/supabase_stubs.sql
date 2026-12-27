@@ -17,6 +17,7 @@ create table if not exists auth.users (
   id                 uuid primary key default gen_random_uuid(),
   email              text,
   raw_user_meta_data jsonb not null default '{}'::jsonb,
+  email_confirmed_at timestamptz,   -- vide tant que la personne n'a pas cliqué le lien de confirmation
   created_at         timestamptz not null default now()
 );
 

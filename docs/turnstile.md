@@ -1,7 +1,7 @@
 # Anti-robots : Cloudflare Turnstile
 
-Turnstile protège le formulaire de demande de prière contre les robots qui
-enverraient des centaines de fausses demandes. C'est gratuit et, le plus
+Turnstile protège trois formulaires contre les robots : la demande de prière
+(migration 016), « Nous contacter » et l'inscription des intercesseurs (migration 017). C'est gratuit et, le plus
 souvent, invisible : une case n'apparaît que si Cloudflare a un doute.
 
 ## Comment ça marche
@@ -50,3 +50,20 @@ Navigateur ──(demande + laissez-passer)──> base : le déclencheur le con
   Avec un nom d'hôte inattendu : le widget n'a pas `yachadezer.com` dans Cloudflare.
 - **Tout bloquer d'urgence est inutile** : pour revenir en arrière, éteindre l'interrupteur
   (`require_human = false`) ; le site fonctionne alors comme avant.
+
+## Formulaires « Nous contacter » et « Devenir intercesseur » (migration 017)
+
+Même fonction, même laissez-passer, même interrupteur.
+
+- **Nous contacter** : `send_contact` reçoit le laissez-passer (7e paramètre `p_pass`).
+- **Inscription** : le laissez-passer voyage dans les métadonnées de `signUp`.
+  Le déclencheur de création de compte le vérifie, puis l'efface des données du compte.
+  Si la vérification échoue, Supabase répond seulement « Database error saving new user » :
+  le site affiche alors le message « vérification anti-robots pas terminée ».
+- **Comptes créés par l'admin** dans Supabase (Authentication > Add user, case
+  « Auto Confirm User ») : pas besoin de laissez-passer.
+- Condition : la confirmation par courriel doit rester **activée** dans Supabase
+  (Authentication > Sign In / Providers > Email > Confirm email). C'est le réglage actuel.
+
+Installation : exécuter `supabase/migrations/017_anti_robots_formulaires.sql` dans le SQL Editor.
+Rien d'autre : la fonction et la clé secrète sont déjà en place.

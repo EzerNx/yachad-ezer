@@ -887,3 +887,40 @@ select t.as('postgres');
 select t.ok(not exists (select 1 from public.prayer_requests where human_pass is not null),
   'Le laissez-passer n''est jamais enregistré avec la demande');
 update public.app_settings set require_human = false where id = 1;
+
+\echo
+\echo '== Anti-robots sur « Nous contacter » et l''inscription (migration 017) =='
+select t.as('postgres');
+delete from private.rate_events;
+select t.as('anon', '', '10.0.0.93');
+select t.ok((select public.send_contact('question', 'Interrupteur éteint : message sans laissez-passer', null, null, null, 'fr')),
+  'Contact, interrupteur éteint : un message sans laissez-passer passe');
+select t.as('service_role');
+select public.issue_human_pass(encode(sha256(convert_to('passe-contact-0123456789abcdef', 'UTF8')), 'hex'));
+select public.issue_human_pass(encode(sha256(convert_to('passe-inscription-0123456789ab', 'UTF8')), 'hex'));
+select public.issue_human_pass(encode(sha256(convert_to('passe-demande-0123456789abcdef', 'UTF8')), 'hex'));
+select t.as('postgres');
+update public.app_settings set require_human = true where id = 1;
+select t.as('anon', '', '10.0.0.94');
+select t.ok(t.fails('select public.send_contact(''question'', ''Robot sans laissez-passer ici'')'),
+  'Contact, interrupteur allumé : sans laissez-passer, le message est refusé');
+select t.ok((select public.send_contact('question', 'Vraie personne avec laissez-passer', null, null, null, 'fr', 'passe-contact-0123456789abcdef')),
+  'Contact : avec un laissez-passer valide, le message passe');
+select t.ok(t.fails('select public.send_contact(''question'', ''Même laissez-passer une 2e fois'', null, null, null, ''fr'', ''passe-contact-0123456789abcdef'')'),
+  'Contact : le même laissez-passer ne sert pas deux fois');
+select t.ok(t.w('insert into public.prayer_requests (body, age_confirmed, human_pass) values (''Demande après 017'', true, ''passe-demande-0123456789abcdef'')') = 1
+  and t.fails('insert into public.prayer_requests (body, age_confirmed) values (''Demande robot après 017'', true)'),
+  'Demandes : toujours protégées après la migration 017');
+select t.as('postgres');
+select t.ok(t.fails($q$insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000e1', 'robot@test', '{"display_name":"Robot"}')$q$),
+  'Inscription sans laissez-passer : le compte n''est pas créé');
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000e2', 'humain@test', '{"display_name":"Lydie","human_pass":"passe-inscription-0123456789ab"}');
+select t.ok(exists (select 1 from public.profiles where id = '00000000-0000-0000-0000-0000000000e2'),
+  'Inscription avec un laissez-passer valide : le compte et le profil sont créés');
+select t.ok((select not (raw_user_meta_data ? 'human_pass') from auth.users where id = '00000000-0000-0000-0000-0000000000e2'),
+  'Le laissez-passer est effacé des données du compte');
+insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-0000-0000-0000000000e3', 'cree-par-admin@test', now());
+select t.ok(exists (select 1 from public.profiles where id = '00000000-0000-0000-0000-0000000000e3'),
+  'Un compte créé et confirmé par l''admin dans le tableau de bord n''a pas besoin de laissez-passer');
+update public.app_settings set require_human = false where id = 1;

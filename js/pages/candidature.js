@@ -1,6 +1,8 @@
 // Script de la page devenir-intercesseur.html
-import { sb, showConfigWarning, explain, t, lang, onLangChange } from "../app.js?v=23";
-import { languagePicker, countrySelect, availabilityEditor, deviceTimezone, guessCountry } from "../profil.js?v=23";
+import { sb, showConfigWarning, explain, t, lang, onLangChange } from "../app.js?v=24";
+import { languagePicker, countrySelect, availabilityEditor, deviceTimezone, guessCountry } from "../profil.js?v=24";
+import { setupHumanCheck, getHumanPass } from "../humain.js?v=24";
+setupHumanCheck(document.getElementById("j-human"));
 const $ = (id) => document.getElementById(id);
 showConfigWarning($("joinForm"));
 
@@ -46,6 +48,10 @@ $("joinForm").addEventListener("submit", async (e) => {
 
   const btn = $("j-btn");
   btn.disabled = true; btn.textContent = t("sending");
+  // Anti-robots Cloudflare : le laissez-passer voyage avec l'inscription ;
+  // la base le vérifie puis l'efface (migration 017).
+  const human = await getHumanPass();
+  if (human.missing) { btn.disabled = false; btn.textContent = t("join.submit"); return fail("f.human.err"); }
   // signUp crée le compte. Le trigger de la base crée le profil « candidat ».
   const { error } = await sb.auth.signUp({
     email,
@@ -56,10 +62,14 @@ $("joinForm").addEventListener("submit", async (e) => {
         display_name: name, church: $("j-church").value.trim(), motivation, engagement: "true",
         languages: spoken, country: country.value(), timezone: tz,
         availability: slots.map((x) => ({ d: x.weekday, s: x.start_min, e: x.end_min })),
+        ...(human.pass ? { human_pass: human.pass } : {}),
       },
     },
   });
   btn.disabled = false; btn.textContent = t("join.submit");
+  // Supabase ne transmet pas le détail : un refus du déclencheur arrive comme
+  // « Database error saving new user » (le plus souvent : laissez-passer manquant ou expiré).
+  if (error && /Database error saving new user/i.test(error.message || "")) return fail("f.human.err");
   if (error) return fail(error);
   $("formSection").hidden = true;
   $("doneSection").hidden = false;
