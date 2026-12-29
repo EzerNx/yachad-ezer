@@ -924,3 +924,19 @@ insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-00
 select t.ok(exists (select 1 from public.profiles where id = '00000000-0000-0000-0000-0000000000e3'),
   'Un compte créé et confirmé par l''admin dans le tableau de bord n''a pas besoin de laissez-passer');
 update public.app_settings set require_human = false where id = 1;
+
+\echo
+\echo '== Courriels envoyés depuis l''admin (migration 018) =='
+select t.as('postgres');
+insert into public.outbound_emails (mailbox, to_email, subject, body) values ('contact', 'marie@example.com', 'Suite à votre demande', 'Bonjour Marie');
+select t.as('authenticated', '00000000-0000-0000-0000-0000000000a1');
+select t.ok((select count(*) from public.outbound_emails) = 1, 'L''admin voit les courriels envoyés');
+select t.ok(t.fails($q$insert into public.outbound_emails (mailbox, to_email, subject, body) values ('contact', 'x@example.com', 'Faux', 'Faux envoi')$q$),
+  'Même l''admin ne peut pas écrire une fausse trace (seule la fonction serveur écrit)');
+select t.as('anon');
+select t.ok(t.fails('select count(*) from public.outbound_emails'), 'Le public ne voit pas les courriels envoyés');
+select t.as('postgres');
+select t.ok(t.fails($q$insert into public.outbound_emails (mailbox, to_email, subject, body) values ('admin', 'x@example.com', 'Sujet', 'Message')$q$),
+  'Une boîte d''envoi inconnue est refusée par la base');
+select t.ok(t.fails($q$insert into public.outbound_emails (mailbox, to_email, subject, body) values ('contact', 'pas une adresse', 'Sujet', 'Message')$q$),
+  'Une adresse invalide est refusée par la base');

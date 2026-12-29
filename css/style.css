@@ -666,3 +666,8 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100
 .terms-sec p, .terms-sec ul { margin: 0; line-height: 1.65; }
 .terms-sec ul { padding-left: 1.2em; display: grid; gap: 6px; }
 .terms-contact { margin-top: 12px !important; }
+
+/* Admin : écrire un nouveau courriel */
+.compose { display: grid; gap: 12px; border-color: var(--gold); }
+.toolbar .spacer { flex: 1; }
+.compose h3 { margin: 0; }

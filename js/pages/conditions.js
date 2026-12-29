@@ -1,5 +1,5 @@
 // Script de la page conditions.html : affiche le responsable Loi 25 venant de config.js.
-import { t, onLangChange, PRIVACY_OFFICER } from "../app.js?v=24";
+import { t, onLangChange, PRIVACY_OFFICER } from "../app.js?v=25";
 
 function renderOfficer() {
   const who = document.getElementById("t-officer");

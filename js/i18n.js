@@ -752,6 +752,22 @@
     "a.mail.err": ["Envoi impossible : {msg}", "Couldn’t send: {msg}"],
     "a.mail.empty.msg": ["Écrivez une réponse.", "Write a reply."],
     "a.mail.replied": ["Réponse envoyée depuis {from} · {when}", "Reply sent from {from} · {when}"],
+    "a.mail.new": ["Nouveau courriel", "New email"],
+    "a.mail.new.cancel": ["Fermer", "Close"],
+    "a.mail.new.title": ["Écrire un nouveau courriel", "Write a new email"],
+    "a.mail.new.hint": ["Pour joindre une personne dont le message n’est pas ici (par exemple arrivé seulement dans Gmail, avant le 24 décembre 2026). Sa réponse arrivera dans « Courriels reçus ».", "To reach someone whose message isn’t here (for example one that only reached Gmail, before December 24, 2026). Their reply will appear in “Received emails”."],
+    "a.mail.from": ["Envoyer depuis", "Send from"],
+    "a.mail.to": ["Adresse du destinataire", "Recipient’s address"],
+    "a.mail.to.short": ["À :", "To:"],
+    "a.mail.subject": ["Sujet", "Subject"],
+    "a.mail.msg": ["Message", "Message"],
+    "a.mail.new.err.to": ["Adresse du destinataire invalide (une seule adresse).", "Invalid recipient address (one address only)."],
+    "a.mail.new.err.subject": ["Écrivez un sujet.", "Write a subject."],
+    "a.mail.new.sent": ["Courriel envoyé à {to} depuis {from}.", "Email sent to {to} from {from}."],
+    "a.mail.f.sent": ["Envoyés", "Sent"],
+    "a.mail.sentList.empty": ["Aucun courriel envoyé pour l’instant.", "No emails sent yet."],
+    "a.mail.sent.migration": ["La liste des envois n’est pas encore activée : exécutez supabase/migrations/018_courriels_envoyes.sql dans Supabase.", "The sent list isn’t enabled yet: run supabase/migrations/018_courriels_envoyes.sql in Supabase."],
+    "a.obs.write": ["Écrire un nouveau courriel", "Write a new email"],
     "a.mail.read": ["Marquer comme lu", "Mark as read"],
     "a.mail.archive": ["Archiver", "Archive"],
     "a.mail.spam": ["Pourriel", "Spam"],
@@ -805,7 +821,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "24";
+  var VERSION = "25";
 
   function pick(code) {
     if (code && LANGS[code]) return code;
