@@ -416,14 +416,18 @@ input[type=time]:focus { border-color: var(--gold); outline: none; box-shadow: 0
 .mobile-top { display: none; align-items: center; justify-content: space-between; gap: 10px; }
 .mobile-top .right { display: flex; align-items: center; gap: 6px; }
 @media (max-width: 860px) {
-  .app { grid-template-columns: 1fr; }
-  .sidebar { position: fixed; inset: auto 0 0 0; top: auto; height: auto; z-index: 20; flex-direction: row; justify-content: space-around;
+  /* Sur téléphone, la page entière ne défile plus : seul le contenu (.app-main) défile,
+     et la barre d'onglets reste à sa place en bas. Une barre « position: fixed » se faisait
+     emporter par Safari (iPhone, iPad) quand sa barre d'adresse rétrécit en défilant. */
+  .app { grid-template-columns: 1fr; display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  .app-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .sidebar { position: static; order: 2; flex: none; height: auto; z-index: 20; flex-direction: row; justify-content: space-around;
     border-right: 0; border-top: 1px solid var(--chrome-line);
     padding: 6px max(8px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-right, 0px)); gap: 2px; }
   .sidebar .brand, .side-label, .side-foot, .sidebar .side-prefs { display: none; }
   .nav-item { flex-direction: column; gap: 3px; font-size: .7rem; padding: 7px 4px; flex: 1; text-align: center; justify-content: center; position: relative; }
   .nav-item .count { position: absolute; top: 2px; left: 55%; margin: 0; height: 18px; min-width: 18px; font-size: .65rem; padding: 0 5px; }
-  .app-main { padding-top: 16px; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .app-main { padding-top: 16px; padding-bottom: 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .mobile-top { display: flex; }
   .mobile-top .brand b { display: none; }
 }

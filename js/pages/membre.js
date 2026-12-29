@@ -1,11 +1,11 @@
 // Script de la page membre.html (portail intercesseur)
 import { sb, h, fmtDate, relDate, toast, needLabel, requireRole, signOut, avatar, t, lang, onLangChange,
-         explain, downloadJson } from "../app.js?v=25";
-import { languagePicker, countrySelect, timezoneSelect, availabilityEditor } from "../profil.js?v=25";
-import { translateButton } from "../traduire.js?v=25";
-import { openShare } from "../partage.js?v=25";
-import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=25";
-import * as perso from "../mes-categories.js?v=25";
+         explain, downloadJson } from "../app.js?v=26";
+import { languagePicker, countrySelect, timezoneSelect, availabilityEditor } from "../profil.js?v=26";
+import { translateButton } from "../traduire.js?v=26";
+import { openShare } from "../partage.js?v=26";
+import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=26";
+import * as perso from "../mes-categories.js?v=26";
 
 const me = await requireRole(["intercesseur", "admin"]);
 

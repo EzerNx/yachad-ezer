@@ -1,8 +1,8 @@
 // Script de la page index.html (page publique)
 import { sb, configured, showConfigWarning, t, lang, onLangChange, h, relDate,
-         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=25";
-import { setupInstall } from "../installer.js?v=25";
-import { setupHumanCheck, getHumanPass, isHumanCheckError } from "../humain.js?v=25";
+         isRateLimited, randomToken, sha256Hex, copyText, PRIVACY_OFFICER } from "../app.js?v=26";
+import { setupInstall } from "../installer.js?v=26";
+import { setupHumanCheck, getHumanPass, isHumanCheckError } from "../humain.js?v=26";
 
 const $ = (id) => document.getElementById(id);
 const loadedAt = Date.now();
