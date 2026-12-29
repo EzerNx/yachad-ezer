@@ -31,7 +31,7 @@
   if (lang !== "fr" && lang !== "en") {
     var s = document.createElement("script");
     s.id = "ye-pack-" + lang;
-    s.src = "js/lang/" + lang + ".js?v=25";
+    s.src = "js/lang/" + lang + ".js?v=26";
     document.head.appendChild(s);
   }
 })();

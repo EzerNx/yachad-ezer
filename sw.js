@@ -7,20 +7,20 @@
 //   · on ne touche JAMAIS aux appels vers Supabase (les données restent privées)
 //   · les pages sont toujours redemandées au réseau d'abord (version la plus récente)
 // =====================================================================
-const CACHE = "yachad-ezer-v25";   // les vidéos (videos/) ne sont jamais mises en cache : trop lourdes
+const CACHE = "yachad-ezer-v26";   // les vidéos (videos/) ne sont jamais mises en cache : trop lourdes
 const ASSETS = [
   // Les pages sont gardées SANS « .html » : Cloudflare Pages sert /contact directement,
   // alors que /contact.html y renvoie une redirection, qu'un service worker ne peut pas
   // resservir depuis son cache. GitHub Pages accepte aussi les adresses sans « .html ».
   "./", "suivi", "connexion", "devenir-intercesseur", "mot-de-passe",
   "membre", "admin", "contact", "comment-ca-marche", "conditions",
-  "css/style.css?v=25", "css/fonts.css?v=25",
-  "js/boot.js?v=25", "js/i18n.js?v=25", "js/app.js?v=25", "js/config.js?v=25", "js/vendor/supabase-2.117.3.js",
-  "js/pages/accueil.js?v=25", "js/pages/suivi.js?v=25", "js/pages/connexion.js?v=25", "js/pages/candidature.js?v=25",
-  "js/pages/mot-de-passe.js?v=25", "js/pages/contact.js?v=25", "js/pages/comment.js?v=25", "js/pages/conditions.js?v=25", "js/pages/membre.js?v=25", "js/pages/admin.js?v=25",
-  "js/profil.js?v=25", "js/traduire.js?v=25", "js/partage.js?v=25", "js/categories.js?v=25", "js/mes-categories.js?v=25", "js/installer.js?v=25", "js/humain.js?v=25",
+  "css/style.css?v=26", "css/fonts.css?v=26",
+  "js/boot.js?v=26", "js/i18n.js?v=26", "js/app.js?v=26", "js/config.js?v=26", "js/vendor/supabase-2.117.3.js",
+  "js/pages/accueil.js?v=26", "js/pages/suivi.js?v=26", "js/pages/connexion.js?v=26", "js/pages/candidature.js?v=26",
+  "js/pages/mot-de-passe.js?v=26", "js/pages/contact.js?v=26", "js/pages/comment.js?v=26", "js/pages/conditions.js?v=26", "js/pages/membre.js?v=26", "js/pages/admin.js?v=26",
+  "js/profil.js?v=26", "js/traduire.js?v=26", "js/partage.js?v=26", "js/categories.js?v=26", "js/mes-categories.js?v=26", "js/installer.js?v=26", "js/humain.js?v=26",
   // Les 8 langues supplémentaires : petites, gardées pour l'usage hors ligne
-  ...["es", "pt", "sw", "ht", "de", "ru", "zh", "ko"].map((c) => "js/lang/" + c + ".js?v=25"),
+  ...["es", "pt", "sw", "ht", "de", "ru", "zh", "ko"].map((c) => "js/lang/" + c + ".js?v=26"),
   "favicon.svg", "icons/icon-192.png", "icons/icon-512.png",
 ];
 

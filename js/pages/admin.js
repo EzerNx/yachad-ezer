@@ -1,9 +1,9 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=25";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=25";
-import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=25";
-import { translateButton } from "../traduire.js?v=25";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=26";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=26";
+import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=26";
+import { translateButton } from "../traduire.js?v=26";
 
 const me = await requireRole(["admin"]);
 // Niveau de connexion : sans le code à 6 chiffres (aal1), la base refuse les données
@@ -20,6 +20,8 @@ let contactFilter = "open";
 let inboxSource = "form";   // onglet Messages : « form » (formulaire du site) ou « mail » (courriels reçus)
 const mailDrafts = {};     // réponses en cours aux courriels reçus
 // Nouveau courriel écrit par l'admin (fonction « envoyer-courriel », migration 018)
+// Remonter en haut : sur téléphone c'est le contenu qui défile, pas la page
+function scrollToTop() { document.getElementById("main")?.scrollTo({ top: 0 }); window.scrollTo({ top: 0 }); }
 const compose = { open: false, mailbox: "contact", to: "", subject: "", message: "" };
 const loadingLangs = new Set();   // langues de réponse en cours de chargement
 let loaded = false;
@@ -42,7 +44,7 @@ if (me) {
     tab = b.dataset.tab;
     document.querySelectorAll("[data-tab]").forEach((x) => (x === b ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current")));
     render();
-    window.scrollTo({ top: 0 });
+    scrollToTop();
   }));
   onLangChange(render);
   await loadAll();
@@ -719,7 +721,7 @@ function writeTo(email, code) {
   tab = "contact"; inboxSource = "mail"; mailFilter = "open";
   document.querySelectorAll("[data-tab]").forEach((x) => (x.dataset.tab === "contact" ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current")));
   render();
-  window.scrollTo({ top: 0 });
+  scrollToTop();
 }
 
 /* ===================== STATISTIQUES ===================== */
