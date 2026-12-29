@@ -5,8 +5,8 @@
 //  · personne ne peut relire les messages, sauf l'admin ;
 //  · les infos techniques (navigateur, appareil) ne partent QUE si la case est cochée,
 //    et la personne voit exactement ce qui sera envoyé.
-import { sb, t, lang, explain, isRateLimited, onLangChange } from "../app.js?v=24";
-import { setupHumanCheck, getHumanPass, isHumanCheckError } from "../humain.js?v=24";
+import { sb, t, lang, explain, isRateLimited, onLangChange } from "../app.js?v=25";
+import { setupHumanCheck, getHumanPass, isHumanCheckError } from "../humain.js?v=25";
 setupHumanCheck(document.getElementById("c-human"));
 
 const $ = (id) => document.getElementById(id);

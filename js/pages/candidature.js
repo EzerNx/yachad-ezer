@@ -1,7 +1,7 @@
 // Script de la page devenir-intercesseur.html
-import { sb, showConfigWarning, explain, t, lang, onLangChange } from "../app.js?v=24";
-import { languagePicker, countrySelect, availabilityEditor, deviceTimezone, guessCountry } from "../profil.js?v=24";
-import { setupHumanCheck, getHumanPass } from "../humain.js?v=24";
+import { sb, showConfigWarning, explain, t, lang, onLangChange } from "../app.js?v=25";
+import { languagePicker, countrySelect, availabilityEditor, deviceTimezone, guessCountry } from "../profil.js?v=25";
+import { setupHumanCheck, getHumanPass } from "../humain.js?v=25";
 setupHumanCheck(document.getElementById("j-human"));
 const $ = (id) => document.getElementById(id);
 showConfigWarning($("joinForm"));

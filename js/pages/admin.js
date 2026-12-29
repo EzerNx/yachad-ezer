@@ -1,9 +1,9 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=24";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=24";
-import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=24";
-import { translateButton } from "../traduire.js?v=24";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=25";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=25";
+import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=25";
+import { translateButton } from "../traduire.js?v=25";
 
 const me = await requireRole(["admin"]);
 // Niveau de connexion : sans le code à 6 chiffres (aal1), la base refuse les données
@@ -19,6 +19,8 @@ let tstFilter = "en_attente";
 let contactFilter = "open";
 let inboxSource = "form";   // onglet Messages : « form » (formulaire du site) ou « mail » (courriels reçus)
 const mailDrafts = {};     // réponses en cours aux courriels reçus
+// Nouveau courriel écrit par l'admin (fonction « envoyer-courriel », migration 018)
+const compose = { open: false, mailbox: "contact", to: "", subject: "", message: "" };
 const loadingLangs = new Set();   // langues de réponse en cours de chargement
 let loaded = false;
 let loadFailed = false;
@@ -57,7 +59,7 @@ async function loadRequests() {
 
 async function loadAll() {
   const PROFILE_COLS = "id, display_name, church, motivation, role, active, created_at, approved_at, engagement_at";
-  const [r, m0, o, s, tst0, av, ct, cat, vs, ib] = await Promise.all([
+  const [r, m0, o, s, tst0, av, ct, cat, vs, ib, ob] = await Promise.all([
     loadRequests(),
     sb.from("profiles").select(PROFILE_COLS + ", languages, country, timezone").order("created_at"),
     sb.from("observations")
@@ -74,6 +76,7 @@ async function loadAll() {
     sb.from("inbound_emails")
       .select("id, mailbox, from_email, from_name, subject, body, has_attachments, status, received_at, replies:inbound_replies(id, body, sent_at)")
       .order("received_at", { ascending: false }).limit(200),
+    sb.from("outbound_emails").select("id, mailbox, to_email, subject, body, sent_at").order("sent_at", { ascending: false }).limit(200),
   ]);
   // Avant la migration 004, les colonnes langues/pays/fuseau n'existent pas : on relit sans elles
   const m = m0.error ? await sb.from("profiles").select(PROFILE_COLS).order("created_at") : m0;
@@ -94,6 +97,8 @@ async function loadAll() {
   state.versesMissing = !!vs.error;
   state.inbox = ib.error ? [] : ib.data;               // table absente avant la migration 014
   state.inboxMissing = !!ib.error;
+  state.outbox = ob.error ? [] : ob.data;              // table absente avant la migration 018
+  state.outboxMissing = !!ob.error;
   loaded = true;
   loadFailed = false;
   render();
@@ -349,6 +354,12 @@ function obsCard(o) {
       errBox);
   }
 
+  // Écrire un nouveau courriel à la personne (par exemple après un premier envoi, ou si sa réponse
+  // est arrivée seulement dans Gmail) : l'adresse vient de sa demande.
+  const write = canReply && p.contact_method === "courriel"
+    ? h("button", { class: "btn btn-ghost btn-sm", type: "button" }, t("a.obs.write"))
+    : null;
+  if (write) write.addEventListener("click", () => writeTo(p.contact_value, r.code));
   const read = o.status === "nouvelle" ? h("button", { class: "btn btn-ghost btn-sm", type: "button" }, t("a.markRead")) : null;
   if (read) read.addEventListener("click", () => act(sb.from("observations").update({ status: "lue" }).eq("id", o.id)));
 
@@ -365,7 +376,7 @@ function obsCard(o) {
       translateButton(r.body, r.lang)) : null,
     !canReply ? h("p", { class: "hint" }, t(r && r.wants_contact ? "a.obs.noDetails" : "a.obs.internal")) : null,
     reply,
-    read ? h("div", { class: "item-foot" }, read) : null);
+    read || write ? h("div", { class: "item-foot" }, read, write) : null);
 }
 
 /* ===================== INTERCESSEURS ===================== */
@@ -631,11 +642,84 @@ function viewInbox() {
         h("span", { class: "spacer" }),
         x.status === "pourriel" ? null : btn("a.mail.spam", "pourriel")));
   };
+  const newBtn = h("button", { class: compose.open ? "btn btn-secondary btn-sm" : "btn btn-primary btn-sm", type: "button" },
+    t(compose.open ? "a.mail.new.cancel" : "a.mail.new"));
+  newBtn.addEventListener("click", () => { compose.open = !compose.open; render(); });
+  const sentCard = (x) => h("article", { class: "item" },
+    h("div", { class: "item-head" },
+      h("span", { class: "pill ok" }, t("a.mail.f.sent")),
+      h("span", { class: "tag" }, x.mailbox + "@yachadezer.com"),
+      h("span", { class: "meta" }, relDate(x.sent_at))),
+    h("p", {}, t("a.mail.to.short"), " ", h("span", { class: "email" }, x.to_email)),
+    h("p", { class: "mail-subject" }, x.subject),
+    h("p", { class: "body mail-body" }, x.body));
+  const body = mailFilter === "sent"
+    ? (state.outboxMissing ? h("p", { class: "err" }, t("a.mail.sent.migration"))
+      : h("div", { class: "list" }, state.outbox.length ? state.outbox.map(sentCard) : h("p", { class: "empty" }, t("a.mail.sentList.empty"))))
+    : h("div", { class: "list" }, list.length ? list.map(card) : h("p", { class: "empty" }, t("a.mail.empty")));
   return h("div", { class: "stack", style: "gap:16px" },
     h("p", { class: "muted" }, t("a.mail.sub")),
     h("div", { class: "toolbar" },
-      segmented(t("a.ct.src.mail"), [["open", t("a.ct.open")], ["spam", t("a.mail.f.spam")], ["all", t("a.ct.all")]], mailFilter, (v) => { mailFilter = v; render(); })),
-    h("div", { class: "list" }, list.length ? list.map(card) : h("p", { class: "empty" }, t("a.mail.empty"))));
+      segmented(t("a.ct.src.mail"), [["open", t("a.ct.open")], ["sent", t("a.mail.f.sent")], ["spam", t("a.mail.f.spam")], ["all", t("a.ct.all")]], mailFilter, (v) => { mailFilter = v; render(); }),
+      h("span", { class: "spacer" }), newBtn),
+    compose.open ? composeCard() : null,
+    body);
+}
+
+// Écrire un NOUVEAU courriel à une adresse tapée par l'admin (par exemple une personne
+// dont le message est arrivé avant les « Courriels reçus », seulement dans Gmail).
+function composeCard() {
+  const from = () => compose.mailbox + "@yachadezer.com";
+  const to = h("input", { id: "cmp-to", type: "email", autocomplete: "off", maxlength: "254", placeholder: "nom@exemple.com" });
+  const subject = h("input", { id: "cmp-subject", type: "text", maxlength: "300" });
+  const msg = h("textarea", { id: "cmp-msg", rows: "7", maxlength: "8000", placeholder: t("a.mail.ph") });
+  to.value = compose.to; subject.value = compose.subject; msg.value = compose.message;
+  to.addEventListener("input", () => { compose.to = to.value; });
+  subject.addEventListener("input", () => { compose.subject = subject.value; });
+  msg.addEventListener("input", () => { compose.message = msg.value; });
+  const errBox = h("p", { class: "err", role: "alert", hidden: true });
+  const fail = (text) => { errBox.textContent = text; errBox.hidden = false; };
+  const send = h("button", { class: "btn btn-primary btn-sm", type: "button" }, t("a.mail.send", { from: from() }));
+  send.addEventListener("click", async () => {
+    errBox.hidden = true;
+    const dest = to.value.trim();
+    if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(dest)) return fail(t("a.mail.new.err.to"));
+    if (!subject.value.trim()) return fail(t("a.mail.new.err.subject"));
+    if (msg.value.trim().length < 2) return fail(t("a.mail.empty.msg"));
+    send.disabled = true;
+    const { data, error } = await sb.functions.invoke("envoyer-courriel", {
+      body: { mailbox: compose.mailbox, to: dest, subject: subject.value.trim(), message: msg.value.trim() },
+    });
+    send.disabled = false;
+    let why = data && data.error;
+    if (error && !why) {
+      try { why = (await error.context.json()).error; } catch (e) { why = error.message; }
+      if (error.context && error.context.status === 404) why = "fonction envoyer-courriel non déployée";
+    }
+    if (error || !data || !data.ok) return fail(t("a.mail.err", { msg: why || "?" }));
+    toast(t("a.mail.new.sent", { to: dest, from: from() }));
+    Object.assign(compose, { open: false, to: "", subject: "", message: "" });
+    mailFilter = "sent";
+    await loadAll();
+  });
+  return h("section", { class: "item compose" },
+    h("h3", {}, t("a.mail.new.title")),
+    h("p", { class: "hint" }, t("a.mail.new.hint")),
+    segmented(t("a.mail.from"), [["contact", "contact@yachadezer.com"], ["equipe", "equipe@yachadezer.com"]], compose.mailbox, (v) => { compose.mailbox = v; render(); }),
+    h("div", { class: "field" }, h("label", { for: "cmp-to" }, t("a.mail.to")), to),
+    h("div", { class: "field" }, h("label", { for: "cmp-subject" }, t("a.mail.subject")), subject),
+    h("div", { class: "field" }, h("label", { for: "cmp-msg" }, t("a.mail.msg")), msg),
+    errBox,
+    h("div", { class: "item-foot" }, send));
+}
+
+// Depuis une observation : ouvrir « Nouveau courriel » avec l'adresse de la personne déjà remplie
+function writeTo(email, code) {
+  Object.assign(compose, { open: true, mailbox: "contact", to: email, subject: compose.subject || "Yachad Ezer · " + code });
+  tab = "contact"; inboxSource = "mail"; mailFilter = "open";
+  document.querySelectorAll("[data-tab]").forEach((x) => (x.dataset.tab === "contact" ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current")));
+  render();
+  window.scrollTo({ top: 0 });
 }
 
 /* ===================== STATISTIQUES ===================== */
