@@ -5,7 +5,9 @@
 //  · personne ne peut relire les messages, sauf l'admin ;
 //  · les infos techniques (navigateur, appareil) ne partent QUE si la case est cochée,
 //    et la personne voit exactement ce qui sera envoyé.
-import { sb, t, lang, explain, isRateLimited, onLangChange } from "../app.js?v=23";
+import { sb, t, lang, explain, isRateLimited, onLangChange } from "../app.js?v=24";
+import { setupHumanCheck, getHumanPass, isHumanCheckError } from "../humain.js?v=24";
+setupHumanCheck(document.getElementById("c-human"));
 
 const $ = (id) => document.getElementById(id);
 const kind = () => document.querySelector('input[name="c-kind"]:checked')?.value || "bug";
@@ -65,16 +67,22 @@ $("contactForm").addEventListener("submit", async (e) => {
 
   const btn = $("c-btn");
   btn.disabled = true; btn.textContent = t("sending");
-  const { error } = await sb.rpc("send_contact", {
+  // Anti-robots Cloudflare (même laissez-passer que le formulaire de demande)
+  const human = await getHumanPass();
+  if (human.missing) { btn.disabled = false; btn.textContent = t("ct.send"); return fail("f.human.err"); }
+  const args = {
     p_kind: kind(),
     p_body: body,
     p_email: email || null,
     p_page: $("c-page").value.trim() || null,
     p_tech: $("c-tech").checked ? techInfo() : null,
     p_lang: lang(),
-  });
+  };
+  let { error } = await sb.rpc("send_contact", { ...args, p_pass: human.pass || null });
+  // Migration 017 pas encore faite : la fonction n'a que 6 paramètres → on réessaie sans
+  if (error && error.code === "PGRST202") ({ error } = await sb.rpc("send_contact", args));
   btn.disabled = false; btn.textContent = t("ct.send");
-  if (error) return fail(isRateLimited(error) ? "err.spam" : error);
+  if (error) return fail(isRateLimited(error) ? "err.spam" : isHumanCheckError(error) ? "f.human.err" : error);
 
   $("c-done-p").textContent = t(email ? "ct.done.p" : "ct.done.noreply");
   $("formSection").hidden = true;

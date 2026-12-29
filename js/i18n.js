@@ -805,7 +805,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "23";
+  var VERSION = "24";
 
   function pick(code) {
     if (code && LANGS[code]) return code;
