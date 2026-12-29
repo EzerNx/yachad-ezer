@@ -704,6 +704,10 @@
     "ct.tech": ["Joindre les informations techniques (navigateur et appareil) :", "Attach technical details (browser and device):"],
     "ct.email": ["Votre courriel <span class=\"hint\">· seulement si vous voulez une réponse</span>", "Your email <span class=\"hint\">· only if you want a reply</span>"],
     "ct.privacy": ["Votre message et votre courriel servent seulement à vous répondre et à améliorer le site. Ils sont effacés automatiquement après 6 mois.", "Your message and email are used only to reply to you and to improve the site. They are deleted automatically after 6 months."],
+    "ct.wa.title": ["Vous préférez WhatsApp ?", "Prefer WhatsApp?"],
+    "ct.wa.hint": ["Pour une question ou un problème sur le site. Pour une demande de prière, utilisez plutôt le formulaire confidentiel de l’accueil. WhatsApp appartient à Meta : votre numéro sera visible par notre équipe.", "For a question or a problem with the website. For a prayer request, please use the confidential form on the home page instead. WhatsApp belongs to Meta: your number will be visible to our team."],
+    "ct.wa.btn": ["Écrire sur WhatsApp", "Message us on WhatsApp"],
+    "ct.wa.text": ["Bonjour Yachad Ezer, j’ai une question : ", "Hello Yachad Ezer, I have a question: "],
     "ct.send": ["Envoyer le message", "Send the message"],
     "ct.done.h": ["Merci, votre message est bien arrivé.", "Thank you, your message has arrived."],
     "ct.done.p": ["Nous le lisons. Comme vous avez laissé votre courriel, nous vous répondrons.", "We are reading it. Since you left your email, we will reply to you."],
@@ -821,7 +825,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "26";
+  var VERSION = "27";
 
   function pick(code) {
     if (code && LANGS[code]) return code;

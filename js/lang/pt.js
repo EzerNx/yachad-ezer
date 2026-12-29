@@ -336,4 +336,8 @@
   "terms.10.s": "Fale conosco",
   "terms.10.b": "Para qualquer pergunta sobre estes termos ou sobre as suas informações pessoais, escreva ao administrador da plataforma, responsável pela proteção das informações pessoais:",
   "privacy.officer.title": "Administrador da plataforma Yachad Ezer",
+  "ct.wa.title": "Prefere o WhatsApp?",
+  "ct.wa.hint": "Para uma pergunta ou um problema no site. Para um pedido de oração, use antes o formulário confidencial da página inicial. O WhatsApp pertence à Meta: o seu número ficará visível para a nossa equipe.",
+  "ct.wa.btn": "Escreva-nos no WhatsApp",
+  "ct.wa.text": "Olá Yachad Ezer, tenho uma pergunta: ",
 };

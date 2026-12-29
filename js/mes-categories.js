@@ -1,8 +1,8 @@
 // Catégories PERSONNELLES de l'intercesseur (migration 011).
 // Chacun crée ses catégories, choisit ses jours de prière, et y range les demandes
 // qui lui sont confiées. Personne d'autre ne les voit, pas même l'admin.
-import { sb, h, t, toast, explain } from "./app.js?v=26";
-import { dayName } from "./profil.js?v=26";
+import { sb, h, t, toast, explain } from "./app.js?v=27";
+import { dayName } from "./profil.js?v=27";
 
 export const state = {
   available: false,   // false tant que la migration 011 n'est pas faite

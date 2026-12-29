@@ -29,3 +29,8 @@ export const EMAIL_REPLIES_ENABLED = true;
 //    La « clé secrète » va SEULEMENT dans Supabase (secret TURNSTILE_SECRET).
 //    Vide = pas de vérification (le site fonctionne comme avant).
 export const TURNSTILE_SITE_KEY = "0x4AAAAAAHDaNakd1EBVWOPt";
+
+// 5. Bouton « Écrire sur WhatsApp » de la page « Nous contacter ».
+//    Le numéro WhatsApp Business, en chiffres seulement, avec l'indicatif du pays
+//    (ex. "15145551234" pour +1 514 555-1234). Vide = pas de bouton.
+export const WHATSAPP_NUMBER = "";

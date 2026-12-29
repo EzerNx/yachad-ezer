@@ -675,3 +675,8 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100
 .compose { display: grid; gap: 12px; border-color: var(--gold); }
 .toolbar .spacer { flex: 1; }
 .compose h3 { margin: 0; }
+
+/* « Nous contacter » : bouton WhatsApp */
+.wa-box { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); display: grid; gap: 8px; justify-items: start; }
+.wa-box h2 { font-size: 1.15rem; margin: 0; }
+.wa-box p { margin: 0; }
