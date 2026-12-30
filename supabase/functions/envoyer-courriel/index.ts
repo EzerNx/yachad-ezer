@@ -11,6 +11,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.117.3";
 import { corsHeaders, json, sendEmail } from "../_shared/email.ts";
 import { niveauAal } from "../_shared/aal.ts";
+import { checkPieces } from "../_shared/pieces.ts";
 
 const DOMAIN = "yachadezer.com";
 
@@ -38,7 +39,7 @@ Deno.serve(async (req) => {
   if (niveauAal(token) !== "aal2") return json({ ok: false, error: "double authentification requise : reconnectez-vous avec votre code à 6 chiffres" }, 403);
 
   // 2. Quoi, à qui, depuis quelle adresse ?
-  let b: { mailbox?: string; to?: string; subject?: string; message?: string };
+  let b: { mailbox?: string; to?: string; subject?: string; message?: string; attachments?: unknown };
   try { b = await req.json(); } catch { return json({ ok: false, error: "bad json" }, 400); }
   const mailbox = b.mailbox === "equipe" ? "equipe" : b.mailbox === "contact" ? "contact" : null;
   const to = cleanAddress(b.to ?? "");
@@ -49,17 +50,23 @@ Deno.serve(async (req) => {
   if (to.endsWith("@" + DOMAIN)) return json({ ok: false, error: "écrivez à une adresse extérieure au site" }, 400);
   if (!subject) return json({ ok: false, error: "écrivez un sujet" }, 400);
   if (message.length < 2 || message.length > 8000) return json({ ok: false, error: "message invalide" }, 400);
+  const pj = checkPieces(b.attachments);
+  if (pj.error !== undefined) return json({ ok: false, error: pj.error }, 400);
+  const pieces = pj.pieces;
 
   // 3. Envoi par Brevo depuis contact@ ou equipe@
   const from = `${mailbox}@${DOMAIN}`;
   try {
-    await sendEmail(to, subject, message, { fromEmail: from, maxLength: 8000 });
+    await sendEmail(to, subject, message, { fromEmail: from, maxLength: 8000, attachments: pieces });
   } catch (e) {
     console.error(e);
     return json({ ok: false, error: e instanceof Error ? e.message : "envoi impossible" }, 502);
   }
   // 4. Trace (si la migration 018 manque, le courriel est quand même parti)
-  const { error: dbErr } = await svc.from("outbound_emails").insert({ mailbox, to_email: to, subject, body: message, sent_by: uid });
+  const names = pieces.map((x) => x.name);
+  let { error: dbErr } = await svc.from("outbound_emails").insert({ mailbox, to_email: to, subject, body: message, sent_by: uid, attachment_names: names });
+  // Migration 019 pas encore faite (pas de colonne attachment_names) : trace sans les noms
+  if (dbErr) ({ error: dbErr } = await svc.from("outbound_emails").insert({ mailbox, to_email: to, subject, body: message, sent_by: uid }));
   if (dbErr) console.error("trace non gardée :", dbErr.message);
   return json({ ok: true, from, logged: !dbErr });
 });

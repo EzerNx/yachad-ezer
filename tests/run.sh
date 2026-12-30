@@ -50,6 +50,8 @@ OUT=$(mktemp)
   psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/017_anti_robots_formulaires.sql   # relancée : doit rester sans erreur
   psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/018_courriels_envoyes.sql
   psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/018_courriels_envoyes.sql   # relancée : doit rester sans erreur
+  psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/019_pieces_jointes.sql
+  psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/019_pieces_jointes.sql   # relancée : doit rester sans erreur
   psql -v ON_ERROR_STOP=1 -d $DB -f tests/securite.sql
 } >"$OUT" 2>&1 || { cat "$OUT"; echo "Le chargement du schéma ou des tests a échoué."; exit 1; }
 

@@ -1,9 +1,9 @@
 // Script de la page admin.html (portail administrateur)
 import { sb, h, fmtDate, relDate, toast, needLabel, statusLabel, requireRole, signOut, avatar,
-         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=27";
-import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=27";
-import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=27";
-import { translateButton } from "../traduire.js?v=27";
+         t, lang, onLangChange, copyText, EMAIL_REPLIES_ENABLED } from "../app.js?v=28";
+import { languageName, countryName, fmtSlot, slotCells, dayName } from "../profil.js?v=28";
+import { categoryPicker, categoryFilter, catLabel } from "../categories.js?v=28";
+import { translateButton } from "../traduire.js?v=28";
 
 const me = await requireRole(["admin"]);
 // Niveau de connexion : sans le code à 6 chiffres (aal1), la base refuse les données
@@ -22,6 +22,9 @@ const mailDrafts = {};     // réponses en cours aux courriels reçus
 // Nouveau courriel écrit par l'admin (fonction « envoyer-courriel », migration 018)
 // Remonter en haut : sur téléphone c'est le contenu qui défile, pas la page
 function scrollToTop() { document.getElementById("main")?.scrollTo({ top: 0 }); window.scrollTo({ top: 0 }); }
+// Colonnes lues ; « attachment_names » arrive avec la migration 019 (relu sans elle avant)
+const INBOX_COLS = "id, mailbox, from_email, from_name, subject, body, has_attachments, status, received_at, replies:inbound_replies(id, body, sent_at";
+const OUTBOX_COLS = "id, mailbox, to_email, subject, body, sent_at";
 const compose = { open: false, mailbox: "contact", to: "", subject: "", message: "" };
 const loadingLangs = new Set();   // langues de réponse en cours de chargement
 let loaded = false;
@@ -76,9 +79,9 @@ async function loadAll() {
     sb.from("prayer_requests").select("id, category"),   // colonne ajoutée par la migration 010 : peut manquer
     sb.from("daily_verses").select("id, verse_date, lang, body, reference").order("verse_date", { ascending: false }).limit(60),
     sb.from("inbound_emails")
-      .select("id, mailbox, from_email, from_name, subject, body, has_attachments, status, received_at, replies:inbound_replies(id, body, sent_at)")
+      .select(INBOX_COLS + ", attachment_names)")
       .order("received_at", { ascending: false }).limit(200),
-    sb.from("outbound_emails").select("id, mailbox, to_email, subject, body, sent_at").order("sent_at", { ascending: false }).limit(200),
+    sb.from("outbound_emails").select(OUTBOX_COLS + ", attachment_names").order("sent_at", { ascending: false }).limit(200),
   ]);
   // Avant la migration 004, les colonnes langues/pays/fuseau n'existent pas : on relit sans elles
   const m = m0.error ? await sb.from("profiles").select(PROFILE_COLS).order("created_at") : m0;
@@ -97,10 +100,14 @@ async function loadAll() {
   state.categories = cat.error ? null : new Map(cat.data.map((x) => [x.id, x.category]));   // null avant la migration 010
   state.verses = vs.error ? [] : vs.data;              // table absente avant la migration 013
   state.versesMissing = !!vs.error;
-  state.inbox = ib.error ? [] : ib.data;               // table absente avant la migration 014
-  state.inboxMissing = !!ib.error;
-  state.outbox = ob.error ? [] : ob.data;              // table absente avant la migration 018
-  state.outboxMissing = !!ob.error;
+  let ib2 = ib;
+  if (ib.error) ib2 = await sb.from("inbound_emails").select(INBOX_COLS + ")").order("received_at", { ascending: false }).limit(200);
+  state.inbox = ib2.error ? [] : ib2.data;
+  state.inboxMissing = !!ib2.error;
+  let ob2 = ob;
+  if (ob.error) ob2 = await sb.from("outbound_emails").select(OUTBOX_COLS).order("sent_at", { ascending: false }).limit(200);
+  state.outbox = ob2.error ? [] : ob2.data;              // table absente avant la migration 018
+  state.outboxMissing = !!ob2.error;
   loaded = true;
   loadFailed = false;
   render();
@@ -603,16 +610,20 @@ function viewInbox() {
     ta.value = mailDrafts[x.id] ?? "";
     ta.addEventListener("input", () => { mailDrafts[x.id] = ta.value; });
     const send = h("button", { class: "btn btn-primary btn-sm", type: "button" }, t("a.mail.send", { from }));
+    const pj = piecesPicker("reply-" + x.id);
     send.addEventListener("click", async () => {
       const message = ta.value.trim();
       if (message.length < 2) { toast(t("a.mail.empty.msg")); return; }
       send.disabled = true;
-      const { data, error } = await sb.functions.invoke("repondre-courriel", { body: { email_id: x.id, message } });
+      let attachments;
+      try { attachments = await pj.read(); } catch (e) { send.disabled = false; toast(t("a.pj.err.read", { name: e.message })); return; }
+      const { data, error } = await sb.functions.invoke("repondre-courriel", { body: { email_id: x.id, message, attachments } });
       send.disabled = false;
       let msg = data && data.error;
       if (error && !msg) { try { msg = (await error.context.json()).error; } catch (e) { msg = error.message; } }
       if (error || !data || !data.ok) { toast(t("a.mail.err", { msg: msg || "?" })); return; }
       delete mailDrafts[x.id];
+      pj.clear();
       toast(t("a.mail.sent", { from }));
       await loadAll();
     });
@@ -634,9 +645,11 @@ function viewInbox() {
         [...x.replies].sort((a, b) => a.sent_at.localeCompare(b.sent_at)).map((r) =>
           h("div", { class: "testi-box" },
             h("span", { class: "hint" }, t("a.mail.replied", { from, when: relDate(r.sent_at) })),
-            h("p", { class: "mail-body" }, r.body)))) : null,
+            h("p", { class: "mail-body" }, r.body),
+            pjLine(r.attachment_names)))) : null,
       x.status === "pourriel" ? null : h("div", { class: "field" },
         h("label", { for: "mail-" + x.id }, t("a.mail.reply", { to: x.from_email })), ta),
+      x.status === "pourriel" ? null : pj.el,
       h("div", { class: "item-foot" },
         x.status === "pourriel" ? null : send,
         x.status === "nouveau" ? btn("a.mail.read", "lu") : null,
@@ -654,7 +667,8 @@ function viewInbox() {
       h("span", { class: "meta" }, relDate(x.sent_at))),
     h("p", {}, t("a.mail.to.short"), " ", h("span", { class: "email" }, x.to_email)),
     h("p", { class: "mail-subject" }, x.subject),
-    h("p", { class: "body mail-body" }, x.body));
+    h("p", { class: "body mail-body" }, x.body),
+    pjLine(x.attachment_names));
   const body = mailFilter === "sent"
     ? (state.outboxMissing ? h("p", { class: "err" }, t("a.mail.sent.migration"))
       : h("div", { class: "list" }, state.outbox.length ? state.outbox.map(sentCard) : h("p", { class: "empty" }, t("a.mail.sentList.empty"))))
@@ -668,6 +682,51 @@ function viewInbox() {
     body);
 }
 
+// Pièces jointes d'un courriel de l'admin : jusqu'à 3 fichiers, 4 Mo chacun, 5 Mo en tout.
+// Les fichiers choisis restent en mémoire (pickedFiles) le temps d'écrire, même si l'écran se redessine.
+// La fonction serveur revérifie tout (_shared/pieces.ts) : ces contrôles-ci servent à prévenir tôt.
+const pickedFiles = {};
+const PJ_EXT = ["pdf", "jpg", "jpeg", "png", "gif", "webp", "heic", "txt", "doc", "docx", "odt", "rtf", "xls", "xlsx", "ods", "csv", "ppt", "pptx", "odp"];
+const kb = (n) => (n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + " Ko" : (n / 1024 / 1024).toFixed(1).replace(".", ",") + " Mo");
+function piecesPicker(key) {
+  const files = (pickedFiles[key] ||= []);
+  const input = h("input", { type: "file", multiple: true, hidden: true, accept: PJ_EXT.map((e) => "." + e).join(",") });
+  const list = h("div", { class: "pj-list" });
+  const btn = h("button", { class: "btn btn-ghost btn-sm", type: "button" }, t("a.pj.add"));
+  const draw = () => {
+    list.replaceChildren(...files.map((f, i) => {
+      const x = h("button", { class: "pj-del", type: "button", "aria-label": t("a.pj.remove", { name: f.name }) }, "×");
+      x.addEventListener("click", () => { files.splice(i, 1); draw(); });
+      return h("span", { class: "pj-chip" }, f.name + " · " + kb(f.size), x);
+    }));
+    btn.disabled = files.length >= 3;
+  };
+  btn.addEventListener("click", () => input.click());
+  input.addEventListener("change", () => {
+    for (const f of input.files) {
+      const ext = (f.name.split(".").pop() || "").toLowerCase();
+      if (files.length >= 3) { toast(t("a.pj.err.count")); break; }
+      if (!f.name.includes(".") || !PJ_EXT.includes(ext)) { toast(t("a.pj.err.type", { name: f.name })); continue; }
+      if (f.size > 4 * 1024 * 1024) { toast(t("a.pj.err.size", { name: f.name })); continue; }
+      if (files.reduce((n, g) => n + g.size, 0) + f.size > 5 * 1024 * 1024) { toast(t("a.pj.err.total")); continue; }
+      files.push(f);
+    }
+    input.value = "";
+    draw();
+  });
+  draw();
+  // Lit les fichiers en base64 pour l'envoi
+  const read = () => Promise.all(files.map((f) => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve({ name: f.name, content: String(r.result).split(",")[1] || "" });
+    r.onerror = () => reject(new Error(f.name));
+    r.readAsDataURL(f);
+  })));
+  const clear = () => { files.length = 0; draw(); };
+  return { el: h("div", { class: "pj" }, btn, input, list, h("p", { class: "hint" }, t("a.pj.hint"))), read, clear };
+}
+const pjLine = (names) => (names && names.length ? h("p", { class: "hint" }, "📎 " + names.join(" · ")) : null);
+
 // Écrire un NOUVEAU courriel à une adresse tapée par l'admin (par exemple une personne
 // dont le message est arrivé avant les « Courriels reçus », seulement dans Gmail).
 function composeCard() {
@@ -679,6 +738,7 @@ function composeCard() {
   to.addEventListener("input", () => { compose.to = to.value; });
   subject.addEventListener("input", () => { compose.subject = subject.value; });
   msg.addEventListener("input", () => { compose.message = msg.value; });
+  const pj = piecesPicker("compose");
   const errBox = h("p", { class: "err", role: "alert", hidden: true });
   const fail = (text) => { errBox.textContent = text; errBox.hidden = false; };
   const send = h("button", { class: "btn btn-primary btn-sm", type: "button" }, t("a.mail.send", { from: from() }));
@@ -689,8 +749,10 @@ function composeCard() {
     if (!subject.value.trim()) return fail(t("a.mail.new.err.subject"));
     if (msg.value.trim().length < 2) return fail(t("a.mail.empty.msg"));
     send.disabled = true;
+    let attachments;
+    try { attachments = await pj.read(); } catch (e) { send.disabled = false; return fail(t("a.pj.err.read", { name: e.message })); }
     const { data, error } = await sb.functions.invoke("envoyer-courriel", {
-      body: { mailbox: compose.mailbox, to: dest, subject: subject.value.trim(), message: msg.value.trim() },
+      body: { mailbox: compose.mailbox, to: dest, subject: subject.value.trim(), message: msg.value.trim(), attachments },
     });
     send.disabled = false;
     let why = data && data.error;
@@ -701,6 +763,7 @@ function composeCard() {
     if (error || !data || !data.ok) return fail(t("a.mail.err", { msg: why || "?" }));
     toast(t("a.mail.new.sent", { to: dest, from: from() }));
     Object.assign(compose, { open: false, to: "", subject: "", message: "" });
+    pj.clear();
     mailFilter = "sent";
     await loadAll();
   });
@@ -711,6 +774,7 @@ function composeCard() {
     h("div", { class: "field" }, h("label", { for: "cmp-to" }, t("a.mail.to")), to),
     h("div", { class: "field" }, h("label", { for: "cmp-subject" }, t("a.mail.subject")), subject),
     h("div", { class: "field" }, h("label", { for: "cmp-msg" }, t("a.mail.msg")), msg),
+    pj.el,
     errBox,
     h("div", { class: "item-foot" }, send));
 }

@@ -940,3 +940,10 @@ select t.ok(t.fails($q$insert into public.outbound_emails (mailbox, to_email, su
   'Une boîte d''envoi inconnue est refusée par la base');
 select t.ok(t.fails($q$insert into public.outbound_emails (mailbox, to_email, subject, body) values ('contact', 'pas une adresse', 'Sujet', 'Message')$q$),
   'Une adresse invalide est refusée par la base');
+
+\echo
+\echo '== Pièces jointes (migration 019) =='
+select t.as('postgres');
+select t.ok((select attachment_names = '{}' from public.outbound_emails limit 1), 'Les anciens courriels envoyés ont une liste de pièces jointes vide');
+select t.ok(exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'inbound_replies' and column_name = 'attachment_names'),
+  'Les réponses gardent aussi le nom des pièces jointes');

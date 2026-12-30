@@ -60,5 +60,22 @@ verif(traces.length === 1 && traces[0].to_email === "marie@example.com" && trace
 const r2 = await poste(J_ADMIN, { ...bon, mailbox: "equipe" });
 verif(r2.ok && (envois[1] as { sender: { email: string } }).sender.email === "equipe@yachadezer.com", "on peut aussi envoyer depuis equipe@yachadezer.com");
 
+// --- Pièces jointes ---
+const fic = (n: number) => btoa("x".repeat(n));            // fichier de n octets
+const pdf = { name: "C:\\Documents\\lettre.pdf", content: fic(3000) };
+verif((await poste(J_ADMIN, { ...bon, attachments: [{ name: "virus.exe", content: fic(30) }] })).status === 400, "un programme (.exe) est refusé");
+verif((await poste(J_ADMIN, { ...bon, attachments: [{ name: "a.pdf", content: fic(30) }, { name: "b.pdf", content: fic(30) }, { name: "c.pdf", content: fic(30) }, { name: "d.pdf", content: fic(30) }] })).status === 400, "plus de 3 pièces jointes : refusé");
+verif((await poste(J_ADMIN, { ...bon, attachments: [{ name: "gros.pdf", content: btoa("x".repeat(4 * 1024 * 1024 + 3)) }] })).status === 400, "un fichier de plus de 4 Mo est refusé");
+verif((await poste(J_ADMIN, { ...bon, attachments: [{ name: "a.pdf", content: btoa("x".repeat(3 * 1024 * 1024)) }, { name: "b.pdf", content: btoa("x".repeat(3 * 1024 * 1024)) }] })).status === 400, "plus de 5 Mo en tout : refusé");
+verif((await poste(J_ADMIN, { ...bon, attachments: [{ name: "lettre.pdf", content: "pas du base64 !" }] })).status === 400, "un contenu illisible est refusé");
+const avant = envois.length;
+const r3 = await poste(J_ADMIN, { ...bon, attachments: [pdf, { name: "photo.JPG", content: fic(600) }] });
+const e3 = envois[avant] as { attachment?: { name: string; content: string }[] };
+verif(r3.ok && e3.attachment?.length === 2 && e3.attachment[0].name === "lettre.pdf" && e3.attachment[0].content === pdf.content,
+  "deux pièces jointes partent avec le courriel (nom nettoyé du chemin, contenu intact)");
+const t3 = traces.at(-1) as { attachment_names?: string[] };
+verif(JSON.stringify(t3.attachment_names) === JSON.stringify(["lettre.pdf", "photo.JPG"]), "la trace garde seulement les noms des fichiers, pas leur contenu");
+verif(!("attachment" in (envois[0] as object)), "un courriel sans pièce jointe n'en porte pas");
+
 console.log(`\nRésultat : ${ok} réussis, ${ko} échoués`);
 if (ko) Deno.exit(1);

@@ -2,7 +2,7 @@
 // Étape 1 : la personne demande un lien.
 // Étape 2 : elle clique le lien du courriel ; Supabase la ramène ici
 //           avec un jeton temporaire (événement PASSWORD_RECOVERY).
-import { sb, t, explain } from "../app.js?v=27";
+import { sb, t, explain } from "../app.js?v=28";
 
 const $ = (id) => document.getElementById(id);
 

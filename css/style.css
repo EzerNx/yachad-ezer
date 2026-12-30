@@ -680,3 +680,9 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100
 .wa-box { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); display: grid; gap: 8px; justify-items: start; }
 .wa-box h2 { font-size: 1.15rem; margin: 0; }
 .wa-box p { margin: 0; }
+/* Admin : pièces jointes */
+.pj { display: grid; gap: 8px; justify-items: start; }
+.pj-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.pj-list:empty { display: none; }
+.pj-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: .9rem; max-width: 100%; overflow-wrap: anywhere; }
+.pj-del { border: 0; background: none; font-size: 1.1rem; line-height: 1; padding: 2px 6px; cursor: pointer; color: inherit; }

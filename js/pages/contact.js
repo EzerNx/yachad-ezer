@@ -5,8 +5,8 @@
 //  · personne ne peut relire les messages, sauf l'admin ;
 //  · les infos techniques (navigateur, appareil) ne partent QUE si la case est cochée,
 //    et la personne voit exactement ce qui sera envoyé.
-import { sb, t, lang, explain, isRateLimited, onLangChange, WHATSAPP_NUMBER } from "../app.js?v=27";
-import { setupHumanCheck, getHumanPass, isHumanCheckError } from "../humain.js?v=27";
+import { sb, t, lang, explain, isRateLimited, onLangChange, WHATSAPP_NUMBER } from "../app.js?v=28";
+import { setupHumanCheck, getHumanPass, isHumanCheckError } from "../humain.js?v=28";
 setupHumanCheck(document.getElementById("c-human"));
 
 const $ = (id) => document.getElementById(id);
