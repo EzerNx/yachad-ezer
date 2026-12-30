@@ -11,6 +11,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.117.3";
 import { corsHeaders, json, sendEmail } from "../_shared/email.ts";
 import { niveauAal } from "../_shared/aal.ts";
+import { checkPieces } from "../_shared/pieces.ts";
 
 const DOMAIN = "yachadezer.com";
 
@@ -42,10 +43,13 @@ Deno.serve(async (req) => {
   if (niveauAal(token) !== "aal2") return json({ ok: false, error: "double authentification requise : reconnectez-vous avec votre code à 6 chiffres" }, 403);
 
   // 2. Quoi ?
-  let b: { email_id?: string; message?: string };
+  let b: { email_id?: string; message?: string; attachments?: unknown };
   try { b = await req.json(); } catch { return json({ ok: false, error: "bad json" }, 400); }
   const message = (b.message ?? "").trim();
   if (!b.email_id || message.length < 2 || message.length > 8000) return json({ ok: false, error: "message invalide" }, 400);
+  const pj = checkPieces(b.attachments);
+  if (pj.error !== undefined) return json({ ok: false, error: pj.error }, 400);
+  const pieces = pj.pieces;
 
   // 3. À qui ? (lu dans la base)
   const { data: mail } = await svc.from("inbound_emails")
@@ -59,12 +63,16 @@ Deno.serve(async (req) => {
       fromEmail: `${mail.mailbox}@${DOMAIN}`,
       headers: threadHeaders(mail.message_id, mail.refs),
       maxLength: 8000,
+      attachments: pieces,
     });
   } catch (e) {
     console.error(e);
     return json({ ok: false, error: e instanceof Error ? e.message : "envoi impossible" }, 502);
   }
-  await svc.from("inbound_replies").insert({ email_id: mail.id, body: message, sent_by: uid });
+  const names = pieces.map((x) => x.name);
+  const { error: rErr } = await svc.from("inbound_replies").insert({ email_id: mail.id, body: message, sent_by: uid, attachment_names: names });
+  // Migration 019 pas encore faite : trace sans les noms des pièces jointes
+  if (rErr) await svc.from("inbound_replies").insert({ email_id: mail.id, body: message, sent_by: uid });
   await svc.from("inbound_emails").update({ status: "repondu" }).eq("id", mail.id);
   return json({ ok: true, from: `${mail.mailbox}@${DOMAIN}` });
 });

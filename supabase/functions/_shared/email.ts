@@ -7,7 +7,9 @@
 //   headers   : en-têtes de conversation (In-Reply-To, References) pour qu'une
 //               réponse s'affiche à la suite du courriel reçu ;
 //   maxLength : longueur maximale du texte (5000 par défaut).
-export type SendOptions = { fromEmail?: string; headers?: Record<string, string>; maxLength?: number };
+//   attachments : pièces jointes déjà vérifiées (voir pieces.ts), en base64.
+export type SendOptions = { fromEmail?: string; headers?: Record<string, string>; maxLength?: number;
+  attachments?: { name: string; content: string }[] };
 
 export async function sendEmail(to: string, subject: string, text: string, opts: SendOptions = {}): Promise<void> {
   const apiKey = Deno.env.get("BREVO_API_KEY");
@@ -24,6 +26,7 @@ export async function sendEmail(to: string, subject: string, text: string, opts:
       subject: subject.slice(0, 200),
       textContent: text.slice(0, opts.maxLength ?? 5000),
       ...(opts.headers ? { headers: opts.headers } : {}),
+      ...(opts.attachments && opts.attachments.length ? { attachment: opts.attachments } : {}),
     }),
   });
   if (!res.ok) {

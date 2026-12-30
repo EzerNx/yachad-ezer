@@ -336,4 +336,8 @@
   "terms.10.s": "문의하기",
   "terms.10.b": "이 약관이나 개인정보에 관한 질문은 개인정보 보호 책임자인 플랫폼 관리자에게 보내 주세요:",
   "privacy.officer.title": "Yachad Ezer 플랫폼 관리자",
+  "ct.wa.title": "WhatsApp이 더 편하신가요?",
+  "ct.wa.hint": "사이트에 관한 질문이나 문제가 있을 때 이용해 주세요. 기도 요청은 홈페이지의 비공개 양식을 이용해 주세요. WhatsApp은 Meta 소유이며, 저희 팀에 전화번호가 표시됩니다.",
+  "ct.wa.btn": "WhatsApp으로 문의하기",
+  "ct.wa.text": "안녕하세요 Yachad Ezer, 질문이 있습니다: ",
 };

@@ -336,4 +336,8 @@
   "terms.10.s": "Kontakt",
   "terms.10.b": "Bei Fragen zu diesen Bedingungen oder zu deinen persönlichen Daten schreibe an den Administrator der Plattform, der für den Schutz personenbezogener Daten verantwortlich ist:",
   "privacy.officer.title": "Administrator der Plattform Yachad Ezer",
+  "ct.wa.title": "Lieber WhatsApp?",
+  "ct.wa.hint": "Für eine Frage oder ein Problem mit der Website. Für ein Gebetsanliegen nutze bitte das vertrauliche Formular auf der Startseite. WhatsApp gehört zu Meta: Deine Nummer ist für unser Team sichtbar.",
+  "ct.wa.btn": "Schreib uns auf WhatsApp",
+  "ct.wa.text": "Hallo Yachad Ezer, ich habe eine Frage: ",
 };

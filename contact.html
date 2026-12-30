@@ -5,14 +5,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://kklvokzhptyogutwakol.supabase.co wss://kklvokzhptyogutwakol.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src https://challenges.cloudflare.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="js/boot.js?v=26"></script>
+<script src="js/boot.js?v=28"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title data-i18n="ct.title">Nous contacter · Yachad Ezer</title>
 <meta name="theme-color" content="#0D1430">
-<link rel="stylesheet" href="css/fonts.css?v=26">
-<link rel="stylesheet" href="css/style.css?v=26">
+<link rel="stylesheet" href="css/fonts.css?v=28">
+<link rel="stylesheet" href="css/style.css?v=28">
 </head>
 <body>
 <div class="auth">
@@ -77,6 +77,12 @@
         <div id="c-human" class="human-check"></div>
         <button class="btn btn-primary" type="submit" id="c-btn" data-i18n="ct.send">Envoyer le message</button>
       </form>
+
+      <section class="wa-box" id="waBox" hidden>
+        <h2 data-i18n="ct.wa.title">Vous préférez WhatsApp ?</h2>
+        <p class="muted small" data-i18n="ct.wa.hint">Pour une question ou un problème sur le site. Pour une demande de prière, utilisez plutôt le formulaire confidentiel de l’accueil. WhatsApp appartient à Meta : votre numéro sera visible par notre équipe.</p>
+        <a class="btn btn-secondary" id="waLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="ct.wa.btn">Écrire sur WhatsApp</a>
+      </section>
     </div>
 
     <div id="doneSection" hidden>
@@ -92,8 +98,8 @@
   </main>
 </div>
 
-<script src="js/i18n.js?v=26"></script>
+<script src="js/i18n.js?v=28"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script type="module" src="js/pages/contact.js?v=26"></script>
+<script type="module" src="js/pages/contact.js?v=28"></script>
 </body>
 </html>

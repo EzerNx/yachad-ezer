@@ -326,4 +326,8 @@
   "terms.10.s": "Kontakte nou",
   "terms.10.b": "Pou nenpòt kesyon sou kondisyon sa yo oswa sou enfòmasyon pèsonèl ou, ekri administratè platfòm nan, ki responsab pwoteksyon enfòmasyon pèsonèl yo:",
   "privacy.officer.title": "Administratè platfòm Yachad Ezer",
+  "ct.wa.title": "Ou pito renmen WhatsApp?",
+  "ct.wa.hint": "Pou yon kesyon oswa yon pwoblèm sou sit la. Pou yon demann lapriyè, pito itilize fòmilè konfidansyèl ki sou paj akèy la. WhatsApp se pou Meta: ekip nou an ap wè nimewo ou.",
+  "ct.wa.btn": "Ekri nou sou WhatsApp",
+  "ct.wa.text": "Bonjou Yachad Ezer, mwen gen yon kesyon: ",
 };

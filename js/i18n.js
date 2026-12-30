@@ -704,6 +704,10 @@
     "ct.tech": ["Joindre les informations techniques (navigateur et appareil) :", "Attach technical details (browser and device):"],
     "ct.email": ["Votre courriel <span class=\"hint\">· seulement si vous voulez une réponse</span>", "Your email <span class=\"hint\">· only if you want a reply</span>"],
     "ct.privacy": ["Votre message et votre courriel servent seulement à vous répondre et à améliorer le site. Ils sont effacés automatiquement après 6 mois.", "Your message and email are used only to reply to you and to improve the site. They are deleted automatically after 6 months."],
+    "ct.wa.title": ["Vous préférez WhatsApp ?", "Prefer WhatsApp?"],
+    "ct.wa.hint": ["Pour une question ou un problème sur le site. Pour une demande de prière, utilisez plutôt le formulaire confidentiel de l’accueil. WhatsApp appartient à Meta : votre numéro sera visible par notre équipe.", "For a question or a problem with the website. For a prayer request, please use the confidential form on the home page instead. WhatsApp belongs to Meta: your number will be visible to our team."],
+    "ct.wa.btn": ["Écrire sur WhatsApp", "Message us on WhatsApp"],
+    "ct.wa.text": ["Bonjour Yachad Ezer, j’ai une question : ", "Hello Yachad Ezer, I have a question: "],
     "ct.send": ["Envoyer le message", "Send the message"],
     "ct.done.h": ["Merci, votre message est bien arrivé.", "Thank you, your message has arrived."],
     "ct.done.p": ["Nous le lisons. Comme vous avez laissé votre courriel, nous vous répondrons.", "We are reading it. Since you left your email, we will reply to you."],
@@ -768,6 +772,14 @@
     "a.mail.sentList.empty": ["Aucun courriel envoyé pour l’instant.", "No emails sent yet."],
     "a.mail.sent.migration": ["La liste des envois n’est pas encore activée : exécutez supabase/migrations/018_courriels_envoyes.sql dans Supabase.", "The sent list isn’t enabled yet: run supabase/migrations/018_courriels_envoyes.sql in Supabase."],
     "a.obs.write": ["Écrire un nouveau courriel", "Write a new email"],
+    "a.pj.add": ["📎 Joindre un fichier", "📎 Attach a file"],
+    "a.pj.hint": ["3 fichiers au plus, 4 Mo chacun, 5 Mo en tout : PDF, images, Word, Excel, PowerPoint ou texte. Les fichiers ne sont pas gardés sur le site.", "Up to 3 files, 4 MB each, 5 MB in total: PDF, images, Word, Excel, PowerPoint or text. Files are not kept on the site."],
+    "a.pj.remove": ["Retirer {name}", "Remove {name}"],
+    "a.pj.err.count": ["3 pièces jointes au plus.", "3 attachments at most."],
+    "a.pj.err.type": ["Type de fichier refusé : {name}", "File type not allowed: {name}"],
+    "a.pj.err.size": ["Fichier trop lourd (4 Mo au plus) : {name}", "File too large (4 MB max): {name}"],
+    "a.pj.err.total": ["Pièces jointes trop lourdes (5 Mo au plus en tout).", "Attachments too large (5 MB max in total)."],
+    "a.pj.err.read": ["Impossible de lire le fichier : {name}", "Could not read the file: {name}"],
     "a.mail.read": ["Marquer comme lu", "Mark as read"],
     "a.mail.archive": ["Archiver", "Archive"],
     "a.mail.spam": ["Pourriel", "Spam"],
@@ -821,7 +833,7 @@
   };
   var CODES = Object.keys(LANGS);
   var PACKS = window.YE_PACKS = window.YE_PACKS || {};   // remplies par js/lang/<code>.js
-  var VERSION = "26";
+  var VERSION = "28";
 
   function pick(code) {
     if (code && LANGS[code]) return code;
