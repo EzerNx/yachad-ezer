@@ -336,4 +336,8 @@
   "terms.10.s": "联系我们",
   "terms.10.b": "如对这些条款或您的个人信息有任何疑问，请写信给平台管理员，即个人信息保护负责人：",
   "privacy.officer.title": "Yachad Ezer 平台管理员",
+  "ct.wa.title": "更喜欢用 WhatsApp？",
+  "ct.wa.hint": "用于网站相关的问题或故障。如需代祷，请使用首页上的保密表格。WhatsApp 属于 Meta：我们的团队将能看到您的号码。",
+  "ct.wa.btn": "通过 WhatsApp 联系我们",
+  "ct.wa.text": "您好，Yachad Ezer，我有一个问题：",
 };

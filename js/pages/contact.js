@@ -5,8 +5,8 @@
 //  · personne ne peut relire les messages, sauf l'admin ;
 //  · les infos techniques (navigateur, appareil) ne partent QUE si la case est cochée,
 //    et la personne voit exactement ce qui sera envoyé.
-import { sb, t, lang, explain, isRateLimited, onLangChange } from "../app.js?v=26";
-import { setupHumanCheck, getHumanPass, isHumanCheckError } from "../humain.js?v=26";
+import { sb, t, lang, explain, isRateLimited, onLangChange, WHATSAPP_NUMBER } from "../app.js?v=27";
+import { setupHumanCheck, getHumanPass, isHumanCheckError } from "../humain.js?v=27";
 setupHumanCheck(document.getElementById("c-human"));
 
 const $ = (id) => document.getElementById(id);
@@ -99,3 +99,14 @@ $("c-again").addEventListener("click", () => {
 });
 
 onLangChange(() => { showError(); counter(); });
+
+// Bouton WhatsApp : ouvre une conversation avec le numéro WhatsApp Business de config.js,
+// avec un premier message déjà écrit dans la langue du site. Caché si le numéro est vide.
+function setupWhatsApp() {
+  const num = String(WHATSAPP_NUMBER || "").replace(/\D/g, "");
+  if (num.length < 8) return;
+  $("waBox").hidden = false;
+  $("waLink").href = "https://wa.me/" + num + "?text=" + encodeURIComponent(t("ct.wa.text"));
+}
+setupWhatsApp();
+onLangChange(setupWhatsApp);

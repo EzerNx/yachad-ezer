@@ -326,4 +326,8 @@
   "terms.10.s": "Wasiliana nasi",
   "terms.10.b": "Kwa swali lolote kuhusu masharti haya au habari zako binafsi, mwandikie msimamizi wa jukwaa, anayehusika na ulinzi wa habari binafsi:",
   "privacy.officer.title": "Msimamizi wa jukwaa la Yachad Ezer",
+  "ct.wa.title": "Unapendelea WhatsApp?",
+  "ct.wa.hint": "Kwa swali au tatizo kwenye tovuti. Kwa ombi la maombi, tafadhali tumia fomu ya siri iliyo kwenye ukurasa wa mwanzo. WhatsApp ni mali ya Meta: namba yako itaonekana kwa timu yetu.",
+  "ct.wa.btn": "Tuandikie kwenye WhatsApp",
+  "ct.wa.text": "Habari Yachad Ezer, nina swali: ",
 };
